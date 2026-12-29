@@ -6,17 +6,15 @@ import { useTheme } from 'next-themes'
 
 import { useAuth } from '@/contexts/auth-context'
 import { useLogout } from '@/hooks/auth'
-import { navigationGroups } from '@/shared/config/navigation.config'
 
 /**
  * ViewModel del Sidebar
  * Centraliza toda la lógica de negocio no-navegacional:
  * - Información de usuario (iniciales, nombre)
  * - Logo según tema y estado expandido
- * - Estado de submenús abiertos + auto-expand por ruta
  * - Logout
  */
-export function useSidebarViewModel(pathname: string) {
+export function useSidebarViewModel() {
   const { user, perfil } = useAuth()
   const { logout, isLoggingOut } = useLogout()
   const { theme, systemTheme } = useTheme()
@@ -45,8 +43,6 @@ export function useSidebarViewModel(pathname: string) {
     return 'Usuario'
   }, [perfil?.nombres, perfil?.apellidos, user?.email])
 
-  const isAdmin = perfil?.rol === 'Administrador'
-
   // ── Logo ──────────────────────────────────────────────────────────
   const getLogoSrc = useCallback(
     (expanded: boolean): string => {
@@ -64,52 +60,12 @@ export function useSidebarViewModel(pathname: string) {
     [mounted, theme, systemTheme]
   )
 
-  // ── Submenús ──────────────────────────────────────────────────────
-  const [openSubmenus, setOpenSubmenus] = useState<Set<string>>(new Set())
-
-  // Auto-expandir submenú cuando la ruta coincide con un child
-  useEffect(() => {
-    const toOpen = new Set<string>()
-    for (const group of navigationGroups) {
-      for (const item of group.items) {
-        if (
-          item.children &&
-          item.children.some(
-            child =>
-              pathname === child.href || pathname.startsWith(child.href + '/')
-          )
-        ) {
-          toOpen.add(item.href)
-        }
-      }
-    }
-    // Reemplazar (no acumular): al cambiar de ruta, solo mantener
-    // el submenú que corresponde a la ruta activa. El usuario puede
-    // abrir otros manualmente con toggleSubmenu.
-    setOpenSubmenus(toOpen)
-  }, [pathname])
-
-  const toggleSubmenu = useCallback((href: string) => {
-    setOpenSubmenus(prev => {
-      const next = new Set(prev)
-      if (next.has(href)) {
-        next.delete(href)
-      } else {
-        next.add(href)
-      }
-      return next
-    })
-  }, [])
-
   return {
     user,
     perfil,
     initials,
     displayName,
-    isAdmin,
     getLogoSrc,
-    openSubmenus,
-    toggleSubmenu,
     logout,
     isLoggingOut,
   }

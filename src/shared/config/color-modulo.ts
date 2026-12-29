@@ -1,8 +1,7 @@
 /**
  * Color de cada módulo en los encabezados de página.
  *
- * - `icono`: el mismo degradado del ícono del módulo en la barra lateral
- *   (navigation.config), para que la página y el menú se reconozcan.
+ * - `icono`: degradado del módulo definido en navigation.config.
  * - `boton`: color plano para la acción principal (un degradado entre dos
  *   tonos oscuros se veía turbio en un botón). Con texto blanco llega a
  *   4.5:1 o más; los tonos claros del menú (naranja, ámbar, cian) no

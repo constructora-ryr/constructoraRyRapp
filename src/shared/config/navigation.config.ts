@@ -23,8 +23,6 @@ import {
   FileText,
   FileX,
   Home,
-  LayoutList,
-  Plus,
   Shield,
   Trash2,
   UserCog,
@@ -43,12 +41,11 @@ export const PAPELERA_NAV_NAME = 'Papelera'
 // TYPES
 // ============================================
 
-export interface NavigationSubItem {
+/** Acción "crear" de un módulo: el botón + de su fila en el menú */
+export interface NavigationCrear {
   name: string
   href: string
-  icon: LucideIcon
-  description: string
-  requiredPermission?: {
+  requiredPermission: {
     modulo: Modulo
     accion: Accion
   }
@@ -59,7 +56,7 @@ export interface NavigationItem {
   href: string
   icon: LucideIcon
   color: string
-  /** Fondo suave + color del ícono cuando el módulo no está activo */
+  /** Fondo suave + color del ícono (lista de permisos en Mi perfil) */
   tint: string
   description: string
   /** Permiso requerido para ver este item */
@@ -69,8 +66,8 @@ export interface NavigationItem {
   }
   /** Solo visible para administradores */
   adminOnly?: boolean
-  /** Sub-items desplegables en el sidebar */
-  children?: NavigationSubItem[]
+  /** Atajo para registrar uno nuevo sin pasar por la lista */
+  crear?: NavigationCrear
 }
 
 export interface NavigationGroup {
@@ -88,7 +85,8 @@ export interface NavigationGroup {
  */
 export const navigationGroups: NavigationGroup[] = [
   {
-    title: 'Principal',
+    // Sin título: va suelto arriba
+    title: '',
     items: [
       {
         name: 'Dashboard',
@@ -99,6 +97,11 @@ export const navigationGroups: NavigationGroup[] = [
         description: 'Panel principal',
         // Dashboard no requiere permiso (accesible para todos)
       },
+    ],
+  },
+  {
+    title: 'Inventario',
+    items: [
       {
         name: 'Proyectos',
         href: '/proyectos',
@@ -107,22 +110,11 @@ export const navigationGroups: NavigationGroup[] = [
         tint: 'bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-400',
         description: 'Gestión de proyectos',
         requiredPermission: { modulo: 'proyectos', accion: 'ver' },
-        children: [
-          {
-            name: 'Nuevo Proyecto',
-            href: '/proyectos/nuevo',
-            icon: Plus,
-            description: 'Crear proyecto',
-            requiredPermission: { modulo: 'proyectos', accion: 'crear' },
-          },
-          {
-            name: 'Ver Proyectos',
-            href: '/proyectos',
-            icon: LayoutList,
-            description: 'Lista de proyectos',
-            requiredPermission: { modulo: 'proyectos', accion: 'ver' },
-          },
-        ],
+        crear: {
+          name: 'Nuevo proyecto',
+          href: '/proyectos/nuevo',
+          requiredPermission: { modulo: 'proyectos', accion: 'crear' },
+        },
       },
       {
         name: 'Viviendas',
@@ -132,27 +124,16 @@ export const navigationGroups: NavigationGroup[] = [
         tint: 'bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400',
         description: 'Administrar viviendas',
         requiredPermission: { modulo: 'viviendas', accion: 'ver' },
-        children: [
-          {
-            name: 'Nueva Vivienda',
-            href: '/viviendas/nueva',
-            icon: Plus,
-            description: 'Registrar vivienda',
-            requiredPermission: { modulo: 'viviendas', accion: 'crear' },
-          },
-          {
-            name: 'Ver Viviendas',
-            href: '/viviendas',
-            icon: LayoutList,
-            description: 'Lista de viviendas',
-            requiredPermission: { modulo: 'viviendas', accion: 'ver' },
-          },
-        ],
+        crear: {
+          name: 'Nueva vivienda',
+          href: '/viviendas/nueva',
+          requiredPermission: { modulo: 'viviendas', accion: 'crear' },
+        },
       },
     ],
   },
   {
-    title: 'Clientes',
+    title: 'Clientes y pagos',
     items: [
       {
         name: 'Clientes',
@@ -162,22 +143,11 @@ export const navigationGroups: NavigationGroup[] = [
         tint: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-500/10 dark:text-cyan-400',
         description: 'Base de clientes',
         requiredPermission: { modulo: 'clientes', accion: 'ver' },
-        children: [
-          {
-            name: 'Nuevo Cliente',
-            href: '/clientes/nuevo',
-            icon: Plus,
-            description: 'Registrar cliente',
-            requiredPermission: { modulo: 'clientes', accion: 'crear' },
-          },
-          {
-            name: 'Ver Clientes',
-            href: '/clientes',
-            icon: LayoutList,
-            description: 'Lista de clientes',
-            requiredPermission: { modulo: 'clientes', accion: 'ver' },
-          },
-        ],
+        crear: {
+          name: 'Nuevo cliente',
+          href: '/clientes/nuevo',
+          requiredPermission: { modulo: 'clientes', accion: 'crear' },
+        },
       },
       {
         name: 'Abonos',
@@ -187,22 +157,11 @@ export const navigationGroups: NavigationGroup[] = [
         tint: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400',
         description: 'Gestión de pagos',
         requiredPermission: { modulo: 'abonos', accion: 'ver' },
-        children: [
-          {
-            name: 'Registrar Abono',
-            href: '/abonos/registrar',
-            icon: Plus,
-            description: 'Nuevo pago',
-            requiredPermission: { modulo: 'abonos', accion: 'registrar' },
-          },
-          {
-            name: 'Ver Abonos',
-            href: '/abonos',
-            icon: LayoutList,
-            description: 'Historial de abonos',
-            requiredPermission: { modulo: 'abonos', accion: 'ver' },
-          },
-        ],
+        crear: {
+          name: 'Registrar abono',
+          href: '/abonos/registrar',
+          requiredPermission: { modulo: 'abonos', accion: 'registrar' },
+        },
       },
       {
         name: 'Renuncias',

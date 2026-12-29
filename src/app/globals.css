@@ -68,11 +68,11 @@
 @layer utilities {
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgb(203 213 225) rgb(241 245 249);
+    scrollbar-color: rgb(203 213 225) transparent;
   }
 
   .dark .custom-scrollbar {
-    scrollbar-color: rgb(51 65 85) rgb(15 23 42);
+    scrollbar-color: rgb(71 85 105) transparent;
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -90,22 +90,22 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgb(147 197 253), rgb(167 139 250));
+    background: rgb(203 213 225);
     border-radius: 100px;
     border: 2px solid rgb(241 245 249);
   }
 
   .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgb(59 130 246), rgb(139 92 246));
+    background: rgb(71 85 105);
     border: 2px solid rgb(15 23 42);
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, rgb(96 165 250), rgb(139 92 246));
+    background: rgb(148 163 184);
   }
 
   .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, rgb(37 99 235), rgb(124 58 237));
+    background: rgb(100 116 139);
   }
 
   /* Animación shimmer para barras de progreso */

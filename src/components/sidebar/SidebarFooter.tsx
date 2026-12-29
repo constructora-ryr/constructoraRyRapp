@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { ChevronsUpDown, LogOut, Moon, Sun, UserRound } from 'lucide-react'
 
@@ -17,11 +17,8 @@ import {
 } from '@/shared/components/ui/dropdown-menu'
 import { AvatarUsuario } from '@/shared/components/usuario/AvatarUsuario'
 
-import { AdminCrown } from './AdminCrown'
-
-interface SidebarFooterProps {
+export interface SidebarFooterProps {
   isExpanded: boolean
-  isAdmin: boolean
   initials: string
   displayName: string
   email?: string | null
@@ -36,7 +33,6 @@ interface SidebarFooterProps {
  */
 export function SidebarFooter({
   isExpanded,
-  isAdmin,
   initials,
   displayName,
   email,
@@ -50,25 +46,22 @@ export function SidebarFooter({
   const RolIcono = rv?.icon
 
   const avatar = (
-    <span className='relative flex-shrink-0'>
-      {isAdmin && <AdminCrown />}
-      <AvatarUsuario
-        nombre={displayName}
-        rol={rol}
-        iniciales={initials}
-        tamano={isExpanded ? 'md' : 'lg'}
-      />
-    </span>
+    <AvatarUsuario
+      nombre={displayName}
+      rol={rol}
+      iniciales={initials}
+      tamano='md'
+    />
   )
 
   return (
-    <div className='border-t border-slate-200/60 p-2.5 dark:border-slate-700/40'>
+    <div className='border-t border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900'>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
             type='button'
             aria-label='Menú de usuario'
-            className={`group flex w-full items-center rounded-xl transition-colors hover:bg-slate-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 data-[state=open]:bg-slate-100 dark:hover:bg-slate-800/70 dark:data-[state=open]:bg-slate-800 ${
+            className={`group flex w-full items-center rounded-lg transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] data-[state=open]:bg-slate-100 dark:hover:bg-slate-800 dark:focus-visible:ring-red-400 dark:data-[state=open]:bg-slate-800 ${
               isExpanded ? 'gap-2.5 p-2 text-left' : 'justify-center p-1.5'
             }`}
           >
@@ -76,16 +69,18 @@ export function SidebarFooter({
             {isExpanded && (
               <>
                 <span className='min-w-0 flex-1'>
-                  <span className='block truncate text-[13px] font-bold text-slate-900 dark:text-white'>
+                  <span className='block truncate text-sm font-semibold text-slate-900 dark:text-white'>
                     {displayName}
                   </span>
                   {rv && RolIcono ? (
-                    <span className='mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold'>
-                      <RolIcono className={`h-3 w-3 ${rv.text}`} />
-                      <span className={rv.text}>{rv.label}</span>
+                    <span className='inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400'>
+                      <RolIcono className={`h-3.5 w-3.5 ${rv.text}`} />
+                      {rv.label}
                     </span>
                   ) : (
-                    <span className='text-[11px] text-slate-500'>Sin rol</span>
+                    <span className='text-xs text-slate-600 dark:text-slate-400'>
+                      Sin rol
+                    </span>
                   )}
                 </span>
                 <ChevronsUpDown className='h-4 w-4 flex-shrink-0 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300' />

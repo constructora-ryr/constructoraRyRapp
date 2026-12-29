@@ -109,7 +109,7 @@ export default async function RootLayout({
                     <UnsavedChangesProvider>
                       {/* 🔐 VALIDACIÓN DE ROL: Bloquea TODO si el rol es inválido */}
                       <ProtectedApp>
-                        <div className='flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-900'>
+                        <div className='flex h-dvh flex-col overflow-hidden bg-slate-50 dark:bg-slate-900 lg:flex-row'>
                           <ConditionalSidebar />
                           <ConditionalLayout>
                             {/* PageTransition deshabilitado para navegación instantánea (-400ms) */}
