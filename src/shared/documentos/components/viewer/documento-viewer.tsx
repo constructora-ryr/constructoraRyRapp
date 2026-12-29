@@ -17,7 +17,7 @@ import {
 } from '@/shared/components/visor-archivo'
 import { type ModuleName } from '@/shared/config/module-themes'
 
-import { temaDocumentos } from '../../config/documentos-tema'
+import { TEMA_DOCUMENTOS as tema } from '../../config/documentos-tema'
 import {
   DocumentoProyecto,
   formatFileSize,
@@ -51,12 +51,10 @@ export function DocumentoViewer({
   onEdit,
   urlPreview,
   errorPreview = false,
-  moduleName = 'proyectos',
   navegacion,
 }: DocumentoViewerProps) {
   if (!documento) return null
 
-  const tema = temaDocumentos(moduleName)
   const FileIcon = getFileIcon(documento.tipo_mime || '')
   const descargar = onDownload ? () => onDownload(documento) : undefined
 
@@ -69,7 +67,7 @@ export function DocumentoViewer({
           className={v.accion.btn}
           title='Descargar'
         >
-          <Download className='h-3.5 w-3.5' />
+          <Download className='h-4 w-4' />
           <span className={v.accion.label}>Descargar</span>
         </button>
       ) : null}
@@ -80,7 +78,7 @@ export function DocumentoViewer({
           className={v.accion.btn}
           title='Editar'
         >
-          <Edit className='h-3.5 w-3.5' />
+          <Edit className='h-4 w-4' />
           <span className={v.accion.label}>Editar</span>
         </button>
       ) : null}
@@ -91,7 +89,7 @@ export function DocumentoViewer({
           className={v.accion.btnDanger}
           title='Eliminar'
         >
-          <Trash2 className='h-3.5 w-3.5' />
+          <Trash2 className='h-4 w-4' />
           <span className={v.accion.label}>Eliminar</span>
         </button>
       ) : null}
@@ -120,7 +118,7 @@ export function DocumentoViewer({
         `Versión ${documento.version}`,
       ]
         .filter(Boolean)
-        .join(' · ')}
+        .join(', ')}
       acciones={acciones}
       navegacion={navegacion}
     >

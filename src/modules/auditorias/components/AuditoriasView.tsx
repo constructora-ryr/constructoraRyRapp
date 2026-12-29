@@ -47,7 +47,6 @@ export function AuditoriasView() {
           tabs={TABS}
           activa={pestana}
           onCambiar={setPestana}
-          tema='auditorias'
           etiqueta='Secciones de auditoría'
         />
 

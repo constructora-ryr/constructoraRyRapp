@@ -2,7 +2,7 @@
 
 /**
  * Aviso de la pestaña Negociación (descuadre, devolución, documentos…):
- * mismo formato para todos — ícono en degradado, título, texto y acción.
+ * mismo formato para todos: ícono, título, texto y acción.
  */
 
 import type { ReactNode } from 'react'
@@ -13,26 +13,21 @@ import { cn } from '@/shared/utils/helpers'
 
 const TONOS = {
   rojo: {
-    caja: 'border-rose-200 bg-gradient-to-r from-rose-50 to-orange-50/60 dark:border-rose-800/50 dark:from-rose-950/40 dark:to-orange-950/20',
-    icono: 'from-rose-500 to-red-600 shadow-rose-500/30',
-    titulo: 'text-rose-900 dark:text-rose-200',
-    texto: 'text-rose-700 dark:text-rose-300',
-    boton: 'bg-rose-600 text-white hover:bg-rose-700',
+    caja: 'bg-red-50 ring-red-200 dark:bg-red-950/40 dark:ring-red-900',
+    icono: 'text-[#c62828] dark:text-red-400',
+    boton: 'bg-[#c62828] text-white hover:bg-[#a81f22]',
   },
   ambar: {
-    caja: 'border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50/60 dark:border-amber-800/50 dark:from-amber-950/40 dark:to-orange-950/20',
-    icono: 'from-amber-400 to-orange-500 shadow-amber-500/30',
-    titulo: 'text-amber-900 dark:text-amber-200',
-    texto: 'text-amber-800 dark:text-amber-300',
-    boton: 'bg-amber-500 text-white hover:bg-amber-600',
+    caja: 'bg-amber-50 ring-amber-200 dark:bg-amber-950/30 dark:ring-amber-900',
+    icono: 'text-amber-600 dark:text-amber-400',
+    boton:
+      'bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-slate-200',
   },
   verde: {
-    caja: 'border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50/60 dark:border-emerald-800/50 dark:from-emerald-950/40 dark:to-teal-950/20',
-    icono: 'from-emerald-500 to-teal-600 shadow-emerald-500/30',
-    titulo: 'text-emerald-900 dark:text-emerald-200',
-    texto: 'text-emerald-700 dark:text-emerald-300',
+    caja: 'bg-emerald-50 ring-emerald-200 dark:bg-emerald-950/30 dark:ring-emerald-900',
+    icono: 'text-emerald-600 dark:text-emerald-400',
     boton:
-      'border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+      'bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-slate-200',
   },
 } as const
 
@@ -43,8 +38,6 @@ interface AvisoNegociacionProps {
   icon: LucideIcon
   titulo: ReactNode
   texto?: ReactNode
-  /** Punto que late sobre el ícono (urgente) */
-  urgente?: boolean
   accion?: {
     label: string
     icon?: LucideIcon
@@ -58,65 +51,55 @@ export function AvisoNegociacion({
   icon: Icon,
   titulo,
   texto,
-  urgente,
   accion,
 }: AvisoNegociacionProps) {
   const t = TONOS[tono]
   const AccionIcono = accion?.icon
   const claseBoton = cn(
-    'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold shadow-sm transition-colors sm:h-9',
+    'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2',
     t.boton
   )
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 rounded-2xl border p-3.5 sm:flex-row sm:items-center',
+        'flex flex-col gap-3 rounded-xl p-4 ring-1 ring-inset sm:flex-row sm:items-center',
         t.caja
       )}
     >
       <div className='flex min-w-0 flex-1 items-start gap-3'>
-        <span className='relative shrink-0'>
-          <span
-            className={cn(
-              'flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md',
-              t.icono
-            )}
-          >
-            <Icon className='h-5 w-5' />
-          </span>
-          {urgente && (
-            <span className='absolute -right-1 -top-1 flex h-3 w-3'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75' />
-              <span className='relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-rose-500 dark:border-slate-900' />
-            </span>
-          )}
-        </span>
+        <Icon
+          aria-hidden
+          className={cn('mt-0.5 h-5 w-5 flex-shrink-0', t.icono)}
+        />
         <div className='min-w-0'>
-          <p className={cn('text-sm font-bold', t.titulo)}>{titulo}</p>
-          {texto && (
-            <p className={cn('mt-0.5 text-xs leading-relaxed', t.texto)}>
+          <p className='text-[15px] font-bold text-slate-900 dark:text-white'>
+            {titulo}
+          </p>
+          {texto ? (
+            <p className='mt-0.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
               {texto}
             </p>
-          )}
+          ) : null}
         </div>
       </div>
-      {accion &&
-        (accion.href ? (
+      {accion ? (
+        accion.href ? (
           <a
             href={accion.href}
             target='_blank'
             rel='noopener noreferrer'
             className={claseBoton}
           >
-            {AccionIcono && <AccionIcono className='h-4 w-4' />}
+            {AccionIcono ? <AccionIcono className='h-4 w-4' /> : null}
             {accion.label}
           </a>
         ) : (
           <button type='button' onClick={accion.onClick} className={claseBoton}>
-            {AccionIcono && <AccionIcono className='h-4 w-4' />}
+            {AccionIcono ? <AccionIcono className='h-4 w-4' /> : null}
             {accion.label}
           </button>
-        ))}
+        )
+      ) : null}
     </div>
   )
 }

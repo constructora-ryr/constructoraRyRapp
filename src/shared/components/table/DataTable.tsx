@@ -8,6 +8,8 @@
  * ✅ Responsive
  * ✅ variant='clean': encabezado neutro y fijo al hacer scroll, filas sin
  *    rayado, alineación por columna con `meta: { align }`
+ * ✅ variant='marca': 'clean' con encabezado carbón, filas más altas con
+ *    acento rojo al pasar el cursor, y abiertas también con el teclado
  */
 
 'use client'
@@ -24,7 +26,13 @@ import {
   type RowData,
   type SortingState,
 } from '@tanstack/react-table'
-import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronsUpDown,
+} from 'lucide-react'
 
 import { FormSelect } from '@/shared/components/ui/form-select'
 import { cn } from '@/shared/utils/helpers'
@@ -60,8 +68,8 @@ interface DataTableProps<TData> {
   initialSorting?: SortingState
   onRowClick?: (row: TData) => void
   compact?: boolean
-  /** 'gradient' (por defecto, estilo anterior) o 'clean' (neutro, moderno) */
-  variant?: 'gradient' | 'clean'
+  /** 'gradient' (estilo anterior), 'clean' (neutro) o 'marca' (listas principales) */
+  variant?: 'gradient' | 'clean' | 'marca'
   /** Solo 'clean': encabezado con degradado del módulo, p.ej. 'from-cyan-600 via-indigo-600 to-violet-600 dark:from-cyan-700 dark:via-indigo-700 dark:to-violet-800' */
   headerGradient?: string
   /**
@@ -133,7 +141,8 @@ export function DataTable<TData>({
   headerGradient,
   rowGroups,
 }: DataTableProps<TData>) {
-  const clean = variant === 'clean'
+  const marca = variant === 'marca'
+  const clean = variant === 'clean' || marca
   // En 'gradient' solo se alinea si la columna lo pide: así las tablas
   // existentes se ven exactamente igual que antes
   const alignOf = (a?: Align): Align | undefined =>
@@ -188,9 +197,11 @@ export function DataTable<TData>({
               clean
                 ? cn(
                     'sticky top-0 z-10 [&_th:first-child]:rounded-tl-2xl [&_th:last-child]:rounded-tr-2xl',
-                    headerGradient
-                      ? cn('bg-gradient-to-r shadow-sm', headerGradient)
-                      : 'bg-slate-50/95 backdrop-blur supports-[backdrop-filter]:bg-slate-50/80 dark:bg-slate-800/95'
+                    marca
+                      ? 'bg-zinc-900 dark:bg-zinc-950'
+                      : headerGradient
+                        ? cn('bg-gradient-to-r shadow-sm', headerGradient)
+                        : 'bg-slate-50/95 backdrop-blur supports-[backdrop-filter]:bg-slate-50/80 dark:bg-slate-800/95'
                   )
                 : cn('border-b-2 bg-gradient-to-r', theme.header, theme.border)
             }
@@ -201,17 +212,19 @@ export function DataTable<TData>({
                   <th
                     key={header.id}
                     className={cn(
-                      clean
-                        ? headerGradient
-                          ? 'text-[11px] font-semibold uppercase tracking-wider text-white'
-                          : 'border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400'
-                        : 'text-xs font-bold uppercase tracking-wider text-white',
+                      marca
+                        ? 'text-[13px] font-semibold text-white first:pl-6'
+                        : clean
+                          ? headerGradient
+                            ? 'text-[11px] font-semibold uppercase tracking-wider text-white'
+                            : 'border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400'
+                          : 'text-xs font-bold uppercase tracking-wider text-white',
                       compact ? 'px-3 py-2' : 'px-4 py-3.5',
-                      clean && 'px-4 py-2.5',
+                      clean && (marca ? 'px-4 py-3' : 'px-4 py-2.5'),
                       alignText(header.column.columnDef.meta?.align),
                       header.column.getCanSort() &&
                         (clean
-                          ? headerGradient
+                          ? headerGradient || marca
                             ? 'cursor-pointer select-none transition-colors hover:bg-white/10'
                             : 'cursor-pointer select-none transition-colors hover:text-slate-800 dark:hover:text-slate-200'
                           : 'cursor-pointer select-none transition-all hover:bg-white/10')
@@ -298,9 +311,26 @@ export function DataTable<TData>({
                       onClick={
                         onRowClick ? () => onRowClick(row.original) : undefined
                       }
+                      tabIndex={marca && onRowClick ? 0 : undefined}
+                      onKeyDown={
+                        marca && onRowClick
+                          ? e => {
+                              // Solo la fila: el menú de acciones usa Enter
+                              if (
+                                e.key === 'Enter' &&
+                                e.target === e.currentTarget
+                              )
+                                onRowClick(row.original)
+                            }
+                          : undefined
+                      }
                       className={cn(
                         clean
-                          ? 'group transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/30'
+                          ? cn(
+                              'group transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/30',
+                              marca &&
+                                'focus-visible:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c62828] dark:focus-visible:bg-slate-700/30'
+                            )
                           : cn(
                               'group transition-all duration-200',
                               theme.hover,
@@ -316,7 +346,12 @@ export function DataTable<TData>({
                           key={cell.id}
                           className={cn(
                             clean
-                              ? 'px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300'
+                              ? cn(
+                                  'text-sm text-slate-700 dark:text-slate-300',
+                                  marca
+                                    ? 'px-4 py-3.5 transition-shadow first:pl-6 group-hover:first:shadow-[inset_4px_0_0_#c62828]'
+                                    : 'px-4 py-2.5'
+                                )
                               : cn(
                                   'text-sm text-gray-700 dark:text-gray-300',
                                   compact ? 'px-3 py-2' : 'px-4 py-3.5'
@@ -349,7 +384,27 @@ export function DataTable<TData>({
       </div>
 
       {/* Paginación moderna y compacta - Mostrar siempre */}
-      {showPagination && (
+      {showPagination && marca && (
+        <PieMarca
+          desde={
+            data.length > 0 ? pagination.pageIndex * pagination.pageSize + 1 : 0
+          }
+          hasta={Math.min(
+            (pagination.pageIndex + 1) * pagination.pageSize,
+            data.length
+          )}
+          total={data.length}
+          porPagina={pagination.pageSize}
+          onPorPagina={n => table.setPageSize(n)}
+          onAnterior={
+            table.getCanPreviousPage() ? () => table.previousPage() : undefined
+          }
+          onSiguiente={
+            table.getCanNextPage() ? () => table.nextPage() : undefined
+          }
+        />
+      )}
+      {showPagination && !marca && (
         <div
           className={
             clean
@@ -465,6 +520,73 @@ export function DataTable<TData>({
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+/** Pie de la variante 'marca': rango, filas por página y navegación */
+function PieMarca({
+  desde,
+  hasta,
+  total,
+  porPagina,
+  onPorPagina,
+  onAnterior,
+  onSiguiente,
+}: {
+  desde: number
+  hasta: number
+  total: number
+  porPagina: number
+  onPorPagina: (n: number) => void
+  onAnterior?: () => void
+  onSiguiente?: () => void
+}) {
+  const boton =
+    'inline-flex h-10 items-center gap-1 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-zinc-900 hover:bg-zinc-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] disabled:pointer-events-none disabled:opacity-40 dark:border-slate-600 dark:text-slate-100 dark:hover:border-white dark:hover:bg-white dark:hover:text-zinc-900'
+  return (
+    <div className='flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-3 text-sm text-slate-600 dark:border-slate-700/60 dark:text-slate-300'>
+      <div className='flex items-center gap-4'>
+        <span className='tabular-nums'>
+          <span className='font-semibold text-slate-900 dark:text-white'>
+            {desde}-{hasta}
+          </span>{' '}
+          de {total}
+        </span>
+        <label className='flex items-center gap-2'>
+          Mostrar
+          <FormSelect
+            value={porPagina}
+            onChange={e => onPorPagina(Number(e.target.value))}
+            className='h-9 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#c62828] dark:border-slate-600 dark:bg-slate-800 dark:text-white'
+          >
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
+            {total > 100 && <option value={total}>Todos ({total})</option>}
+          </FormSelect>
+        </label>
+      </div>
+      <div className='flex gap-2'>
+        <button
+          type='button'
+          onClick={onAnterior}
+          disabled={!onAnterior}
+          className={boton}
+        >
+          <ChevronLeft className='h-4 w-4' />
+          Anterior
+        </button>
+        <button
+          type='button'
+          onClick={onSiguiente}
+          disabled={!onSiguiente}
+          className={boton}
+        >
+          Siguiente
+          <ChevronRight className='h-4 w-4' />
+        </button>
+      </div>
     </div>
   )
 }

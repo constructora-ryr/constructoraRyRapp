@@ -18,18 +18,16 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { motion } from 'framer-motion'
-import { Plus, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 
 import { useRouter } from 'next/navigation'
 
 import { construirURLCliente, getShortId } from '@/lib/utils/slug.utils'
 import { ModalConfirmacion } from '@/shared'
 import {
-  BotonPrincipal,
-  EstadoFiltroTabs,
-  ListPageHeader,
+  CabeceraLista,
+  ListaSkeleton,
   ListSearchToolbar,
-  PanelFiltros,
   type EstadoFiltroOpcion,
 } from '@/shared/components/list-page'
 import { NoResults } from '@/shared/components/ui/NoResults'
@@ -40,7 +38,6 @@ import { clientesListaStyles } from '../styles/clientes-lista.styles'
 import type { ClienteResumen, EstadoCliente } from '../types'
 
 import { ClientesEmpty } from './clientes-empty'
-import { ClientesSkeleton } from './clientes-skeleton'
 import { ClientesVistaTabla } from './ClientesVistaTabla'
 import { MensajeEliminarCliente } from './MensajeEliminarCliente'
 
@@ -205,34 +202,18 @@ export function ClientesPageMain({
         transition={{ duration: 0.15 }}
         className={clientesListaStyles.container.content}
       >
-        <ListPageHeader
-          icon={Users}
-          modulo='/clientes'
-          title='Clientes'
-          count={isLoading ? null : estadisticas.total}
-          subtitle='Compradores, interesados y propietarios'
-          actions={
-            canCreate ? (
-              <BotonPrincipal
-                modulo='/clientes'
-                icon={Plus}
-                onClick={handleNuevoCliente}
-              >
-                Nuevo cliente
-              </BotonPrincipal>
-            ) : undefined
+        <CabeceraLista
+          titulo='Clientes'
+          subtitulo='Compradores, interesados y propietarios'
+          accion={
+            canCreate
+              ? { label: 'Nuevo cliente', onClick: handleNuevoCliente }
+              : undefined
           }
-        />
-
-        <PanelFiltros
-          pestanas={
-            <EstadoFiltroTabs
-              ariaLabel='Filtrar clientes por estado'
-              opciones={opcionesEstado}
-              seleccionado={estadoFiltro}
-              onSeleccionar={setEstadoFiltro}
-            />
-          }
+          ariaLabel='Filtrar clientes por estado'
+          opciones={opcionesEstado}
+          seleccionado={estadoFiltro}
+          onSeleccionar={setEstadoFiltro}
         >
           <ListSearchToolbar
             value={busqueda}
@@ -241,10 +222,10 @@ export function ClientesPageMain({
             resultado={resultado}
             onLimpiar={hayFiltros ? limpiarFiltros : undefined}
           />
-        </PanelFiltros>
+        </CabeceraLista>
 
         {isLoading ? (
-          <ClientesSkeleton />
+          <ListaSkeleton />
         ) : clientesFiltrados.length === 0 ? (
           busqueda || estadoFiltro !== 'Todos' ? (
             <NoResults

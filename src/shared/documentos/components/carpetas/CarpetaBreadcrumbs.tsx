@@ -4,66 +4,49 @@
  */
 'use client'
 
-import { ChevronRight, Home } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
-import type { ModuleName } from '@/shared/config/module-themes'
 import type { CarpetaBreadcrumb } from '@/shared/documentos/types/carpeta.types'
-
-import { getCarpetaStyles } from './carpetas.styles'
 
 interface CarpetaBreadcrumbsProps {
   breadcrumbs: CarpetaBreadcrumb[]
   onNavigate: (carpetaId: string | null) => void
-  moduleName?: ModuleName
 }
 
 export function CarpetaBreadcrumbs({
   breadcrumbs,
   onNavigate,
-  moduleName = 'proyectos',
 }: CarpetaBreadcrumbsProps) {
-  const styles = getCarpetaStyles(moduleName)
-
   if (breadcrumbs.length <= 1) return null
 
   return (
     <nav
-      className={styles.breadcrumbs.container}
+      className='flex flex-wrap items-center gap-1 text-sm'
       aria-label='Navegación de carpetas'
     >
-      {breadcrumbs.map((crumb, index) => {
-        const isLast = index === breadcrumbs.length - 1
-        const isFirst = index === 0
-
-        return (
-          <span key={crumb.id ?? 'root'} className='flex items-center gap-1'>
-            {index > 0 ? (
-              <ChevronRight
-                className={`h-3.5 w-3.5 flex-shrink-0 ${styles.breadcrumbs.separator}`}
-              />
-            ) : null}
-
-            {isLast ? (
-              <span className={styles.breadcrumbs.active}>{crumb.nombre}</span>
-            ) : (
-              <button
-                type='button'
-                onClick={() => onNavigate(crumb.id)}
-                className={styles.breadcrumbs.item}
-              >
-                {isFirst ? (
-                  <span className='flex items-center gap-1'>
-                    <Home className='h-3.5 w-3.5' />
-                    {crumb.nombre}
-                  </span>
-                ) : (
-                  crumb.nombre
-                )}
-              </button>
-            )}
-          </span>
-        )
-      })}
+      {breadcrumbs.map((crumb, index) => (
+        <span key={crumb.id ?? 'root'} className='flex items-center gap-1'>
+          {index > 0 ? (
+            <ChevronRight className='h-4 w-4 flex-shrink-0 text-slate-400' />
+          ) : null}
+          {index === breadcrumbs.length - 1 ? (
+            <span
+              aria-current='page'
+              className='px-1 font-semibold text-slate-900 dark:text-white'
+            >
+              {crumb.nombre}
+            </span>
+          ) : (
+            <button
+              type='button'
+              onClick={() => onNavigate(crumb.id)}
+              className='flex min-h-10 items-center rounded px-1 text-slate-600 underline-offset-4 transition-colors hover:text-[#c62828] hover:underline dark:text-slate-300 dark:hover:text-red-400'
+            >
+              {crumb.nombre}
+            </button>
+          )}
+        </span>
+      ))}
     </nav>
   )
 }

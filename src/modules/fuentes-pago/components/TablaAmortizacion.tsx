@@ -1,152 +1,146 @@
 'use client'
 
-import {
-  AlertTriangle,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  TrendingDown,
-} from 'lucide-react'
-
 import { formatDateCompact } from '@/lib/utils/date.utils'
 import type { PeriodoCredito } from '@/modules/fuentes-pago/types'
+import { formatCOP } from '@/shared/components/list-page'
+import { cn } from '@/shared/utils/helpers'
 
 interface TablaAmortizacionProps {
   periodos: PeriodoCredito[]
 }
 
-const ESTADO_CONFIG = {
-  Cubierto: {
-    label: 'Cubierto',
-    bg: 'bg-green-100 dark:bg-green-900/30',
-    text: 'text-green-800 dark:text-green-200',
-    icon: CheckCircle2,
-  },
-  'En curso': {
-    label: 'En curso',
-    bg: 'bg-indigo-100 dark:bg-indigo-900/30',
-    text: 'text-indigo-800 dark:text-indigo-200',
-    icon: Clock,
-  },
-  Atrasado: {
-    label: 'Atrasado',
-    bg: 'bg-red-100 dark:bg-red-900/30',
-    text: 'text-red-800 dark:text-red-200',
-    icon: TrendingDown,
-  },
-  Futuro: {
-    label: 'Futuro',
-    bg: 'bg-gray-100 dark:bg-gray-800',
-    text: 'text-gray-500 dark:text-gray-400',
-    icon: Calendar,
-  },
-} as const
+/** Color del cuadro de cada estado (el texto siempre lo nombra) */
+const COLOR_ESTADO: Record<PeriodoCredito['estado_periodo'], string> = {
+  Cubierto: 'bg-emerald-600',
+  'En curso': 'bg-amber-500',
+  Atrasado: 'bg-[#c62828]',
+  Futuro: 'bg-slate-300 dark:bg-slate-600',
+}
+
+function Estado({ periodo }: { periodo: PeriodoCredito }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-2 text-sm font-semibold',
+        periodo.estado_periodo === 'Atrasado'
+          ? 'text-[#c62828] dark:text-red-400'
+          : 'text-slate-700 dark:text-slate-200'
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'h-3 w-3 flex-shrink-0 rounded-[3px]',
+          COLOR_ESTADO[periodo.estado_periodo] ?? COLOR_ESTADO.Futuro
+        )}
+      />
+      {periodo.estado_periodo}
+    </span>
+  )
+}
+
+const atraso = (dias: number) =>
+  `${dias} ${dias === 1 ? 'día' : 'días'} de atraso`
 
 export function TablaAmortizacion({ periodos }: TablaAmortizacionProps) {
   const hayAtrasados = periodos.some(p => p.estado_periodo === 'Atrasado')
 
   return (
-    <div className='space-y-3'>
-      <div className='overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700'>
-        <table className='w-full text-sm'>
-          <thead className='bg-gray-50 dark:bg-gray-800'>
-            <tr>
-              <th className='px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400'>
-                N°
-              </th>
-              <th className='px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400'>
-                Vencimiento
-              </th>
-              <th className='px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-400'>
-                Valor Cuota
-              </th>
-              <th className='px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-400'>
-                Capital Aplicado
-              </th>
-              <th className='px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-400'>
-                Déficit
-              </th>
-              <th className='px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-400'>
-                Mora Sugerida
-              </th>
-              <th className='px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-400'>
-                Estado
-              </th>
+    <div className='space-y-4'>
+      {hayAtrasados ? (
+        <p className='text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
+          <strong className='text-[#c62828] dark:text-red-400'>
+            Hay cuotas atrasadas.
+          </strong>{' '}
+          Registra un abono para cubrir el déficit. La mora es una sugerencia
+          que puedes incluir al registrarlo.
+        </p>
+      ) : null}
+
+      {/* Celular: una fila por cuota */}
+      <ul className='divide-y divide-slate-200 dark:divide-slate-700/60 md:hidden'>
+        {periodos.map(p => (
+          <li key={p.id} className='py-3'>
+            <div className='flex items-baseline justify-between gap-3'>
+              <p className='text-[15px] font-semibold text-slate-900 dark:text-white'>
+                Cuota {p.numero_cuota}
+              </p>
+              <p className='text-[15px] font-bold tabular-nums text-slate-900 dark:text-white'>
+                {formatCOP(p.valor_cuota)}
+              </p>
+            </div>
+            <div className='mt-0.5 flex items-baseline justify-between gap-3 text-sm text-slate-600 dark:text-slate-300'>
+              <span>Vence {formatDateCompact(p.fecha_vencimiento)}</span>
+              <Estado periodo={p} />
+            </div>
+            <p className='mt-0.5 text-sm tabular-nums text-slate-600 dark:text-slate-400'>
+              Capital aplicado {formatCOP(p.capital_aplicado)}
+              {p.deficit > 0 ? `, déficit ${formatCOP(p.deficit)}` : ''}
+              {p.mora_sugerida > 0
+                ? `, mora sugerida ${formatCOP(p.mora_sugerida)}`
+                : ''}
+              {p.dias_atraso > 0 ? `, ${atraso(p.dias_atraso)}` : ''}
+            </p>
+          </li>
+        ))}
+      </ul>
+
+      <div className='hidden overflow-x-auto rounded-xl ring-1 ring-slate-200 dark:ring-slate-700/60 md:block'>
+        <table className='w-full text-sm tabular-nums'>
+          <thead className='bg-zinc-900 text-white/80'>
+            <tr className='[&>th]:whitespace-nowrap [&>th]:px-4 [&>th]:py-3 [&>th]:font-semibold'>
+              <th className='text-left'>N.º</th>
+              <th className='text-left'>Vencimiento</th>
+              <th className='text-right'>Valor cuota</th>
+              <th className='text-right'>Capital aplicado</th>
+              <th className='text-right'>Déficit</th>
+              <th className='text-right'>Mora sugerida</th>
+              <th className='text-left'>Estado</th>
             </tr>
           </thead>
-          <tbody className='divide-y divide-gray-100 dark:divide-gray-700'>
-            {periodos.map(periodo => {
-              const cfg =
-                ESTADO_CONFIG[periodo.estado_periodo] ?? ESTADO_CONFIG.Futuro
-              const EstadoIcon = cfg.icon
-
-              return (
-                <tr
-                  key={periodo.id}
-                  className={`bg-white dark:bg-gray-900 ${periodo.estado_periodo === 'Atrasado' ? 'bg-red-50/50 dark:bg-red-900/5' : ''}`}
-                >
-                  <td className='px-4 py-3 font-medium text-gray-700 dark:text-gray-300'>
-                    {periodo.numero_cuota}
-                  </td>
-                  <td className='px-4 py-3 text-gray-600 dark:text-gray-400'>
-                    <div className='flex items-center gap-1'>
-                      <Calendar className='h-3.5 w-3.5 text-gray-400 dark:text-gray-500' />
-                      {formatDateCompact(periodo.fecha_vencimiento)}
-                    </div>
-                    {periodo.dias_atraso > 0 ? (
-                      <p className='text-xs text-red-600 dark:text-red-400'>
-                        {periodo.dias_atraso} día(s) de atraso
-                      </p>
-                    ) : null}
-                  </td>
-                  <td className='px-4 py-3 text-right text-gray-900 dark:text-white'>
-                    ${periodo.valor_cuota.toLocaleString('es-CO')}
-                  </td>
-                  <td className='px-4 py-3 text-right text-gray-700 dark:text-gray-300'>
-                    ${periodo.capital_aplicado.toLocaleString('es-CO')}
-                  </td>
-                  <td className='px-4 py-3 text-right'>
-                    {periodo.deficit > 0 ? (
-                      <span className='font-medium text-red-600 dark:text-red-400'>
-                        ${periodo.deficit.toLocaleString('es-CO')}
-                      </span>
-                    ) : (
-                      <span className='text-gray-400'>—</span>
-                    )}
-                  </td>
-                  <td className='px-4 py-3 text-right'>
-                    {periodo.mora_sugerida > 0 ? (
-                      <span className='font-medium text-orange-600 dark:text-orange-400'>
-                        ~${periodo.mora_sugerida.toLocaleString('es-CO')}
-                      </span>
-                    ) : (
-                      <span className='text-gray-400'>—</span>
-                    )}
-                  </td>
-                  <td className='px-4 py-3 text-center'>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${cfg.bg} ${cfg.text}`}
-                    >
-                      <EstadoIcon className='h-3 w-3' />
-                      {cfg.label}
+          <tbody className='divide-y divide-slate-200 text-slate-700 dark:divide-slate-700/60 dark:text-slate-300'>
+            {periodos.map(p => (
+              <tr
+                key={p.id}
+                className={cn(
+                  '[&>td]:px-4 [&>td]:py-3',
+                  p.estado_periodo === 'Atrasado' &&
+                    'bg-red-50 dark:bg-red-950/30'
+                )}
+              >
+                <td className='font-semibold text-slate-900 dark:text-white'>
+                  {p.numero_cuota}
+                </td>
+                <td>
+                  {formatDateCompact(p.fecha_vencimiento)}
+                  {p.dias_atraso > 0 ? (
+                    <span className='block text-[#c62828] dark:text-red-400'>
+                      {atraso(p.dias_atraso)}
                     </span>
-                  </td>
-                </tr>
-              )
-            })}
+                  ) : null}
+                </td>
+                <td className='text-right font-semibold text-slate-900 dark:text-white'>
+                  {formatCOP(p.valor_cuota)}
+                </td>
+                <td className='text-right'>{formatCOP(p.capital_aplicado)}</td>
+                <td
+                  className={cn(
+                    'text-right',
+                    p.deficit > 0 &&
+                      'font-semibold text-[#c62828] dark:text-red-400'
+                  )}
+                >
+                  {formatCOP(p.deficit)}
+                </td>
+                <td className='text-right'>{formatCOP(p.mora_sugerida)}</td>
+                <td>
+                  <Estado periodo={p} />
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
-
-      {hayAtrasados ? (
-        <div className='flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800/50 dark:bg-red-900/10'>
-          <AlertTriangle className='mt-0.5 h-4 w-4 flex-shrink-0 text-red-600 dark:text-red-400' />
-          <p className='text-sm text-red-800 dark:text-red-200'>
-            Hay períodos con déficit. Registra un abono para cubrir el atraso.
-            La mora es una sugerencia que puedes incluir al registrar el abono.
-          </p>
-        </div>
-      ) : null}
     </div>
   )
 }

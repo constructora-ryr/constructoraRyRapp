@@ -1,28 +1,32 @@
 'use client'
 
-import { useState } from 'react'
+/**
+ * Estado de cuenta: de dónde sale lo que paga el cliente, cuánto cubren las
+ * fuentes y cuánto falta. Se lee como una cuenta, de arriba a abajo.
+ */
 
-import { ChevronDown, HelpCircle, ScrollText } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { Calculator, HelpCircle } from 'lucide-react'
 
 import { formatDateForDisplay } from '@/lib/utils/date.utils'
+import { CabeceraTarjeta } from '@/shared/components/detalle'
 import { Tooltip } from '@/shared/components/ui'
 import { formatCurrency } from '@/shared/utils/format'
-
-interface FuenteItem {
-  id: string
-  tipo: string
-  monto_aprobado: number
-}
+import { cn } from '@/shared/utils/helpers'
 
 interface EstadoDeCuentaProps {
   valorBase: number
   gastosNotariales: number
   recargoEsquinera: number
   descuento: number
-  motivoDescuento?: string | null
   valorTotalPagar: number
-  fuentes: FuenteItem[]
+  /** Intereses del crédito con la constructora (0 = sin crédito) */
+  intereses: number
+  totalFuentes: number
   totalAbonado: number
+  /** Lo que falta por cobrar (misma cifra del encabezado) */
+  saldo: number
   diferencia: number
   estadoDevolucion?: 'pendiente' | 'procesada' | null
   montoDevolucion?: number | null
@@ -34,255 +38,172 @@ export function EstadoDeCuenta({
   gastosNotariales,
   recargoEsquinera,
   descuento,
-  motivoDescuento,
   valorTotalPagar,
-  fuentes,
+  intereses,
+  totalFuentes,
   totalAbonado,
+  saldo,
   diferencia,
   estadoDevolucion,
   montoDevolucion,
   fechaDevolucion,
 }: EstadoDeCuentaProps) {
-  const [open, setOpen] = useState(false)
-
-  const tieneExtras = gastosNotariales > 0 || recargoEsquinera > 0
   const valorComercial = valorBase + gastosNotariales + recargoEsquinera
-  const totalComprometido = fuentes.reduce(
-    (acc, f) => acc + f.monto_aprobado,
-    0
-  )
+  const conAjustes = valorComercial !== valorBase || descuento > 0
   const excedente = diferencia < 0 ? Math.abs(diferencia) : 0
-  const saldoReal = Math.max(0, valorTotalPagar - totalAbonado)
+  const devuelto = estadoDevolucion === 'procesada'
 
   return (
-    <div className='border-t border-gray-100 dark:border-gray-700/40'>
-      <button
-        type='button'
-        onClick={() => setOpen(p => !p)}
-        className='group flex w-full items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-gray-50/80 dark:hover:bg-gray-800/40'
-      >
-        <div className='flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-emerald-100 dark:bg-emerald-900/50'>
-          <ScrollText className='h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400' />
-        </div>
-        <span className='flex-1 text-left text-xs font-semibold text-gray-700 dark:text-gray-300'>
-          Estado de cuenta
-        </span>
-        <span className='text-[10px] font-medium text-gray-400 transition-colors group-hover:text-gray-500 dark:text-gray-500 dark:group-hover:text-gray-400'>
-          {open ? 'Ocultar' : 'Ver desglose'}
-        </span>
-        <ChevronDown
-          className={`h-3.5 w-3.5 flex-shrink-0 text-gray-400 transition-transform duration-200 dark:text-gray-500 ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
-
-      {open && (
-        <div className='space-y-2 px-4 pb-4 pt-2 text-xs'>
-          {/* ═══ SECCIÓN 1: Precio del inmueble ═══ */}
-          <div className='rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-gray-700/40 dark:bg-gray-800/40'>
-            <p className='mb-2 text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500'>
-              Precio del inmueble
-            </p>
-            <LineItem
-              label='Precio del inmueble'
-              value={formatCurrency(valorComercial)}
-              bold
-              tooltip='Valor de la vivienda para efectos de escritura pública y crédito hipotecario. Incluye gastos notariales y recargos si aplican.'
+    <div className='flex min-w-0 flex-col border-t border-slate-200 bg-slate-50 dark:border-slate-700/60 dark:bg-slate-900/40 lg:border-l lg:border-t-0'>
+      <CabeceraTarjeta
+        icon={Calculator}
+        tono='verde'
+        titulo='Estado de cuenta'
+      />
+      <div className='flex flex-1 flex-col px-4 py-3.5 sm:px-5'>
+        <dl className='flex flex-1 flex-col justify-between gap-1'>
+          {conAjustes ? (
+            <Linea label='Valor base' valor={formatCurrency(valorBase)} />
+          ) : null}
+          {gastosNotariales > 0 ? (
+            <Linea
+              label='Gastos notariales'
+              valor={`+ ${formatCurrency(gastosNotariales)}`}
+              ayuda='Costos de escrituración que el cliente asume: notaría, registro e impuestos.'
             />
-            {tieneExtras && (
-              <>
-                <LineItem
-                  label='Valor base'
-                  value={formatCurrency(valorBase)}
-                  valueClass='text-gray-500 dark:text-gray-400'
-                  indent
-                />
-                {gastosNotariales > 0 && (
-                  <LineItem
-                    label='+ Gastos notariales'
-                    value={formatCurrency(gastosNotariales)}
-                    valueClass='text-gray-500 dark:text-gray-400'
-                    indent
-                    tooltip='Costos de escrituración que el cliente asume: notaría, registro, impuestos, etc.'
-                  />
-                )}
-                {recargoEsquinera > 0 && (
-                  <LineItem
-                    label='+ Recargo esquinera'
-                    value={formatCurrency(recargoEsquinera)}
-                    valueClass='text-gray-500 dark:text-gray-400'
-                    indent
-                  />
-                )}
-              </>
-            )}
-            {descuento > 0 && (
-              <LineItem
-                label={`− Descuento${motivoDescuento ? ` · ${motivoDescuento}` : ''}`}
-                value={`− ${formatCurrency(descuento)}`}
-                valueClass='text-violet-600 dark:text-violet-400'
-              />
-            )}
-            {(tieneExtras || descuento > 0) && (
-              <div className='my-2 border-t border-dashed border-gray-200 dark:border-gray-700/60' />
-            )}
-            <LineItem
-              label='Lo que el cliente paga'
-              value={formatCurrency(valorTotalPagar)}
-              bold
-              tooltip={
-                descuento > 0
-                  ? `Precio del inmueble (${formatCurrency(valorComercial)}) menos el descuento otorgado (${formatCurrency(descuento)}). Esta es la obligación real del cliente con la constructora.`
-                  : 'Obligación total del cliente con la constructora.'
-              }
+          ) : null}
+          {recargoEsquinera > 0 ? (
+            <Linea
+              label='Recargo por esquinera'
+              valor={`+ ${formatCurrency(recargoEsquinera)}`}
             />
-          </div>
-
-          {/* ═══ SECCIÓN 2: Fuentes de pago ═══ */}
-          {fuentes.length > 0 && (
-            <div
-              className={`rounded-lg border p-3 ${
-                excedente > 0
-                  ? 'border-amber-100/80 bg-amber-50/50 dark:border-amber-800/30 dark:bg-amber-900/10'
-                  : 'border-gray-100 bg-gray-50 dark:border-gray-700/40 dark:bg-gray-800/40'
-              }`}
-            >
-              <p className='mb-2 text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500'>
-                Fuentes de pago
-              </p>
-              {fuentes.map(f => (
-                <LineItem
-                  key={f.id}
-                  label={f.tipo}
-                  value={formatCurrency(f.monto_aprobado)}
-                  indent
-                />
-              ))}
-              <div className='my-2 border-t border-dashed border-gray-200 dark:border-gray-700/60' />
-              <LineItem
-                label='Total comprometido en fuentes'
-                value={formatCurrency(totalComprometido)}
-                bold
-                tooltip='Suma de todos los montos aprobados en las fuentes de pago: crédito hipotecario, subsidios, cuota inicial, etc.'
+          ) : null}
+          {descuento > 0 ? (
+            <Linea label='Descuento' valor={`− ${formatCurrency(descuento)}`} />
+          ) : null}
+          <Linea
+            total
+            sinLinea={!conAjustes}
+            label='Lo que paga el cliente'
+            valor={formatCurrency(valorTotalPagar)}
+            ayuda='Obligación total del cliente con la constructora.'
+          />
+          {intereses > 0 ? (
+            <>
+              <Linea
+                label='Intereses del crédito'
+                valor={`+ ${formatCurrency(intereses)}`}
               />
-              {excedente > 0 && (
-                <>
-                  <LineItem
-                    label={`− Lo que el cliente paga`}
-                    value={`− ${formatCurrency(valorTotalPagar)}`}
-                    valueClass='text-gray-500 dark:text-gray-400'
-                    indent
-                  />
-                  <div className='my-2 border-t border-dashed border-amber-200 dark:border-amber-700/50' />
-                  {estadoDevolucion === 'procesada' ? (
-                    <LineItem
-                      label={`Excedente devuelto al cliente${fechaDevolucion ? ` · ${formatDateForDisplay(fechaDevolucion)}` : ''}`}
-                      value={formatCurrency(montoDevolucion ?? excedente)}
-                      bold
-                      valueClass='text-emerald-600 dark:text-emerald-400'
-                      tooltip='Las fuentes de pago superaron el total a pagar por el cliente. Este excedente ya fue devuelto.'
-                    />
-                  ) : (
-                    <LineItem
-                      label='Excedente a devolver al cliente'
-                      value={formatCurrency(excedente)}
-                      bold
-                      valueClass='text-amber-600 dark:text-amber-400'
-                      tooltip={`Las fuentes (${formatCurrency(totalComprometido)}) superan lo que el cliente debe pagar (${formatCurrency(valorTotalPagar)}). Una vez se completen los desembolsos, estos ${formatCurrency(excedente)} deben ser devueltos al cliente.`}
-                    />
-                  )}
-                </>
-              )}
-            </div>
-          )}
-
-          {/* ═══ SECCIÓN 3: Estado de pagos ═══ */}
+              <Linea
+                total
+                label='Total con intereses'
+                valor={formatCurrency(valorTotalPagar + intereses)}
+              />
+            </>
+          ) : null}
+          <Linea
+            label='Abonado'
+            valor={`− ${formatCurrency(totalAbonado)}`}
+            ayuda='Suma de los pagos recibidos hasta ahora.'
+          />
           <div
-            className={`rounded-lg border p-3 ${
-              saldoReal === 0
-                ? 'border-emerald-100/80 bg-emerald-50/40 dark:border-emerald-800/30 dark:bg-emerald-900/10'
-                : 'border-gray-100 bg-gray-50 dark:border-gray-700/40 dark:bg-gray-800/40'
-            }`}
+            className={cn(
+              '!mt-2 flex flex-wrap items-center justify-between gap-x-4 rounded-lg px-3 py-2.5 ring-1 ring-inset',
+              saldo > 0
+                ? 'bg-red-50 text-[#c62828] ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30'
+                : 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30'
+            )}
           >
-            <p className='mb-2 text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500'>
-              Estado de pagos
-            </p>
-            <LineItem
-              label='Total abonado'
-              value={formatCurrency(totalAbonado)}
-              bold
-              valueClass={
-                totalAbonado >= valorTotalPagar
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-gray-900 dark:text-white'
-              }
-              tooltip='Suma de todos los pagos efectivamente recibidos por la constructora hasta ahora.'
-            />
-            <LineItem
-              label='Saldo real por pagar'
-              value={saldoReal > 0 ? formatCurrency(saldoReal) : '$ 0 ✓'}
-              bold
-              valueClass={
-                saldoReal === 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-gray-900 dark:text-white'
-              }
-              tooltip={`Lo que el cliente aún debe pagar: ${formatCurrency(valorTotalPagar)} (obligación) menos ${formatCurrency(totalAbonado)} ya abonado.`}
-            />
+            <dt className='text-sm font-semibold'>Falta por pagar</dt>
+            <dd className='ml-auto font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums tracking-tight'>
+              {formatCurrency(saldo)}
+            </dd>
           </div>
-        </div>
-      )}
+        </dl>
+
+        {excedente > 0 ? (
+          <dl className='mt-5 space-y-1 border-t border-dashed border-slate-300 pt-4 dark:border-slate-600'>
+            <Linea
+              label='Aprobado en las fuentes'
+              valor={formatCurrency(totalFuentes)}
+              ayuda='Suma de los montos aprobados: crédito, subsidios, cuota inicial.'
+            />
+            <Linea
+              label='Por desembolsar'
+              valor={formatCurrency(Math.max(0, totalFuentes - totalAbonado))}
+            />
+            <Linea
+              total
+              label={
+                devuelto
+                  ? `Excedente devuelto${fechaDevolucion ? ` el ${formatDateForDisplay(fechaDevolucion)}` : ''}`
+                  : 'Excedente por devolver'
+              }
+              valor={formatCurrency(
+                devuelto ? (montoDevolucion ?? excedente) : excedente
+              )}
+              ayuda={`Las fuentes suman ${formatCurrency(excedente)} más de lo que paga el cliente. Esa diferencia se le devuelve cuando se completen los desembolsos.`}
+            />
+          </dl>
+        ) : null}
+      </div>
     </div>
   )
 }
 
-// ── Sub-componentes locales ───────────────────────────────────────────────────
-
-function LineItem({
+function Linea({
   label,
-  value,
-  bold,
-  indent,
-  valueClass = '',
-  tooltip,
+  valor,
+  total,
+  sinLinea,
+  ayuda,
 }: {
-  label: string
-  value: string
-  bold?: boolean
-  indent?: boolean
-  valueClass?: string
-  tooltip?: string
+  label: ReactNode
+  valor: string
+  total?: boolean
+  sinLinea?: boolean
+  ayuda?: string
 }) {
-  const labelContent = (
-    <span
-      className={
-        bold
-          ? 'font-semibold text-gray-800 dark:text-gray-200'
-          : 'text-gray-500 dark:text-gray-400'
-      }
-    >
-      {label}
-    </span>
-  )
-
   return (
     <div
-      className={`flex items-baseline justify-between py-0.5 ${indent ? 'pl-3' : ''}`}
-    >
-      {tooltip ? (
-        <Tooltip content={tooltip} side='right'>
-          <span className='inline-flex cursor-help items-center gap-1'>
-            {labelContent}
-            <HelpCircle className='h-2.5 w-2.5 flex-shrink-0 text-gray-300 dark:text-gray-600' />
-          </span>
-        </Tooltip>
-      ) : (
-        labelContent
+      className={cn(
+        'flex flex-wrap items-baseline justify-between gap-x-4 py-1',
+        total && !sinLinea
+          ? 'border-t border-slate-300 pt-2 dark:border-slate-600'
+          : ''
       )}
-      <span
-        className={`tabular-nums ${bold ? 'font-bold text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-300'} ${valueClass}`}
+    >
+      <dt
+        className={cn(
+          'flex items-center gap-1 text-sm',
+          total
+            ? 'font-semibold text-slate-900 dark:text-white'
+            : 'text-slate-600 dark:text-slate-300'
+        )}
       >
-        {value}
-      </span>
+        {label}
+        {ayuda ? (
+          <Tooltip content={ayuda} side='bottom'>
+            <button
+              type='button'
+              aria-label={`Qué es: ${ayuda}`}
+              className='relative cursor-help rounded text-slate-400 before:absolute before:-inset-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400'
+            >
+              <HelpCircle className='h-3.5 w-3.5' />
+            </button>
+          </Tooltip>
+        ) : null}
+      </dt>
+      <dd
+        className={cn(
+          'ml-auto text-sm tabular-nums',
+          total
+            ? 'font-bold text-slate-900 dark:text-white'
+            : 'text-slate-700 dark:text-slate-200'
+        )}
+      >
+        {valor}
+      </dd>
     </div>
   )
 }

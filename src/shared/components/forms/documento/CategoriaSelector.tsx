@@ -23,12 +23,10 @@ interface CategoriaSelectorProps {
 
 function Opcion({
   activo,
-  color,
   onClick,
   children,
 }: {
   activo: boolean
-  color: string
   onClick: () => void
   children: React.ReactNode
 }) {
@@ -38,25 +36,14 @@ function Opcion({
       onClick={onClick}
       aria-pressed={activo}
       className={cn(
-        'relative flex min-h-[3rem] items-center gap-2.5 rounded-xl border bg-white px-3 py-2 text-left text-sm transition-all dark:bg-slate-900/60',
+        'relative flex min-h-[3rem] items-center gap-2.5 rounded-lg border bg-white px-3 py-2 text-left text-sm transition-colors dark:bg-slate-900/60',
         activo
-          ? 'font-semibold text-slate-900 shadow-sm ring-2 dark:text-white'
-          : 'border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
+          ? 'border-zinc-900 font-semibold text-slate-900 ring-1 ring-zinc-900 dark:border-white dark:text-white dark:ring-white'
+          : 'border-slate-300 text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
       )}
-      style={
-        activo
-          ? {
-              borderColor: 'transparent',
-              backgroundColor: `${color}12`,
-              ['--tw-ring-color' as string]: color,
-            }
-          : undefined
-      }
     >
       {children}
-      {activo ? (
-        <Check className='ml-auto h-4 w-4 flex-shrink-0' style={{ color }} />
-      ) : null}
+      {activo ? <Check className='ml-auto h-4 w-4 flex-shrink-0' /> : null}
     </button>
   )
 }
@@ -76,30 +63,26 @@ export function CategoriaSelector({
       <div
         aria-disabled='true'
         title='Esta categoría no se puede cambiar'
-        className='flex cursor-not-allowed select-none items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-100/70 px-3 py-2.5 dark:border-slate-600 dark:bg-slate-800/40'
+        className='flex cursor-not-allowed select-none items-center gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-100/70 px-3 py-2.5 dark:border-slate-600 dark:bg-slate-800/40'
       >
         {seleccionada ? (
-          <span
-            className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg opacity-70 grayscale-[30%]'
-            style={{ backgroundColor: `${hex}1f` }}
-          >
-            <CategoriaIcon
-              icono={seleccionada.icono ?? 'Folder'}
-              color={hex}
-              size={16}
-            />
-          </span>
+          <CategoriaIcon
+            icono={seleccionada.icono ?? 'Folder'}
+            color={hex}
+            size={20}
+            className='flex-shrink-0'
+          />
         ) : null}
         <div className='min-w-0 flex-1'>
-          <p className='truncate text-sm font-semibold text-slate-600 dark:text-slate-300'>
+          <p className='break-words text-sm font-semibold text-slate-600 dark:text-slate-300'>
             {seleccionada?.nombre ?? 'Sin categoría'}
           </p>
-          <p className='text-xs text-slate-500 dark:text-slate-400'>
+          <p className='text-sm text-slate-600 dark:text-slate-400'>
             {bloqueadaPor}
           </p>
         </div>
-        <span className='inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300'>
-          <Lock className='h-3 w-3' />
+        <span className='inline-flex flex-shrink-0 items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300'>
+          <Lock className='h-4 w-4' />
           Fija
         </span>
       </div>
@@ -114,30 +97,21 @@ export function CategoriaSelector({
           <Opcion
             key={categoria.id}
             activo={value === categoria.id}
-            color={hex}
             onClick={() => onChange(categoria.id)}
           >
-            <span
-              className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg'
-              style={{ backgroundColor: `${hex}1f` }}
-            >
-              <CategoriaIcon
-                icono={categoria.icono ?? 'Folder'}
-                color={hex}
-                size={16}
-              />
-            </span>
-            <span className='min-w-0 truncate' title={categoria.nombre}>
-              {categoria.nombre}
-            </span>
+            <CategoriaIcon
+              icono={categoria.icono ?? 'Folder'}
+              color={hex}
+              size={20}
+              className='flex-shrink-0'
+            />
+            <span className='min-w-0 break-words'>{categoria.nombre}</span>
           </Opcion>
         )
       })}
-      <Opcion activo={!value} color='#64748B' onClick={() => onChange('')}>
-        <span className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 dark:bg-slate-800'>
-          <Ban className='h-4 w-4' />
-        </span>
-        <span className='text-slate-500 dark:text-slate-400'>
+      <Opcion activo={!value} onClick={() => onChange('')}>
+        <Ban className='h-5 w-5 flex-shrink-0 text-slate-400' />
+        <span className='text-slate-600 dark:text-slate-300'>
           Sin categoría
         </span>
       </Opcion>

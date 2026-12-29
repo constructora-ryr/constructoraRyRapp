@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { motion } from 'framer-motion'
 import {
   AlertTriangle,
   ArrowDownToLine,
   CheckCircle2,
-  Hourglass,
   Wallet,
 } from 'lucide-react'
 
@@ -23,6 +21,11 @@ import type { AbonoHistorial } from '@/modules/abonos/types'
 import type { AbonoParaEditar } from '@/modules/abonos/types/editar-abono.types'
 import { usePermisosQuery } from '@/modules/usuarios/hooks/usePermisosQuery'
 import { PantallaCarga } from '@/shared/components/carga'
+import {
+  PaginaDetalle,
+  TarjetaDetalle,
+  VacioDetalle,
+} from '@/shared/components/detalle'
 import { formatCurrency } from '@/shared/utils/format'
 
 import {
@@ -31,7 +34,6 @@ import {
   HeaderCliente,
   TimelineAbonos,
 } from './components'
-import { TituloSeccion } from './components/titulo-seccion'
 import { useAbonosDetalle } from './hooks/useAbonosDetalle'
 
 interface AbonosDetalleClientProps {
@@ -82,6 +84,9 @@ export default function AbonosDetalleClient({
   const buildAbonoParaDetalle = useCallback(
     (abono: AbonoHistorial): AbonoParaDetalle | null => {
       if (!negociacion) return null
+      const fuente = negociacion.fuentes_pago?.find(
+        f => f.id === abono.fuente_pago_id
+      )
       return {
         id: abono.id,
         numero_recibo: abono.numero_recibo,
@@ -124,11 +129,8 @@ export default function AbonosDetalleClient({
         },
         fuente_pago: {
           id: abono.fuente_pago_id,
-          tipo:
-            negociacion.fuentes_pago?.find(f => f.id === abono.fuente_pago_id)
-              ?.tipo ??
-            abono.fuente_tipo ??
-            '',
+          tipo: fuente?.tipo ?? abono.fuente_tipo ?? '',
+          entidad: fuente?.entidad ?? null,
         },
       }
     },
@@ -193,7 +195,7 @@ export default function AbonosDetalleClient({
   if (!negociacion || !metricas) return null
 
   const fuentes = negociacion.fuentes_pago ?? []
-  // Lo que falta cobrar va arriba y grande; lo ya pagado, agrupado y discreto
+  // Lo que falta cobrar va arriba; lo ya pagado, al final
   const completa = (f: (typeof fuentes)[number]) =>
     validarFuentePago[f.id]?.estaCompletamentePagada ??
     (f.saldo_pendiente || 0) <= 0
@@ -206,175 +208,153 @@ export default function AbonosDetalleClient({
     onAbonoRegistrado: handleAbonoConRefresh,
     cuotasRefreshKey,
     canCreate: canRegistrar,
+    // Sin pendientes no hay botones: la columna se le da al avance
+    conAccion: pendientes.length > 0,
   }
 
   return (
-    <div className='min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/60 to-purple-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950'>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.15 }}
-        className='mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:py-8'
-      >
-        <HeaderCliente
-          negociacion={negociacion}
-          metricas={metricas}
-          excedente={estaBalanceado ? excedente : 0}
-          canVerCliente={esAdmin || puede('clientes', 'ver')}
-        />
+    <PaginaDetalle>
+      <HeaderCliente
+        negociacion={negociacion}
+        metricas={metricas}
+        excedente={estaBalanceado ? excedente : 0}
+        canVerCliente={esAdmin || puede('clientes', 'ver')}
+      />
 
-        {/* Avisos del cierre financiero */}
-        {!estaBalanceado && fuentes.length > 0 ? (
+      {/* Avisos del cierre financiero */}
+      {!estaBalanceado && fuentes.length > 0 ? (
+        <AvisoAbonos
+          tono='rojo'
+          icon={AlertTriangle}
+          titulo='Las fuentes de pago no cuadran con el total'
+        >
+          No se pueden registrar pagos hasta corregir el cierre financiero en la
+          pestaña Negociación del cliente.
+        </AvisoAbonos>
+      ) : null}
+      {estaBalanceado && excedente > 0 ? (
+        estadoDevolucion === 'procesada' ? (
           <AvisoAbonos
-            tono='rojo'
-            icon={AlertTriangle}
-            titulo='Las fuentes de pago no cuadran con el total'
+            tono='verde'
+            icon={CheckCircle2}
+            titulo={`Excedente devuelto · ${formatCurrency(negociacion.excedente_devolucion_monto ?? excedente)}`}
           >
-            No se pueden registrar pagos hasta corregir el cierre financiero en
-            la pestaña Negociación del cliente.
+            Las fuentes de pago superaban el total y la diferencia ya se le
+            devolvió al cliente
+            {negociacion.excedente_devolucion_fecha
+              ? ` el ${negociacion.excedente_devolucion_fecha}`
+              : ''}
+            .
           </AvisoAbonos>
-        ) : null}
-        {estaBalanceado && excedente > 0 ? (
-          estadoDevolucion === 'procesada' ? (
-            <AvisoAbonos
-              tono='verde'
-              icon={CheckCircle2}
-              titulo={`Excedente devuelto · ${formatCurrency(negociacion.excedente_devolucion_monto ?? excedente)}`}
-            >
-              Las fuentes de pago superaban el total y la diferencia ya se le
-              devolvió al cliente
-              {negociacion.excedente_devolucion_fecha
-                ? ` el ${negociacion.excedente_devolucion_fecha}`
-                : ''}
-              .
-            </AvisoAbonos>
-          ) : (
-            <AvisoAbonos
-              tono='ambar'
-              icon={ArrowDownToLine}
-              titulo={`Excedente por devolver · ${formatCurrency(excedente)}`}
-            >
-              Las fuentes de pago superan el total a pagar. Registra la
-              devolución al cliente desde la pestaña Negociación.
-            </AvisoAbonos>
-          )
-        ) : null}
+        ) : (
+          <AvisoAbonos
+            tono='ambar'
+            icon={ArrowDownToLine}
+            titulo={`Excedente por devolver · ${formatCurrency(excedente)}`}
+          >
+            Las fuentes de pago superan el total a pagar. Registra la devolución
+            al cliente desde la pestaña Negociación.
+          </AvisoAbonos>
+        )
+      ) : null}
 
-        {/* Por cobrar: lo pendiente con su acción; lo completado, agrupado */}
-        <section className='space-y-3'>
-          <TituloSeccion
-            icon={Hourglass}
-            titulo='Por cobrar'
-            detalle={
-              fuentes.length === 0
-                ? null
-                : pendientes.length === 0
-                  ? 'Todo cobrado'
-                  : `${pendientes.length} ${pendientes.length === 1 ? 'fuente pendiente' : 'fuentes pendientes'}`
-            }
-          />
+      {fuentes.length === 0 ? (
+        <VacioDetalle icon={Wallet} titulo='Sin fuentes de pago'>
+          Esta negociación no tiene fuentes de pago configuradas. Agrégalas en
+          la pestaña Negociación del cliente.
+        </VacioDetalle>
+      ) : (
+        <TarjetaDetalle
+          icon={Wallet}
+          titulo='Fuentes de pago'
+          descripcion={
+            pendientes.length === 0
+              ? 'Todo cobrado'
+              : `${pendientes.length} de ${fuentes.length} por cobrar`
+          }
+        >
+          <ul className='-my-3.5 divide-y divide-slate-200 dark:divide-slate-700/60'>
+            {[...pendientes, ...completadas].map(fuente => (
+              <FuentePagoCard
+                key={fuente.id}
+                {...propsCard}
+                fuente={fuente}
+                validacion={validarFuentePago[fuente.id]}
+              />
+            ))}
+          </ul>
+        </TarjetaDetalle>
+      )}
 
-          {fuentes.length === 0 ? (
-            <div className='rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-800/40'>
-              <Wallet className='mx-auto mb-3 h-8 w-8 text-slate-300 dark:text-slate-600' />
-              <p className='text-sm text-slate-500 dark:text-slate-400'>
-                Esta negociación no tiene fuentes de pago configuradas
-              </p>
-            </div>
-          ) : null}
-
-          {pendientes.map((fuente, index) => (
-            <FuentePagoCard
-              key={fuente.id}
-              {...propsCard}
-              fuente={fuente}
-              index={index}
-              validacion={validarFuentePago[fuente.id]}
-            />
-          ))}
-
-          {/* Las ya cobradas van al final, desvanecidas (ver FuentePagoCard) */}
-          {completadas.map((fuente, index) => (
-            <FuentePagoCard
-              key={fuente.id}
-              {...propsCard}
-              fuente={fuente}
-              index={pendientes.length + index}
-              validacion={validarFuentePago[fuente.id]}
-            />
-          ))}
-        </section>
-
-        {/* Historial */}
-        <TimelineAbonos
-          abonos={abonos}
-          fuentesPago={fuentes}
-          loading={loadingAbonos}
-          onVerDetalle={handleVerDetalle}
-        />
-        {/* Modal de registro de abono */}
-        {modalAbonoOpen && fuenteSeleccionada && (
-          <ModalRegistroPago
-            open={modalAbonoOpen}
-            onClose={handleCerrarModal}
-            negociacionId={negociacion.id}
-            esAdmin={esAdmin}
-            fechaMinima={
-              negociacion.fecha_negociacion
-                ? formatDateForInput(negociacion.fecha_negociacion)
-                : undefined
-            }
-            fuente={fuenteSeleccionada}
-            onSuccess={handleAbonoConRefresh}
-            negociacionContext={
-              negociacion
-                ? {
-                    cliente: negociacion.cliente,
-                    vivienda: {
-                      numero: negociacion.vivienda.numero,
-                      manzana: negociacion.vivienda.manzana
-                        ? { identificador: negociacion.vivienda.manzana.nombre }
-                        : undefined,
-                    },
-                    proyecto: negociacion.proyecto,
-                    valorVivienda: metricas?.valorVivienda,
-                    totalAbonadoAntes: metricas?.totalAbonado,
-                  }
-                : undefined
-            }
-          />
-        )}
-
-        {/* Modal unificado de detalle (comprobante + editar + anular + recibo PDF) */}
-        <AbonoDetalleModal
-          abono={abonoDetalle}
-          isOpen={abonoDetalle !== null}
-          onClose={() => setAbonoDetalle(null)}
-          onAnulado={handleAbonoConRefresh}
-          onEditar={canEditar ? handleEditarDesdeDetalle : undefined}
-          canEditar={canEditar}
-          canAnular={canAnular}
-          negociacionFinancials={
-            metricas
+      {/* Historial */}
+      <TimelineAbonos
+        abonos={abonos}
+        fuentesPago={fuentes}
+        loading={loadingAbonos}
+        onVerDetalle={handleVerDetalle}
+      />
+      {/* Modal de registro de abono */}
+      {modalAbonoOpen && fuenteSeleccionada && (
+        <ModalRegistroPago
+          open={modalAbonoOpen}
+          onClose={handleCerrarModal}
+          negociacionId={negociacion.id}
+          esAdmin={esAdmin}
+          fechaMinima={
+            negociacion.fecha_negociacion
+              ? formatDateForInput(negociacion.fecha_negociacion)
+              : undefined
+          }
+          fuente={fuenteSeleccionada}
+          onSuccess={handleAbonoConRefresh}
+          negociacionContext={
+            negociacion
               ? {
-                  valorTotal: metricas.valorVivienda ?? 0,
-                  totalAbonado: metricas.totalAbonado ?? 0,
-                  saldoPendiente: metricas.saldoPendiente ?? 0,
+                  cliente: negociacion.cliente,
+                  vivienda: {
+                    numero: negociacion.vivienda.numero,
+                    manzana: negociacion.vivienda.manzana
+                      ? { identificador: negociacion.vivienda.manzana.nombre }
+                      : undefined,
+                  },
+                  proyecto: negociacion.proyecto,
+                  valorVivienda: metricas?.valorVivienda,
+                  totalAbonadoAntes: metricas?.totalAbonado,
                 }
-              : null
+              : undefined
           }
         />
+      )}
 
-        {/* Modal de edición (abierto desde el modal de detalle) */}
-        {canEditar && abonoEditando ? (
-          <ModalEditarAbono
-            isOpen={true}
-            abono={abonoEditando}
-            onClose={() => setAbonoEditando(null)}
-            onSuccess={handleEditarSuccess}
-          />
-        ) : null}
-      </motion.div>
-    </div>
+      {/* Modal unificado de detalle (comprobante + editar + anular + recibo PDF) */}
+      <AbonoDetalleModal
+        abono={abonoDetalle}
+        isOpen={abonoDetalle !== null}
+        onClose={() => setAbonoDetalle(null)}
+        onAnulado={handleAbonoConRefresh}
+        onEditar={canEditar ? handleEditarDesdeDetalle : undefined}
+        canEditar={canEditar}
+        canAnular={canAnular}
+        negociacionFinancials={
+          metricas
+            ? {
+                valorTotal: metricas.valorVivienda ?? 0,
+                totalAbonado: metricas.totalAbonado ?? 0,
+                saldoPendiente: metricas.saldoPendiente ?? 0,
+              }
+            : null
+        }
+      />
+
+      {/* Modal de edición (abierto desde el modal de detalle) */}
+      {canEditar && abonoEditando ? (
+        <ModalEditarAbono
+          isOpen={true}
+          abono={abonoEditando}
+          onClose={() => setAbonoEditando(null)}
+          onSuccess={handleEditarSuccess}
+        />
+      ) : null}
+    </PaginaDetalle>
   )
 }

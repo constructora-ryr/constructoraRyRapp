@@ -39,7 +39,7 @@ const TONO_SECCION: Record<Tono, string> = {
   exito: 'text-emerald-700 dark:text-emerald-400',
   peligro: 'text-rose-700 dark:text-rose-400',
   aviso: 'text-amber-700 dark:text-amber-400',
-  info: 'text-blue-700 dark:text-blue-400',
+  info: 'text-slate-700 dark:text-slate-200',
 }
 
 const TONO_CAJA: Record<Tono, string> = {
@@ -51,15 +51,15 @@ const TONO_CAJA: Record<Tono, string> = {
     'border-rose-200 bg-rose-50/60 dark:border-rose-500/30 dark:bg-rose-500/10',
   aviso:
     'border-amber-200 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-500/10',
-  info: 'border-blue-200 bg-blue-50/60 dark:border-blue-500/30 dark:bg-blue-500/10',
+  info: 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-700/40',
 }
 
 const TONO_BANNER: Record<Tono, string> = {
-  neutro: 'from-slate-600 to-slate-700 shadow-slate-500/20',
-  exito: 'from-emerald-500 to-teal-600 shadow-emerald-500/20',
-  peligro: 'from-rose-500 to-red-600 shadow-rose-500/20',
-  aviso: 'from-amber-500 to-orange-500 shadow-amber-500/20',
-  info: 'from-blue-500 to-indigo-600 shadow-blue-500/20',
+  neutro: 'bg-zinc-900 dark:bg-slate-700',
+  exito: 'bg-emerald-700',
+  peligro: 'bg-[#c62828]',
+  aviso: 'bg-amber-600',
+  info: 'bg-zinc-900 dark:bg-slate-700',
 }
 
 /** Título de sección: texto normal (no versalitas), con el tono del grupo */
@@ -113,7 +113,7 @@ const TONO_VALOR: Record<Tono, string> = {
   exito: 'text-emerald-700 dark:text-emerald-300',
   peligro: 'text-rose-700 dark:text-rose-300',
   aviso: 'text-amber-700 dark:text-amber-300',
-  info: 'text-blue-700 dark:text-blue-300',
+  info: 'text-slate-700 dark:text-slate-200',
 }
 
 /**
@@ -223,7 +223,7 @@ export function BotonCopiar({
   )
 }
 
-/** Monto o dato principal destacado con degradado */
+/** Monto o dato principal destacado */
 export function Banner({
   etiqueta,
   valor,
@@ -243,20 +243,18 @@ export function Banner({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-start justify-between gap-3 rounded-xl bg-gradient-to-r px-4 py-3 text-white shadow-lg',
+        'flex flex-wrap items-start justify-between gap-3 rounded-xl px-4 py-3 text-white',
         TONO_BANNER[tono]
       )}
     >
       <div className='min-w-0'>
-        <p className='text-[11px] font-semibold uppercase tracking-widest text-white/80'>
-          {etiqueta}
-        </p>
+        <p className='text-sm text-white/85'>{etiqueta}</p>
         <p
           className={cn(
             'mt-0.5 break-words',
             compacto
               ? 'line-clamp-2 text-lg font-bold'
-              : 'text-2xl font-black tabular-nums'
+              : 'font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tabular-nums'
           )}
         >
           {valor}
@@ -264,7 +262,7 @@ export function Banner({
         {nota ? <p className='mt-0.5 text-xs text-white/80'>{nota}</p> : null}
       </div>
       {chip ? (
-        <span className='inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-xs font-bold ring-1 ring-white/30'>
+        <span className='inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-sm font-semibold'>
           {chip}
         </span>
       ) : null}
@@ -373,7 +371,7 @@ export function TextoLibre({
       </h4>
       <blockquote
         className={cn(
-          'whitespace-pre-line break-words rounded-r-xl border-l-4 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700 dark:bg-slate-800/60 dark:text-slate-200',
+          'whitespace-pre-line break-words rounded-xl border bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700 dark:bg-slate-800/60 dark:text-slate-200',
           BARRA_CITA[tono]
         )}
       >
@@ -388,7 +386,7 @@ const BARRA_CITA: Record<Tono, string> = {
   exito: 'border-emerald-400',
   peligro: 'border-rose-400',
   aviso: 'border-amber-400',
-  info: 'border-blue-400',
+  info: 'border-[#c62828]',
 }
 
 /** Botón-enlace a un archivo (comprobante, documento) */
@@ -406,7 +404,7 @@ export function EnlaceArchivo({
       href={href}
       target='_blank'
       rel='noopener noreferrer'
-      className='flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20'
+      className='flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-[#c62828] transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-700/40 dark:text-red-400 dark:hover:bg-slate-700'
     >
       <Icon className='h-4 w-4 flex-shrink-0' />
       <span className='flex-1 truncate'>{label}</span>
@@ -442,7 +440,7 @@ const TONO_AVISO: Record<Tono, string> = {
   exito: 'text-emerald-800 dark:text-emerald-200',
   peligro: 'text-rose-800 dark:text-rose-200',
   aviso: 'text-amber-800 dark:text-amber-200',
-  info: 'text-blue-800 dark:text-blue-200',
+  info: 'text-slate-700 dark:text-slate-200',
 }
 
 /** Franja de estado: ícono + etiqueta + texto (p.ej. "Renuncia cerrada") */
@@ -467,9 +465,7 @@ export function Aviso({
     >
       <Icon className='h-5 w-5 flex-shrink-0' />
       <div className='min-w-0'>
-        <p className='text-[11px] font-semibold uppercase tracking-wide opacity-80'>
-          {etiqueta}
-        </p>
+        <p className='text-xs font-semibold opacity-80'>{etiqueta}</p>
         <p className='text-sm font-bold'>{texto}</p>
       </div>
     </div>
@@ -547,8 +543,8 @@ export function ListaFuentes({
           <div key={i} className='flex items-center gap-3 py-2.5'>
             <span
               className={cn(
-                'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
-                color.icon
+                'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white',
+                color.barra
               )}
             >
               <Icono className='h-4 w-4' />

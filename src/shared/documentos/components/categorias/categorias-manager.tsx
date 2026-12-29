@@ -7,15 +7,14 @@
  */
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, FolderPlus, Plus, Tags } from 'lucide-react'
+import { ArrowLeft, FolderPlus, Plus } from 'lucide-react'
 
 import { useAuth } from '@/contexts/auth-context'
 import { ModalConfirmacion } from '@/shared'
+import { BotonPrincipal } from '@/shared/components/list-page/BotonesEncabezado'
 import { EmptyState } from '@/shared/components/ui/EmptyState'
 import { LoadingSpinner } from '@/shared/components/ui/Loading'
-import { cn } from '@/shared/utils/helpers'
 
-import { temaDocumentos } from '../../config/documentos-tema'
 import { useCategoriasManager } from '../../hooks'
 
 import { CategoriaForm } from './categoria-form'
@@ -32,7 +31,6 @@ export function CategoriasManager({
 }: CategoriasManagerProps) {
   const { perfil } = useAuth()
   const esAdministrador = perfil?.rol === 'Administrador'
-  const tema = temaDocumentos(modulo)
 
   const {
     modo,
@@ -70,7 +68,7 @@ export function CategoriasManager({
             type='button'
             onClick={handleVolverALista}
             aria-label='Volver a categorías'
-            className='flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200'
+            className='flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200'
           >
             <ArrowLeft className='h-4 w-4' />
           </button>
@@ -81,7 +79,6 @@ export function CategoriasManager({
         <CategoriaForm
           key={editando?.id ?? 'nueva'}
           categoria={editando ?? undefined}
-          moduleName={modulo}
           onSubmit={editando ? handleActualizar : handleCrear}
           onCancel={handleVolverALista}
         />
@@ -92,28 +89,15 @@ export function CategoriasManager({
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <p className='flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300'>
-          <Tags className={cn('h-4 w-4', tema.texto)} />
-          <span>
-            <strong className='font-semibold text-slate-900 dark:text-white'>
-              {categorias.length}
-            </strong>{' '}
-            {categorias.length === 1 ? 'categoría' : 'categorías'} en este
-            módulo
-          </span>
+        <p className='text-sm text-slate-600 dark:text-slate-300'>
+          <strong className='font-semibold text-slate-900 dark:text-white'>
+            {categorias.length}
+          </strong>{' '}
+          {categorias.length === 1 ? 'categoría' : 'categorías'} en este módulo
         </p>
-        <button
-          type='button'
-          onClick={handleIrACrear}
-          className={cn(
-            'inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r px-4 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg',
-            tema.gradient,
-            tema.sombra
-          )}
-        >
-          <Plus className='h-4 w-4' />
+        <BotonPrincipal variante='marca' icon={Plus} onClick={handleIrACrear}>
           Nueva categoría
-        </button>
+        </BotonPrincipal>
       </div>
 
       {!tieneCategorias ? (
@@ -122,10 +106,9 @@ export function CategoriasManager({
           title='Sin categorías'
           description='Crea tu primera categoría para organizar los documentos'
           action={{ label: 'Crear categoría', onClick: handleIrACrear }}
-          moduleName={modulo}
         />
       ) : (
-        <div className='grid grid-cols-1 gap-2.5 lg:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-x-6 lg:grid-cols-2'>
           <AnimatePresence mode='popLayout'>
             {categorias.map((categoria, index) => (
               <motion.div
@@ -153,7 +136,7 @@ export function CategoriasManager({
       )}
 
       {categorias.some(c => c.es_sistema) ? (
-        <p className='text-xs text-slate-500 dark:text-slate-400'>
+        <p className='text-sm text-slate-600 dark:text-slate-400'>
           Las categorías del sistema las usan los procesos automáticos (cédula,
           cartas de aprobación, desembolsos…). Puedes editarlas, pero no
           eliminarlas.

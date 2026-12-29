@@ -61,11 +61,6 @@ export function useModalAnularAbono({
   const handleMotivoChange = useCallback((valor: MotivoAnulacion | '') => {
     setMotivoCategoria(valor)
     setError(null)
-    // Limpiar detalle ref si ya no es necesario
-    if (valor !== 'Otro') {
-      motivoDetalleRef.current = ''
-      setDetalleEsVacio(true)
-    }
   }, [])
 
   // Llamado por el subcomponente memoizado. Solo causa re-render del padre

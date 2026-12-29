@@ -1,7 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertCircle, RefreshCw, X } from 'lucide-react'
+import { RefreshCw, X } from 'lucide-react'
 
 import { type ModuleName } from '@/shared/config/module-themes'
 
@@ -21,10 +21,9 @@ export function RestaurarDocumentoModal({
   onClose,
   onConfirm,
   documentoTitulo,
-  moduleName = 'proyectos',
   procesando = false,
 }: RestaurarDocumentoModalProps) {
-  const styles = getRestaurarDocumentoModalStyles(moduleName)
+  const styles = getRestaurarDocumentoModalStyles()
 
   if (!isOpen) return null
 
@@ -40,9 +39,9 @@ export function RestaurarDocumentoModal({
         />
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16 }}
           transition={{ type: 'spring', duration: 0.3 }}
           className={styles.modal.container}
         >
@@ -50,7 +49,7 @@ export function RestaurarDocumentoModal({
           <div className={styles.header.container}>
             <div className={styles.header.content}>
               <RefreshCw className={styles.header.icon} />
-              <h2 className={styles.header.title}>Restaurar Documento</h2>
+              <h2 className={styles.header.title}>Restaurar documento</h2>
             </div>
             <button
               type='button'
@@ -64,45 +63,13 @@ export function RestaurarDocumentoModal({
 
           {/* Content */}
           <div className={styles.content.container}>
-            {/* Advertencia informativa */}
-            <div className={styles.content.warningBox}>
-              <AlertCircle className={styles.content.warningIcon} />
-              <div className='flex-1'>
-                <p className={styles.content.warningTitle}>
-                  ¿Estás seguro de que deseas restaurar este documento?
-                </p>
-              </div>
-            </div>
-
-            {/* Documento a restaurar */}
-            <div className={styles.content.documentBox}>
-              <div className='flex-1'>
-                <p className={styles.content.label}>Documento:</p>
-                <p className={styles.content.documentTitle}>
-                  {documentoTitulo}
-                </p>
-              </div>
-            </div>
-
-            {/* Información de lo que pasará */}
-            <div className={styles.content.infoBox}>
-              <div className='space-y-2'>
-                <div className='flex items-start gap-2'>
-                  <div className={styles.content.checkIcon}>✅</div>
-                  <p className={styles.content.infoText}>
-                    El documento volverá a estar <strong>activo</strong> y
-                    visible en la pestaña &quot;Activos&quot;
-                  </p>
-                </div>
-                <div className='flex items-start gap-2'>
-                  <div className={styles.content.checkIcon}>💡</div>
-                  <p className={styles.content.infoText}>
-                    Podrás archivarlo nuevamente en cualquier momento si es
-                    necesario
-                  </p>
-                </div>
-              </div>
-            </div>
+            <p className='break-words text-[15px] font-bold text-slate-900 dark:text-white'>
+              {documentoTitulo}
+            </p>
+            <p className='text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
+              Volverá a estar activo y visible en la pestaña “Activos”. Puedes
+              archivarlo de nuevo cuando lo necesites.
+            </p>
           </div>
 
           {/* Footer con acciones */}

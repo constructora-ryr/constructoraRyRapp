@@ -2,8 +2,8 @@
 
 /**
  * Encabezado del detalle de abonos (EncabezadoDetalle): quién es el cliente,
- * su vivienda y cómo va el pago (cifras + barra de avance). Línea violeta
- * como el resto del módulo; dorada y con estrella cuando ya es propietario.
+ * su vivienda y cómo va el pago (cifras + barra de avance), con la estrella
+ * de Propietario cuando ya terminó de pagar.
  * Las cifras son dinero real de las fuentes: abonado + saldo = total.
  * Si el total no es el precio de la vivienda (intereses del crédito con la
  * constructora o excedente que se devuelve), la línea de la barra lo explica.
@@ -15,19 +15,14 @@ import Link from 'next/link'
 
 import { getShortId } from '@/lib/utils/slug.utils'
 import { formatNombreCompleto, toTitleCase } from '@/lib/utils/string.utils'
-import {
-  avatarGradient,
-  inicialesCliente,
-} from '@/modules/abonos/components/lista/fuente-visual'
-import { TEMA_ABONOS } from '@/modules/abonos/styles/tema-abonos'
+import { inicialesCliente } from '@/modules/abonos/components/lista/fuente-visual'
 import type { NegociacionConAbonos } from '@/modules/abonos/types'
 import {
   ChipDato,
   EncabezadoDetalle,
-  InsigniaEstado,
-} from '@/shared/components/detalle/EncabezadoDetalle'
-import { formatCOP } from '@/shared/components/list-page'
-import { cn } from '@/shared/utils/helpers'
+  PlacaDetalle,
+} from '@/shared/components/detalle'
+import { formatCOP, InsigniaEstado } from '@/shared/components/list-page'
 
 export interface MetricasAbonos {
   valorVivienda: number
@@ -51,9 +46,6 @@ interface HeaderClienteProps {
 /** "14890678" → "14.890.678" (solo si es numérico) */
 const formatDocumento = (n: string | null | undefined) =>
   n && /^\d+$/.test(n) ? Number(n).toLocaleString('es-CO') : (n ?? '')
-
-const BADGE_PROPIETARIO =
-  'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30'
 
 export function HeaderCliente({
   negociacion,
@@ -79,10 +71,8 @@ export function HeaderCliente({
       className='group inline-flex items-center gap-2'
       title='Abrir el detalle del cliente'
     >
-      <h1 className='text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-slate-600 dark:text-white dark:group-hover:text-slate-300 sm:text-2xl'>
-        {nombre}
-      </h1>
-      <ExternalLink className='h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-slate-600' />
+      <span className='underline-offset-4 group-hover:underline'>{nombre}</span>
+      <ExternalLink className='h-5 w-5 shrink-0' />
     </Link>
   ) : (
     nombre
@@ -90,32 +80,20 @@ export function HeaderCliente({
 
   return (
     <EncabezadoDetalle
-      acento={
-        propietario ? TEMA_ABONOS.degradadoPropietario : TEMA_ABONOS.degradado
-      }
       migas={[
         { label: 'Abonos', href: '/abonos' },
         { label: 'Registrar', href: '/abonos/registrar' },
       ]}
-      avatar={
-        <span
-          aria-hidden
-          className={cn(
-            'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-lg font-extrabold text-white shadow-sm',
-            avatarGradient(cliente.id)
-          )}
-        >
-          {inicialesCliente(cliente)}
-        </span>
-      }
+      avatar={<PlacaDetalle>{inicialesCliente(cliente)}</PlacaDetalle>}
       titulo={titulo}
       insignia={
         propietario ? (
           <InsigniaEstado
             label='Propietario'
+            enMarca
             icon={Star}
-            clase={BADGE_PROPIETARIO}
-            iconoRelleno
+            gradient='from-amber-400 to-orange-500'
+            iconFilled
           />
         ) : undefined
       }
@@ -146,6 +124,7 @@ export function HeaderCliente({
           label: 'Saldo',
           valor: formatCOP(saldo),
           tono: saldo > 0 ? 'pendiente' : 'ok',
+          destacada: true,
         },
       ]}
       avance={{

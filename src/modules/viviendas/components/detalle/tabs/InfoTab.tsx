@@ -1,7 +1,7 @@
 /**
  * Pestaña Información del detalle de vivienda, en filas balanceadas:
  * cliente (franja a todo el ancho, si hay negociación), valores junto a
- * datos legales (misma altura) y linderos a todo el ancho en 2×2.
+ * datos legales y linderos a todo el ancho.
  */
 
 'use client'
@@ -21,7 +21,7 @@ export function InfoTab({
   puedeVerAbonos: boolean
 }) {
   return (
-    <div className='grid gap-4 lg:grid-cols-2'>
+    <div className='grid gap-4 lg:grid-cols-2 lg:gap-5'>
       {vivienda.clientes ? (
         <TarjetaCliente
           cliente={vivienda.clientes}

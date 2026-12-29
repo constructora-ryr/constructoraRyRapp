@@ -47,30 +47,30 @@ export function MarcarEscrituraModal({
   }
 
   return (
-    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm'>
-      <div className='w-full max-w-sm rounded-2xl border border-violet-200 bg-white p-6 shadow-2xl dark:border-violet-800/40 dark:bg-gray-900'>
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40'>
+      <div className='w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900'>
         <div className='mb-4 flex items-center gap-3'>
-          <div className='flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 dark:bg-violet-900/30'>
-            <Stamp className='h-5 w-5 text-violet-600 dark:text-violet-400' />
+          <div className='flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700/40'>
+            <Stamp className='h-5 w-5 text-slate-500 dark:text-slate-400' />
           </div>
           <div>
-            <h3 className='text-sm font-bold text-gray-900 dark:text-white'>
+            <h3 className='text-sm font-bold text-slate-900 dark:text-white'>
               Marcar como Escriturada
             </h3>
-            <p className='text-[11px] text-gray-500 dark:text-gray-400'>
+            <p className='text-xs text-slate-500 dark:text-slate-400'>
               {viviendaLabel}
             </p>
           </div>
         </div>
-        <p className='mb-4 text-[12px] text-gray-600 dark:text-gray-300'>
+        <p className='mb-4 text-[12px] text-slate-600 dark:text-slate-300'>
           Esta acción indica que se firmaron las escrituras públicas. La
           vivienda pasará a estado{' '}
-          <span className='font-semibold text-violet-600 dark:text-violet-400'>
+          <span className='font-semibold text-slate-700 dark:text-slate-200'>
             Escriturada
           </span>{' '}
           y ya no podrá trasladarse.
         </p>
-        <label className='mb-1 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400'>
+        <label className='mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400'>
           Fecha de escritura
         </label>
         <input
@@ -78,20 +78,20 @@ export function MarcarEscrituraModal({
           value={fecha}
           onChange={e => setFecha(e.target.value)}
           max={new Date().toISOString().slice(0, 10)}
-          className='mb-4 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-400/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+          className='mb-4 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
         />
         <div className='flex gap-2'>
           <button
             onClick={onClose}
             disabled={guardando}
-            className='flex-1 rounded-lg border border-gray-200 px-4 py-2 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
+            className='flex-1 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
           >
             Cancelar
           </button>
           <button
             onClick={() => void handleConfirmar()}
             disabled={!fecha || guardando}
-            className='flex-1 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-700 disabled:opacity-50'
+            className='flex-1 rounded-lg bg-[#c62828] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#a81f22] disabled:opacity-50'
           >
             {guardando ? 'Guardando...' : 'Confirmar'}
           </button>

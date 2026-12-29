@@ -31,7 +31,6 @@ export function ArchivarDocumentoModal({
   tituloDocumento,
   tieneVersiones = false,
   totalVersiones = 1,
-  moduleName = 'proyectos',
 }: ArchivarDocumentoModalProps) {
   // 🎯 TODA la lógica en el hook
   const {
@@ -47,7 +46,7 @@ export function ArchivarDocumentoModal({
   } = useArchivarDocumentoModal({ onConfirm, onClose })
 
   // 🎨 Estilos centralizados
-  const styles = getArchivarDocumentoModalStyles(moduleName)
+  const styles = getArchivarDocumentoModalStyles()
 
   return (
     <AnimatePresence>
@@ -64,21 +63,20 @@ export function ArchivarDocumentoModal({
 
           {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
             className={styles.modal.container}
           >
             {/* Header con gradiente */}
             <div className={styles.header.container}>
-              <div className={styles.header.pattern} />
               <div className={styles.header.content}>
                 <div className={styles.header.textWrapper}>
                   <div className={styles.header.iconWrapper}>
                     <Archive className={styles.header.icon} />
                   </div>
                   <div>
-                    <h2 className={styles.header.title}>Archivar Documento</h2>
+                    <h2 className={styles.header.title}>Archivar documento</h2>
                     <p className={styles.header.subtitle}>
                       Especifica el motivo del archivado
                     </p>
@@ -98,7 +96,7 @@ export function ArchivarDocumentoModal({
             <div className={styles.content.container}>
               {/* Información del documento */}
               <div className={styles.content.infoBox.wrapper}>
-                <p className={styles.content.infoBox.label}>Documento:</p>
+                <p className={styles.content.infoBox.label}>Documento</p>
                 <p className={styles.content.infoBox.value}>
                   {tituloDocumento}
                 </p>
@@ -107,7 +105,7 @@ export function ArchivarDocumentoModal({
                     <AlertCircle
                       className={styles.content.infoBox.warningIcon}
                     />
-                    Se archivarán TODAS las {totalVersiones} versiones
+                    Se archivarán las {totalVersiones} versiones
                   </p>
                 )}
               </div>
@@ -115,8 +113,7 @@ export function ArchivarDocumentoModal({
               {/* Motivo predefinido */}
               <div className={styles.content.form.field}>
                 <label className={styles.content.form.label}>
-                  Motivo de archivado:{' '}
-                  <span className={styles.content.form.required}>*</span>
+                  Motivo <span className={styles.content.form.required}>*</span>
                 </label>
                 <FormSelect
                   value={motivoCategoria}
@@ -137,11 +134,11 @@ export function ArchivarDocumentoModal({
               <div className={styles.content.form.field}>
                 <div className='mb-1 flex items-center justify-between'>
                   <label className={styles.content.form.label}>
-                    Observaciones:{' '}
+                    Observaciones{' '}
                     <span className={styles.content.form.required}>*</span>
                   </label>
                   <span
-                    className={`text-xs ${motivoDetalle.trim().length >= 10 ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}`}
+                    className={`text-sm ${motivoDetalle.trim().length >= 10 ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}
                   >
                     {motivoDetalle.trim().length}/10 mín.
                   </span>
@@ -154,7 +151,7 @@ export function ArchivarDocumentoModal({
                   placeholder='Ej: Se usó Subsidio Comfenalco ($20M) en lugar de Comfandi ($5M)'
                   className={styles.content.form.textarea}
                 />
-                <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+                <p className='mt-1 text-sm text-slate-600 dark:text-slate-400'>
                   Describe brevemente por qué archivas este documento (mínimo 10
                   caracteres)
                 </p>
@@ -200,7 +197,7 @@ export function ArchivarDocumentoModal({
                 ) : (
                   <>
                     <Archive className='h-4 w-4' />
-                    Archivar Documento
+                    Archivar documento
                   </>
                 )}
               </button>

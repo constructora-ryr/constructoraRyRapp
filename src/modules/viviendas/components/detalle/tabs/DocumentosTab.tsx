@@ -41,7 +41,6 @@ export function DocumentosTab({ viviendaId }: DocumentosTabProps) {
   if (showCategorias && user && canCreate) {
     return (
       <DocumentosSubpantalla
-        moduleName={'viviendas'}
         icon={Tags}
         titulo='Gestionar categorías'
         descripcion='Organiza los documentos con categorías de color e ícono'
@@ -56,7 +55,6 @@ export function DocumentosTab({ viviendaId }: DocumentosTabProps) {
   if (showUpload && user && canCreate) {
     return (
       <DocumentosSubpantalla
-        moduleName={'viviendas'}
         icon={Upload}
         titulo='Subir documento'
         descripcion='Selecciona el archivo y completa su información'
@@ -68,7 +66,6 @@ export function DocumentosTab({ viviendaId }: DocumentosTabProps) {
           carpetaId={carpetaIdUpload}
           onSuccess={() => setShowUpload(false)}
           onCancel={() => setShowUpload(false)}
-          moduleName={'viviendas'}
         />
       </DocumentosSubpantalla>
     )

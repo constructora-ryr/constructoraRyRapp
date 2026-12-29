@@ -1,13 +1,5 @@
-import { User } from 'lucide-react'
-
-import { PantallaCarga } from '@/shared/components/carga'
+import { DetalleCargando } from '@/shared/components/detalle'
 
 export default function Loading() {
-  return (
-    <PantallaCarga
-      modulo='clientes'
-      icon={User}
-      label='Cargando datos del cliente'
-    />
-  )
+  return <DetalleCargando label='Cargando cliente' />
 }

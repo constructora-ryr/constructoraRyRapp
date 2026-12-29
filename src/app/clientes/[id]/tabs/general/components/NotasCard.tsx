@@ -1,24 +1,22 @@
 'use client'
 
-import { StickyNote } from 'lucide-react'
+import { NotebookPen } from 'lucide-react'
 
 import type { Cliente } from '@/modules/clientes/types'
-
-import { DetalleCard } from './DetalleCard'
+import { TarjetaDetalle } from '@/shared/components/detalle'
 
 export function NotasCard({ cliente }: { cliente: Cliente }) {
   if (!cliente.notas) return null
 
   return (
-    <DetalleCard
-      icon={StickyNote}
-      title='Notas y observaciones'
-      gradient='from-amber-400 to-orange-500'
-      delay={0.1}
+    <TarjetaDetalle
+      icon={NotebookPen}
+      tono='ambar'
+      titulo='Notas y observaciones'
     >
-      <p className='whitespace-pre-line px-4 py-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
+      <p className='max-w-[75ch] whitespace-pre-line border-l-4 border-amber-400 pl-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
         {cliente.notas}
       </p>
-    </DetalleCard>
+    </TarjetaDetalle>
   )
 }

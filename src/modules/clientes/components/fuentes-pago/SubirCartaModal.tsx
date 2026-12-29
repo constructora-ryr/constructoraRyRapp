@@ -3,9 +3,8 @@
 /**
  * Modal para subir el documento que pide una fuente de pago (carta de
  * aprobación del crédito, carta de asignación de la caja, carta de Mi Casa
- * Ya…). Mismo lenguaje que el aviso de pendientes: ícono con el color de la
- * fuente, resumen de la fuente, título editable y el selector de archivo
- * compartido. La categoría "Cartas de Aprobación" va fija y el documento
+ * Ya…). Resumen de la fuente, título editable y el
+ * selector de archivo compartido. La categoría "Cartas de Aprobación" va fija y el documento
  * queda vinculado al requisito por metadata.
  */
 
@@ -15,10 +14,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Link2, Loader2, Lock, RotateCcw, Upload, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 
-import { estiloDeFuente } from '@/modules/clientes/components/documentos-pendientes/estilo-fuente'
+import { iconoDeFuente } from '@/modules/clientes/components/documentos-pendientes/estilo-fuente'
 import { ArchivoSelector } from '@/shared/components/forms/documento/ArchivoSelector'
 import type { FormatosArchivo } from '@/shared/documentos/config/tipos-archivo'
-import { cn } from '@/shared/utils/helpers'
 
 import { useSubirCartaModal } from './useSubirCartaModal'
 
@@ -58,13 +56,11 @@ const formatMoney = (valor: number) => `$${valor.toLocaleString('es-CO')}`
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
-    <div className='min-w-0 rounded-xl bg-white/80 px-3 py-2 ring-1 ring-slate-200/80 dark:bg-slate-900/50 dark:ring-slate-700/60'>
-      <p className='text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400'>
-        {etiqueta}
-      </p>
-      <p className='break-words text-sm font-semibold text-slate-900 dark:text-white'>
+    <div className='min-w-0'>
+      <dt className='text-sm text-slate-600 dark:text-slate-400'>{etiqueta}</dt>
+      <dd className='break-words text-base font-bold tabular-nums text-slate-900 dark:text-white'>
         {valor}
-      </p>
+      </dd>
     </div>
   )
 }
@@ -107,7 +103,7 @@ export function SubirCartaModal({
     return () => window.removeEventListener('keydown', onKey)
   }, [isOpen, isUploading, onClose])
 
-  const { icon: IconoFuente, degradado } = estiloDeFuente(fuente.tipo)
+  const IconoFuente = iconoDeFuente(fuente.tipo)
   const nombreDocumento = fuente.tipo_documento_sistema || 'Carta de Aprobación'
   const puedeSubir = !!archivo && !isUploading && !!titulo.trim()
 
@@ -121,7 +117,7 @@ export function SubirCartaModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={cerrar}
-            className='fixed inset-0 z-[9998] bg-slate-950/60 backdrop-blur-sm'
+            className='fixed inset-0 z-[9998] bg-slate-950/70'
           />
 
           <div className='pointer-events-none fixed inset-0 z-[9999] flex items-end justify-center sm:items-center sm:p-4'>
@@ -134,36 +130,24 @@ export function SubirCartaModal({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 24, scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-              className='pointer-events-auto flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700/60 sm:rounded-3xl'
+              className='pointer-events-auto flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700/60 sm:rounded-2xl'
             >
               {/* Encabezado */}
-              <div className='relative flex items-start gap-3 border-b border-slate-100 px-5 pb-4 pt-5 dark:border-slate-800'>
-                <span
-                  className={cn(
-                    'flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg',
-                    degradado
-                  )}
-                >
-                  <IconoFuente className='h-6 w-6' />
-                </span>
-                <div className='min-w-0 flex-1 pr-8'>
-                  <p className='text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400'>
-                    Subir documento requerido
-                  </p>
+              <div className='flex items-start gap-3 bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] py-4 pl-5 pr-3 text-white'>
+                <IconoFuente
+                  aria-hidden
+                  className='mt-0.5 h-6 w-6 flex-shrink-0'
+                />
+                <div className='min-w-0 flex-1'>
                   <h2
                     id='subir-carta-titulo'
-                    className='text-base font-bold leading-snug text-slate-900 dark:text-white'
+                    className='font-[family-name:var(--font-jakarta)] text-lg font-bold leading-snug'
                   >
-                    {nombreDocumento}
+                    Subir {nombreDocumento}
                   </h2>
-                  <p className='mt-0.5 text-xs text-slate-500 dark:text-slate-400'>
+                  <p className='mt-0.5 text-sm text-white/90'>
                     {fuente.tipo}
-                    {fuente.entidad ? (
-                      <span className='font-medium text-slate-700 dark:text-slate-300'>
-                        {' '}
-                        · {fuente.entidad}
-                      </span>
-                    ) : null}
+                    {fuente.entidad ? ` de ${fuente.entidad}` : ''}
                   </p>
                 </div>
                 <button
@@ -171,23 +155,16 @@ export function SubirCartaModal({
                   onClick={cerrar}
                   disabled={isUploading}
                   aria-label='Cerrar'
-                  className='absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                  className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/15 disabled:opacity-50'
                 >
                   <X className='h-5 w-5' />
                 </button>
-                <span
-                  aria-hidden
-                  className={cn(
-                    'absolute inset-x-0 top-0 h-1 bg-gradient-to-r',
-                    degradado
-                  )}
-                />
               </div>
 
               {/* Cuerpo */}
               <div className='flex-1 space-y-4 overflow-y-auto px-5 py-4'>
                 {/* Resumen de la fuente */}
-                <div className='grid grid-cols-2 gap-2'>
+                <dl className='grid grid-cols-2 gap-x-4 gap-y-3'>
                   {fuente.monto_aprobado > 0 ? (
                     <Dato
                       etiqueta='Monto aprobado'
@@ -200,23 +177,19 @@ export function SubirCartaModal({
                       valor={`${fuente.vivienda.manzana}${fuente.vivienda.numero}`}
                     />
                   ) : null}
-                  {fuente.entidad ? (
-                    <Dato etiqueta='Entidad' valor={fuente.entidad} />
-                  ) : null}
-                  <Dato etiqueta='Fuente' valor={fuente.tipo} />
-                </div>
+                </dl>
 
                 {/* Vinculación automática */}
-                <div className='flex items-start gap-3 rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 to-blue-50/60 p-3 dark:border-cyan-500/30 dark:from-cyan-500/10 dark:to-blue-500/5'>
-                  <span className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/30'>
-                    <Link2 className='h-4 w-4' />
+                <p className='flex items-start gap-3 rounded-xl bg-slate-100 p-3 text-sm leading-relaxed text-slate-700 dark:bg-slate-800 dark:text-slate-200'>
+                  <Link2 className='mt-0.5 h-4 w-4 flex-shrink-0 text-slate-500 dark:text-slate-400' />
+                  <span>
+                    <strong className='text-slate-900 dark:text-white'>
+                      Se vinculará automáticamente.
+                    </strong>{' '}
+                    Al subirlo queda cumplido el requisito de esta fuente y
+                    desaparece de los pendientes.
                   </span>
-                  <p className='text-xs leading-relaxed text-cyan-900 dark:text-cyan-100'>
-                    <strong>Se vinculará automáticamente.</strong> Al subirlo
-                    queda cumplido el requisito de esta fuente y desaparece de
-                    los pendientes.
-                  </p>
-                </div>
+                </p>
 
                 {/* Título */}
                 <div>
@@ -231,9 +204,9 @@ export function SubirCartaModal({
                       <button
                         type='button'
                         onClick={() => setTitulo(tituloSugerido)}
-                        className='inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 hover:underline dark:text-cyan-300'
+                        className='inline-flex items-center gap-1 text-sm font-semibold text-[#c62828] hover:underline dark:text-red-400'
                       >
-                        <RotateCcw className='h-3 w-3' />
+                        <RotateCcw className='h-3.5 w-3.5' />
                         Restaurar sugerido
                       </button>
                     ) : null}
@@ -245,10 +218,10 @@ export function SubirCartaModal({
                     onChange={e => setTitulo(e.target.value)}
                     placeholder={tituloSugerido}
                     disabled={isUploading}
-                    className='w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-all focus:border-cyan-400 focus:outline-none focus:ring-4 focus:ring-cyan-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:focus:ring-cyan-900'
+                    className='w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-white'
                   />
-                  <p className='mt-1.5 inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400'>
-                    <Lock className='h-3 w-3' />
+                  <p className='mt-1.5 text-sm text-slate-600 dark:text-slate-400'>
+                    <Lock className='mr-1.5 inline h-3.5 w-3.5 align-[-2px]' />
                     Se guarda en la categoría{' '}
                     <strong className='font-semibold text-slate-700 dark:text-slate-300'>
                       Cartas de Aprobación
@@ -258,7 +231,6 @@ export function SubirCartaModal({
 
                 {/* Archivo */}
                 <ArchivoSelector
-                  moduleName='clientes'
                   archivoSeleccionado={archivo}
                   errorArchivo={errorArchivo}
                   isDragging={isDragging}
@@ -278,7 +250,7 @@ export function SubirCartaModal({
                   type='button'
                   onClick={cerrar}
                   disabled={isUploading}
-                  className='rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                  className='rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800'
                 >
                   Cancelar
                 </button>
@@ -286,7 +258,7 @@ export function SubirCartaModal({
                   type='button'
                   onClick={handleSubmit}
                   disabled={!puedeSubir}
-                  className='inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-cyan-500/25 transition-all hover:-translate-y-0.5 hover:shadow-cyan-500/40 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none dark:from-cyan-700 dark:via-blue-700 dark:to-indigo-800'
+                  className='inline-flex items-center justify-center gap-2 rounded-lg bg-[#c62828] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#a81f22] disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   {isUploading ? (
                     <>

@@ -1,22 +1,25 @@
 /**
- * Franja con el cliente de la negociación vigente y accesos a su detalle y
- * a sus abonos.
+ * Cliente de la negociación vigente: quién es, cómo contactarlo y accesos a
+ * su detalle y a sus abonos.
  */
 
 'use client'
 
-import { ArrowUpRight, Mail, Phone, User, Wallet } from 'lucide-react'
+import { Mail, Phone, UserRound, Wallet } from 'lucide-react'
 
 import Link from 'next/link'
 
+import { formatTelefono } from '@/lib/utils/format.utils'
 import { getShortId } from '@/lib/utils/slug.utils'
 import type { Vivienda } from '@/modules/viviendas/types'
+import { SUPERFICIE, TITULO_TARJETA } from '@/shared/components/detalle'
+import { BotonSecundario } from '@/shared/components/list-page'
 import { cn } from '@/shared/utils/helpers'
 
 type ClienteVivienda = NonNullable<Vivienda['clientes']>
 
-const enlace =
-  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors'
+const contacto =
+  'inline-flex min-h-8 min-w-0 items-center gap-1.5 underline-offset-4 hover:underline'
 
 const iniciales = (nombre: string) =>
   nombre
@@ -41,57 +44,58 @@ export function TarjetaCliente({
   return (
     <section
       className={cn(
-        'flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60 sm:flex-row sm:items-center sm:justify-between sm:px-5',
+        SUPERFICIE,
+        'flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-5',
         className
       )}
     >
-      <div className='flex min-w-0 items-center gap-3'>
-        <span className='flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-sm font-black text-white shadow-md'>
+      <div className='flex min-w-0 flex-1 items-center gap-3'>
+        <span
+          aria-hidden
+          className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#d42f2f] to-[#8e1620] font-[family-name:var(--font-jakarta)] text-sm font-bold text-white'
+        >
           {iniciales(cliente.nombre_completo)}
         </span>
-        <div className='min-w-0'>
-          <p className='flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-cyan-600 dark:text-cyan-400'>
-            <User className='h-3 w-3' />
-            Cliente
+        <div className='min-w-0 flex-1'>
+          <p className='text-[13px] text-slate-600 dark:text-slate-400'>
+            Comprador de esta casa
           </p>
           <Link
             href={`/clientes/${id}`}
-            className='block truncate text-base font-bold text-slate-900 hover:text-cyan-700 dark:text-white dark:hover:text-cyan-300'
+            className={cn(
+              TITULO_TARJETA,
+              'block break-words transition-colors hover:text-[#c62828] dark:hover:text-red-400'
+            )}
           >
             {cliente.nombre_completo}
           </Link>
-          <div className='mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400'>
+          <div className='flex flex-wrap gap-x-4 text-[13px] text-slate-600 dark:text-slate-300'>
             {cliente.telefono ? (
-              <span className='inline-flex items-center gap-1'>
-                <Phone className='h-3 w-3' />
-                {cliente.telefono}
-              </span>
+              <a
+                href={`tel:${cliente.telefono.replace(/\s/g, '')}`}
+                className={contacto}
+              >
+                <Phone className='h-4 w-4 flex-shrink-0 text-blue-600 dark:text-blue-400' />
+                {formatTelefono(cliente.telefono)}
+              </a>
             ) : null}
             {cliente.email ? (
-              <span className='inline-flex min-w-0 items-center gap-1'>
-                <Mail className='h-3 w-3 flex-shrink-0' />
-                <span className='truncate'>{cliente.email}</span>
-              </span>
+              <a href={`mailto:${cliente.email}`} className={contacto}>
+                <Mail className='h-4 w-4 flex-shrink-0 text-violet-600 dark:text-violet-400' />
+                <span className='min-w-0 break-all'>{cliente.email}</span>
+              </a>
             ) : null}
           </div>
         </div>
       </div>
-      <div className='flex flex-shrink-0 flex-wrap gap-2'>
-        <Link
-          href={`/clientes/${id}`}
-          className={`${enlace} bg-cyan-50 text-cyan-700 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:text-cyan-300`}
-        >
+      <div className='flex flex-shrink-0 flex-wrap items-center gap-2'>
+        <BotonSecundario icon={UserRound} href={`/clientes/${id}`}>
           Ver cliente
-          <ArrowUpRight className='h-3.5 w-3.5' />
-        </Link>
+        </BotonSecundario>
         {puedeVerAbonos ? (
-          <Link
-            href={`/abonos/${id}`}
-            className={`${enlace} bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-500/10 dark:text-violet-300`}
-          >
-            <Wallet className='h-3.5 w-3.5' />
+          <BotonSecundario icon={Wallet} href={`/abonos/${id}`}>
             Ver abonos
-          </Link>
+          </BotonSecundario>
         ) : null}
       </div>
     </section>

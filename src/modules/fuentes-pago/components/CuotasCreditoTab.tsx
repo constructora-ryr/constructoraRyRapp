@@ -117,11 +117,11 @@ export function CuotasCreditoTab({
   if (!credito || !resumen || periodos.length === 0) {
     if (readonly) {
       return (
-        <div className='rounded-xl border-2 border-dashed border-indigo-200 p-6 text-center dark:border-indigo-700/50'>
-          <p className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+        <div className='rounded-xl border-2 border-dashed border-slate-200 p-6 text-center dark:border-slate-700'>
+          <p className='text-sm font-medium text-slate-700 dark:text-slate-300'>
             Plan de cuotas no configurado
           </p>
-          <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+          <p className='mt-1 text-xs text-slate-500 dark:text-slate-400'>
             Ve al detalle de la negociación para configurar el plan de pagos.
           </p>
         </div>

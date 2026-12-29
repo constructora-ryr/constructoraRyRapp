@@ -44,7 +44,6 @@ export function DocumentosTab({
   if (showCategorias && user && canCreate) {
     return (
       <DocumentosSubpantalla
-        moduleName={moduleName}
         icon={Tags}
         titulo='Gestionar categorías'
         descripcion='Organiza los documentos con categorías de color e ícono'
@@ -59,7 +58,6 @@ export function DocumentosTab({
   if (showUpload && user && canCreate) {
     return (
       <DocumentosSubpantalla
-        moduleName={moduleName}
         icon={Upload}
         titulo='Subir documento'
         descripcion='Selecciona el archivo y completa su información'
@@ -71,7 +69,6 @@ export function DocumentosTab({
           carpetaId={carpetaIdUpload}
           onSuccess={() => setShowUpload(false)}
           onCancel={() => setShowUpload(false)}
-          moduleName={moduleName}
         />
       </DocumentosSubpantalla>
     )

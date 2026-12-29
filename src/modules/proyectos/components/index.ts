@@ -10,7 +10,6 @@ export { ProyectosHeader } from './proyectos-header'
 
 // Estados
 export { ProyectosEmpty } from './proyectos-empty'
-export { ProyectosSkeleton } from './proyectos-skeleton'
 
 // Tabs (re-export)
 export * from './tabs'

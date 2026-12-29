@@ -1,35 +1,23 @@
-'use client'
-
-/**
- * Avisos del detalle de abonos, con el lenguaje de los demás avisos de la
- * app: tarjeta con degradado suave, ícono en degradado, título y texto.
- */
+/** Avisos del detalle de abonos: qué pasa con el cierre y qué hacer */
 
 import type { ReactNode } from 'react'
 
-import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 
 import { cn } from '@/shared/utils/helpers'
 
 const TONOS = {
   rojo: {
-    caja: 'border-rose-200 from-rose-50 to-red-50/60 dark:border-rose-500/30 dark:from-rose-500/10 dark:to-red-500/5',
-    icono: 'from-rose-500 to-red-600 shadow-rose-500/30',
-    titulo: 'text-rose-950 dark:text-rose-100',
-    texto: 'text-rose-900/80 dark:text-rose-200/80',
+    caja: 'bg-red-50 ring-red-200 dark:bg-red-950/30 dark:ring-red-900',
+    icono: 'text-[#c62828] dark:text-red-400',
   },
   ambar: {
-    caja: 'border-amber-200 from-amber-50 to-orange-50/60 dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5',
-    icono: 'from-amber-500 to-orange-500 shadow-amber-500/30',
-    titulo: 'text-amber-950 dark:text-amber-100',
-    texto: 'text-amber-900/80 dark:text-amber-200/80',
+    caja: 'bg-amber-50 ring-amber-200 dark:bg-amber-950/30 dark:ring-amber-900',
+    icono: 'text-amber-600 dark:text-amber-400',
   },
   verde: {
-    caja: 'border-emerald-200 from-emerald-50 to-teal-50/60 dark:border-emerald-500/30 dark:from-emerald-500/10 dark:to-teal-500/5',
-    icono: 'from-emerald-500 to-teal-500 shadow-emerald-500/30',
-    titulo: 'text-emerald-950 dark:text-emerald-100',
-    texto: 'text-emerald-900/80 dark:text-emerald-200/80',
+    caja: 'bg-emerald-50 ring-emerald-200 dark:bg-emerald-950/30 dark:ring-emerald-900',
+    icono: 'text-emerald-600 dark:text-emerald-400',
   },
 }
 
@@ -46,31 +34,26 @@ export function AvisoAbonos({
   titulo,
   children,
 }: AvisoAbonosProps) {
-  const t = TONOS[tono]
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
       role='status'
       className={cn(
-        'flex items-start gap-3 rounded-2xl border bg-gradient-to-r p-4',
-        t.caja
+        'flex items-start gap-3 rounded-2xl p-4 ring-1 ring-inset sm:px-5',
+        TONOS[tono].caja
       )}
     >
-      <span
-        className={cn(
-          'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md',
-          t.icono
-        )}
-      >
-        <Icono className='h-5 w-5' />
-      </span>
+      <Icono
+        aria-hidden
+        className={cn('mt-0.5 h-5 w-5 flex-shrink-0', TONOS[tono].icono)}
+      />
       <div className='min-w-0'>
-        <h4 className={cn('text-sm font-bold', t.titulo)}>{titulo}</h4>
-        <p className={cn('mt-0.5 text-xs leading-relaxed', t.texto)}>
+        <h2 className='text-[15px] font-bold leading-snug text-slate-900 dark:text-white'>
+          {titulo}
+        </h2>
+        <p className='mt-0.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
           {children}
         </p>
       </div>
-    </motion.div>
+    </div>
   )
 }

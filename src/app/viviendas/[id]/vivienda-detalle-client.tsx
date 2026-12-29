@@ -3,7 +3,7 @@
 /**
  * Orquestador del detalle de vivienda.
  * - Datos: useViviendaQuery (una sola consulta)
- * - Encabezado, pestañas y estados de carga: componentes en ./components
+ * - Encabezado en ./components; pestañas y estados: shared/components/detalle
  * - Pestañas pesadas con carga diferida; las visitadas quedan montadas
  */
 
@@ -16,21 +16,21 @@ import { useRouter } from 'next/navigation'
 
 import { getShortId } from '@/lib/utils/slug.utils'
 import { usePermisosQuery } from '@/modules/usuarios/hooks'
-import { AbonosEsqueleto } from '@/modules/viviendas/components/detalle/DetalleEsqueletos'
+import {
+  AbonosEsqueleto,
+  ViviendaDetalleCargando,
+} from '@/modules/viviendas/components/detalle/DetalleEsqueletos'
 import { InfoTab } from '@/modules/viviendas/components/detalle/tabs/InfoTab'
 import { useViviendaQuery } from '@/modules/viviendas/hooks/useViviendaQuery'
 import {
+  DetalleAviso,
   DetalleTabs,
+  PaginaDetalle,
   type TabDetalle,
-} from '@/shared/components/detalle/DetalleTabs'
+} from '@/shared/components/detalle'
 import { DocumentosListaEsqueleto } from '@/shared/documentos/components/lista/DocumentosListaEsqueleto'
 import { usePestanaUrl } from '@/shared/hooks/usePestanaUrl'
 
-import {
-  FONDO_DETALLE,
-  ViviendaDetalleCargando,
-  ViviendaNoEncontrada,
-} from './components/ViviendaDetalleEstados'
 import { ViviendaDetalleHeader } from './components/ViviendaDetalleHeader'
 
 const DocumentosTab = dynamic(
@@ -38,7 +38,7 @@ const DocumentosTab = dynamic(
     import('@/modules/viviendas/components/detalle/tabs/DocumentosTab').then(
       m => ({ default: m.DocumentosTab })
     ),
-  { loading: () => <DocumentosListaEsqueleto moduleName='viviendas' /> }
+  { loading: () => <DocumentosListaEsqueleto /> }
 )
 
 const AbonosTab = dynamic(
@@ -71,7 +71,14 @@ export default function ViviendaDetalleClient({
     () => new Set<TabVivienda>(['info', activa])
   )
 
-  if (error) return <ViviendaNoEncontrada mensaje={error.message} />
+  if (error)
+    return (
+      <DetalleAviso
+        titulo='No pudimos abrir la vivienda'
+        mensaje={error.message || 'La vivienda no existe o fue eliminada.'}
+        volver={{ label: 'Volver a viviendas', href: '/viviendas' }}
+      />
+    )
   if (loading || !vivienda) return <ViviendaDetalleCargando />
 
   const cambiar = (tab: TabVivienda) => {
@@ -109,38 +116,34 @@ export default function ViviendaDetalleClient({
     ) : null
 
   return (
-    <div className={FONDO_DETALLE}>
-      <div className='mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:py-8'>
-        <ViviendaDetalleHeader
-          vivienda={vivienda}
-          onEditar={
-            puedeEditar
-              ? () =>
-                  router.push(`/viviendas/${getShortId(vivienda.id)}/editar`)
-              : undefined
-          }
-        />
+    <PaginaDetalle>
+      <ViviendaDetalleHeader
+        vivienda={vivienda}
+        onEditar={
+          puedeEditar
+            ? () => router.push(`/viviendas/${getShortId(vivienda.id)}/editar`)
+            : undefined
+        }
+      />
 
-        <DetalleTabs
-          tabs={tabs}
-          activa={activa}
-          onCambiar={cambiar}
-          tema='viviendas'
-          etiqueta='Secciones de la vivienda'
-        />
+      <DetalleTabs
+        tabs={tabs}
+        activa={activa}
+        onCambiar={cambiar}
+        etiqueta='Secciones de la vivienda'
+      />
 
-        {panel(
-          'info',
-          <InfoTab vivienda={vivienda} puedeVerAbonos={puedeVerAbonos} />
-        )}
-        {panel('documentos', <DocumentosTab viviendaId={vivienda.id} />)}
-        {puedeVerAbonos
-          ? panel(
-              'abonos',
-              <AbonosTab vivienda={vivienda} puedeVerAbonos={puedeVerAbonos} />
-            )
-          : null}
-      </div>
-    </div>
+      {panel(
+        'info',
+        <InfoTab vivienda={vivienda} puedeVerAbonos={puedeVerAbonos} />
+      )}
+      {panel('documentos', <DocumentosTab viviendaId={vivienda.id} />)}
+      {puedeVerAbonos
+        ? panel(
+            'abonos',
+            <AbonosTab vivienda={vivienda} puedeVerAbonos={puedeVerAbonos} />
+          )
+        : null}
+    </PaginaDetalle>
   )
 }

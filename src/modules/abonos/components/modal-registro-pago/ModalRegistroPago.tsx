@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 /**
  * Modal única para registrar pagos de cualquier fuente. Se adapta al tipo:
@@ -10,17 +10,14 @@
  * La validación definitiva la hace la RPC registrar_abono en el servidor.
  */
 
-import {
-  AlertCircle,
-  Calendar,
-  CheckCircle2,
-  FileText,
-  Hash,
-  Landmark,
-  Loader2,
-} from 'lucide-react'
+import { AlertCircle, Check, Landmark, Loader2, Wallet } from 'lucide-react'
 
 import { getTodayDateString } from '@/lib/utils/date.utils'
+import {
+  BotonPrincipal,
+  BotonSecundario,
+  formatCOP,
+} from '@/shared/components/list-page'
 import {
   Dialog,
   DialogContent,
@@ -32,11 +29,12 @@ import { getLabelsContextuales } from '@/shared/constants/fuentes-pago.constants
 import type { FuentePagoConAbonos } from '../../types'
 import type { AbonoParaDetalle } from '../abono-detalle-modal/useAbonoDetalle'
 
+import { CabeceraModalAbono } from './CabeceraModalAbono'
 import { CampoMontoPago } from './CampoMontoPago'
 import { ComprobantePago } from './ComprobantePago'
-import { HeaderPago } from './HeaderPago'
+import { EstadoFuente } from './EstadoFuente'
 import { MetodosPago } from './MetodosPago'
-import { getModalStyles } from './ModalRegistroPago.styles'
+import { modalAbonoStyles as styles } from './ModalRegistroPago.styles'
 import { PantallaExitoPago } from './PantallaExitoPago'
 import {
   useModalRegistroPago,
@@ -107,7 +105,6 @@ function abonoParaRecibo(
 export function ModalRegistroPago(props: ModalRegistroPagoProps) {
   const { fuente, negociacionContext: ctx } = props
   const m = useModalRegistroPago(props)
-  const styles = getModalStyles(m.colorScheme)
   const pago = m.esDesembolso ? 'desembolso' : 'abono'
 
   const descargarRecibo =
@@ -141,7 +138,7 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
         open={props.open}
         onOpenChange={open => !open && m.handleCloseExito()}
       >
-        <DialogContent className={styles.dialogContent}>
+        <DialogContent className={styles.dialogoResultado}>
           <DialogTitle className='sr-only'>Pago registrado</DialogTitle>
           <DialogDescription className='sr-only'>
             El {pago} quedó guardado
@@ -161,12 +158,20 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
   const esReferenciable =
     m.metodoPago === 'Transferencia' || m.metodoPago === 'Cheque'
 
+  const subtitulo = [
+    fuente.tipo,
+    m.esDesembolso ? 'pago único' : 'abonos parciales',
+    m.valorCuota ? `cuota de ${formatCOP(m.valorCuota)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <Dialog
       open={props.open}
       onOpenChange={open => !open && !m.isSubmitting && m.handleClose()}
     >
-      <DialogContent className={styles.dialogContent}>
+      <DialogContent className={styles.dialogo}>
         <DialogTitle className='sr-only'>
           Registrar {pago} — {fuente.tipo}
         </DialogTitle>
@@ -174,37 +179,32 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
           Formulario para registrar un {pago} de la fuente {fuente.tipo}
         </DialogDescription>
 
-        <HeaderPago
-          modo={m.modo}
-          fuente={fuente}
-          className={styles.header.container}
-          chipClassName={styles.header.chip}
-          valorCuota={m.valorCuota}
+        <CabeceraModalAbono
+          icon={m.esDesembolso ? Landmark : Wallet}
+          titulo={`Registrar ${pago}`}
+          subtitulo={subtitulo}
         />
 
-        <div className={styles.body}>
-          <p className='text-sm text-gray-600 dark:text-gray-300'>
-            {m.esDesembolso
-              ? 'Registra el dinero que la entidad ya consignó a la constructora y adjunta el soporte del banco.'
-              : 'Registra un pago que el cliente ya hizo y adjunta el recibo o soporte.'}
-          </p>
+        <div className={styles.cuerpo}>
+          <EstadoFuente
+            fuente={fuente}
+            montoNum={m.montoNum}
+            saldoPendiente={m.saldoPendiente}
+            saldoDespues={m.saldoDespues}
+          />
 
           <CampoMontoPago
             modo={m.modo}
             monto={m.monto}
             onMontoChange={m.setMonto}
-            montoNum={m.montoNum}
             montoAprobado={fuente.monto_aprobado ?? 0}
             etiquetaMonto={getLabelsContextuales(
               fuente.tipo
             ).montoLabel.toLowerCase()}
-            montoRecibido={fuente.monto_recibido ?? 0}
             saldoPendiente={m.saldoPendiente}
-            saldoDespues={m.saldoDespues}
             excedente={m.excedente}
             esAdmin={!!props.esAdmin}
             valorCuota={m.valorCuota}
-            colorScheme={m.colorScheme}
             error={m.errors.monto}
           />
 
@@ -218,8 +218,7 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
           <div className='grid gap-4 sm:grid-cols-2'>
             <div>
               <label htmlFor='fecha-pago' className={styles.label}>
-                <Calendar className='h-4 w-4' />
-                Fecha del {pago} <span className='text-red-500'>*</span>
+                Fecha del {pago} <span className={styles.obligatorio}>*</span>
               </label>
               <input
                 type='date'
@@ -234,10 +233,11 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
               />
               {m.errors.fechaAbono ? (
                 <p className={styles.error}>
-                  <AlertCircle className='h-3 w-3' /> {m.errors.fechaAbono}
+                  <AlertCircle className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />{' '}
+                  {m.errors.fechaAbono}
                 </p>
               ) : (
-                <p className={styles.hint}>
+                <p className={styles.ayuda}>
                   Día en que el dinero llegó, no el de hoy si fue antes.
                 </p>
               )}
@@ -246,7 +246,6 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
             {esReferenciable ? (
               <div>
                 <label htmlFor='referencia-pago' className={styles.label}>
-                  <Hash className='h-4 w-4' />
                   {m.metodoPago === 'Transferencia'
                     ? 'N.º de transferencia'
                     : 'N.º de cheque'}
@@ -268,9 +267,15 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
             ) : null}
           </div>
 
+          <ComprobantePago
+            modo={m.modo}
+            archivo={m.comprobante}
+            onArchivoChange={m.setComprobante}
+            error={m.errors.comprobante}
+          />
+
           <div>
             <label htmlFor='notas-pago' className={styles.label}>
-              <FileText className='h-4 w-4' />
               Observaciones <span className={styles.opcional}>(opcional)</span>
             </label>
             <textarea
@@ -283,53 +288,28 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
             />
           </div>
 
-          <ComprobantePago
-            modo={m.modo}
-            archivo={m.comprobante}
-            onArchivoChange={m.setComprobante}
-            error={m.errors.comprobante}
-          />
-
           {m.errors.submit ? (
-            <div className='flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800 dark:bg-red-950/30'>
-              <AlertCircle className='mt-0.5 h-4 w-4 flex-shrink-0 text-red-600 dark:text-red-400' />
-              <p className='text-sm text-red-700 dark:text-red-300'>
-                {m.errors.submit}
-              </p>
+            <div role='alert' className={styles.avisoError}>
+              <AlertCircle className='mt-0.5 h-4 w-4 flex-shrink-0' />
+              <p>{m.errors.submit}</p>
             </div>
           ) : null}
         </div>
 
-        <div className={styles.footer.container}>
-          <button
-            type='button'
-            onClick={m.handleClose}
-            disabled={m.isSubmitting}
-            className={styles.footer.cancelButton}
-          >
+        <div className={styles.pie}>
+          <BotonSecundario onClick={m.handleClose} disabled={m.isSubmitting}>
             Cancelar
-          </button>
-          <button
-            type='button'
+          </BotonSecundario>
+          <BotonPrincipal
+            variante='marca'
+            icon={m.isSubmitting ? Loader2 : Check}
+            cargando={m.isSubmitting}
             onClick={m.handleSubmit}
-            disabled={m.isSubmitting}
-            className={styles.footer.submit}
           >
-            {m.faseLoading !== 'idle' ? (
-              <>
-                <Loader2 className='h-4 w-4 animate-spin' />
-                {TEXTO_FASE[m.faseLoading]}
-              </>
-            ) : m.esDesembolso ? (
-              <>
-                <Landmark className='h-4 w-4' /> Registrar desembolso
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className='h-4 w-4' /> Registrar abono
-              </>
-            )}
-          </button>
+            {m.faseLoading !== 'idle'
+              ? TEXTO_FASE[m.faseLoading]
+              : `Registrar ${pago}`}
+          </BotonPrincipal>
         </div>
       </DialogContent>
     </Dialog>

@@ -1,62 +1,39 @@
 'use client'
 
-import { memo, useState } from 'react'
+import { memo, useEffect, useState, type ReactNode } from 'react'
 
 import { motion } from 'framer-motion'
 import {
+  AlertCircle,
   AlertTriangle,
   Ban,
-  CheckCircle,
+  Check,
   Home,
   Loader2,
-  PartyPopper,
-  Sparkles,
-  Tag,
   User,
   X,
 } from 'lucide-react'
 
 import { formatDateCompact } from '@/lib/utils/date.utils'
+import { FilaDato, ListaDatos } from '@/shared/components/detalle'
+import {
+  BotonPrincipal,
+  BotonSecundario,
+  formatCOP,
+} from '@/shared/components/list-page'
 import { FormSelect } from '@/shared/components/ui/form-select'
 
 import type { MotivoAnulacion } from '../../types'
 import { formatearNumeroRecibo } from '../../utils/formato-recibo'
+import { fuenteVisual } from '../lista/fuente-visual'
+import { CabeceraModalAbono } from '../modal-registro-pago/CabeceraModalAbono'
+import { modalAbonoStyles as s } from '../modal-registro-pago/ModalRegistroPago.styles'
 
-import { modalAnularAbonoStyles as s } from './ModalAnularAbono.styles'
 import { useModalAnularAbono } from './useModalAnularAbono'
 
-const formatCurrency = (v: number) =>
-  new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(v)
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Celebración de éxito: confetti (matching AccordionWizardSuccess)
-// ─────────────────────────────────────────────────────────────────────────────
-const CONFETTI_PARTICLES = Array.from({ length: 12 }, (_, i) => ({
-  id: i,
-  x: Math.random() * 200 - 100,
-  y: -(Math.random() * 120 + 40),
-  rotate: Math.random() * 360,
-  scale: Math.random() * 0.5 + 0.5,
-  delay: Math.random() * 0.3,
-}))
-const CONFETTI_COLORS = [
-  '#FFD700',
-  '#FF6B6B',
-  '#4ECDC4',
-  '#A78BFA',
-  '#F97316',
-  '#06B6D4',
-]
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Subcomponente memoizado para la textarea
-// Gestiona su propio estado local → el padre NO re-renderiza en cada tecla.
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Textarea con estado propio: el padre no se vuelve a pintar en cada tecla.
+ */
 const TextareaDetalle = memo(function TextareaDetalle({
   onChange,
   disabled,
@@ -79,40 +56,36 @@ const TextareaDetalle = memo(function TextareaDetalle({
   }
 
   return (
-    <div className={s.form.fieldGroup}>
-      <label htmlFor='motivo-detalle' className={s.form.label}>
-        Detalle adicional
+    <div>
+      <label htmlFor='motivo-detalle' className={s.label}>
+        Detalle{' '}
         {detalleObligatorio ? (
-          <span className={s.form.labelRequired}>*</span>
+          <span className={s.obligatorio}>*</span>
         ) : (
-          <span className='ml-1 font-normal normal-case tracking-normal text-gray-400'>
-            (opcional)
-          </span>
+          <span className={s.opcional}>(opcional)</span>
         )}
+        <span className='ml-auto text-xs font-normal tabular-nums text-slate-600 dark:text-slate-400'>
+          {value.length}/{maxChars}
+        </span>
       </label>
       <textarea
         id='motivo-detalle'
-        rows={3}
-        className={s.form.textarea}
+        rows={2}
+        className={`${s.input} resize-none`}
         placeholder={
           detalleObligatorio
-            ? 'Describe el motivo específico de la anulación…'
-            : 'Información adicional sobre la anulación…'
+            ? 'Describe el motivo de la anulación…'
+            : 'Información adicional…'
         }
         value={value}
         onChange={handleChange}
         disabled={disabled}
       />
-      <p className={s.form.charCount}>
-        {value.length}/{maxChars}
-      </p>
     </div>
   )
 })
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Props — sin isOpen: el callsite controla el montaje con {cond && <Modal />}
-// ─────────────────────────────────────────────────────────────────────────────
+// Sin isOpen: quien la usa controla el montaje con {cond && <Modal />}
 interface ModalAnularAbonoProps {
   abono: {
     id: string
@@ -133,9 +106,37 @@ interface ModalAnularAbonoProps {
   onAnulacionExitosa?: () => void
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Componente
-// ─────────────────────────────────────────────────────────────────────────────
+/** Va sobre el visor del recibo, por eso el z-index alto */
+function Carcasa({
+  etiqueta,
+  onFondo,
+  children,
+}: {
+  etiqueta: string
+  onFondo?: () => void
+  children: ReactNode
+}) {
+  return (
+    <div
+      className='fixed inset-0 z-[10001] flex items-center justify-center bg-slate-950/70 p-2 sm:p-4'
+      onClick={onFondo}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className='flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900'
+        onClick={e => e.stopPropagation()}
+        role='dialog'
+        aria-modal='true'
+        aria-label={etiqueta}
+      >
+        {children}
+      </motion.div>
+    </div>
+  )
+}
+
 export function ModalAnularAbono({
   abono,
   onClose,
@@ -155,351 +156,162 @@ export function ModalAnularAbono({
     handleConfirmar,
   } = useModalAnularAbono({ abono, onAnulacionExitosa })
 
-  // ── Vista: loading (animación profesional) ─────────────────────────────────
-  if (anulando) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className={s.overlay}
-        onClick={() => {
-          // Overlay no cierra este modal para evitar cierre accidental durante operaciones críticas
-        }}
-      >
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          className={s.container}
-          onClick={e => e.stopPropagation()}
-          role='dialog'
-          aria-modal='true'
-          aria-label='Anulando abono'
-        >
-          <div className='flex flex-col items-center justify-center gap-6 px-6 py-16'>
-            <div className='relative flex items-center justify-center'>
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
-              >
-                <Loader2 className='h-12 w-12 text-red-500 dark:text-red-400' />
-              </motion.div>
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0.4 }}
-                animate={{ scale: 1.6, opacity: 0 }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 1.5,
-                  ease: 'easeOut',
-                }}
-                className='absolute inset-0 m-auto h-12 w-12 rounded-full bg-red-500/20'
-              />
-            </div>
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className='space-y-2 text-center'
-            >
-              <p className='text-lg font-bold text-gray-900 dark:text-white'>
-                Anulando abono…
-              </p>
-              <p className='text-sm text-gray-500 dark:text-gray-400'>
-                Este proceso puede tomar unos segundos.
-              </p>
-            </motion.div>
-          </div>
-        </motion.div>
-      </motion.div>
-    )
-  }
+  const bloqueado = anulando || exitoso
 
-  // ── Vista: éxito (celebración consistente con AccordionWizardSuccess) ─────
+  useEffect(() => {
+    if (bloqueado) return
+    const alPresionar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', alPresionar)
+    return () => document.removeEventListener('keydown', alPresionar)
+  }, [bloqueado, onClose])
+
+  const recibo = formatearNumeroRecibo(abono.numero_recibo)
+
   if (exitoso) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className='fixed inset-0 z-[10001] flex items-center justify-center bg-black/60 backdrop-blur-sm'
-      >
-        <motion.div
-          initial={{ scale: 0.5, opacity: 0, y: 30 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          className='relative flex flex-col items-center gap-4 p-8 text-center'
-        >
-          {/* Confetti */}
-          <div className='pointer-events-none absolute inset-0 overflow-visible'>
-            {CONFETTI_PARTICLES.map(p => (
-              <motion.div
-                key={p.id}
-                initial={{ x: 0, y: 0, opacity: 1, scale: 0 }}
-                animate={{
-                  x: p.x,
-                  y: p.y,
-                  opacity: [1, 1, 0],
-                  scale: p.scale,
-                  rotate: p.rotate,
-                }}
-                transition={{ duration: 1.2, delay: p.delay, ease: 'easeOut' }}
-                className='absolute left-1/2 top-1/2 h-2 w-2 rounded-full'
-                style={{
-                  backgroundColor:
-                    CONFETTI_COLORS[p.id % CONFETTI_COLORS.length],
-                }}
-              />
-            ))}
-          </div>
-
-          {/* Checkmark principal */}
-          <motion.div
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{
-              type: 'spring',
-              stiffness: 300,
-              damping: 15,
-              delay: 0.15,
-            }}
-            className='relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 shadow-2xl shadow-emerald-500/40'
-          >
-            <CheckCircle className='h-10 w-10 text-white' strokeWidth={2.5} />
-            <motion.div
-              initial={{ scale: 1, opacity: 0.5 }}
-              animate={{ scale: 1.8, opacity: 0 }}
-              transition={{ duration: 1, repeat: 2, repeatType: 'loop' }}
-              className='absolute inset-0 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 opacity-30'
-            />
-          </motion.div>
-
-          {/* Sparkles */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.4 }}
-            className='absolute -right-4 -top-2'
-          >
-            <Sparkles className='h-6 w-6 text-yellow-400' />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.5 }}
-            className='absolute -left-6 top-0'
-          >
-            <PartyPopper className='h-5 w-5 text-orange-400' />
-          </motion.div>
-
-          {/* Texto */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <h2 className='text-2xl font-bold tracking-tight text-white'>
-              ¡Abono anulado!
-            </h2>
-            <p className='mt-1 text-sm text-white/70'>
-              Recibo {formatearNumeroRecibo(abono.numero_recibo)} anulado
-              correctamente
+      <Carcasa etiqueta='Abono anulado'>
+        <div role='status' className='flex items-center gap-3 p-5'>
+          <span className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white'>
+            <Check aria-hidden className='h-6 w-6' strokeWidth={2.5} />
+          </span>
+          <div className='min-w-0'>
+            <p className='font-[family-name:var(--font-jakarta)] text-lg font-bold leading-snug text-slate-900 dark:text-white'>
+              Abono anulado
             </p>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            className='text-xs text-white/40'
-          >
-            Redirigiendo…
-          </motion.p>
-        </motion.div>
-      </motion.div>
+            <p className='text-sm text-slate-600 dark:text-slate-400'>
+              El recibo {recibo} ya no cuenta en los saldos.
+            </p>
+          </div>
+        </div>
+      </Carcasa>
     )
   }
 
-  // ── Vista: formulario ──────────────────────────────────────────────────────
+  const fuente = abono.fuente_tipo ? fuenteVisual(abono.fuente_tipo) : null
+
   return (
-    <div className={s.overlay} onClick={onClose}>
-      <div
-        className={s.container}
-        onClick={e => e.stopPropagation()}
-        role='dialog'
-        aria-modal='true'
-        aria-label='Anular abono'
-      >
-        {/* Header */}
-        <div className={s.header.container}>
-          <div className={s.header.left}>
-            <div className={s.header.iconWrap}>
-              <Ban className='h-4 w-4 text-white' />
-            </div>
-            <div>
-              <p className={s.header.title}>Anular abono</p>
-              <p className={s.header.subtitle}>Esta acción es irreversible</p>
-            </div>
-          </div>
+    <Carcasa etiqueta='Anular abono' onFondo={bloqueado ? undefined : onClose}>
+      <CabeceraModalAbono
+        icon={Ban}
+        titulo='Anular abono'
+        subtitulo={`Recibo ${recibo}`}
+        accion={
           <button
             type='button'
-            className={s.header.btnClose}
             onClick={onClose}
-            disabled={anulando}
+            disabled={bloqueado}
             aria-label='Cerrar'
+            className='flex h-10 w-10 items-center justify-center rounded-lg border border-white/40 bg-black/10 transition-colors hover:bg-black/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50'
           >
             <X className='h-4 w-4' />
           </button>
-        </div>
+        }
+      />
 
-        {/* Body */}
-        <div className={s.body}>
-          {/* Info del abono */}
-          <div className={s.infoBadge}>
-            <div className='min-w-0 flex-1'>
-              <p className={s.infoBadgeLabel}>Recibo</p>
-              <p className={s.infoBadgeValue}>
-                {formatearNumeroRecibo(abono.numero_recibo)}
-              </p>
-            </div>
-            <div className='min-w-0 flex-1'>
-              <p className={s.infoBadgeLabel}>Monto</p>
-              <p className={s.infoBadgeValue}>{formatCurrency(abono.monto)}</p>
-            </div>
-            <div className='min-w-0 flex-1'>
-              <p className={s.infoBadgeLabel}>Fecha</p>
-              <p className={s.infoBadgeValue}>
-                {formatDateCompact(abono.fecha_abono)}
-              </p>
-            </div>
+      <div className={s.cuerpo}>
+        <div>
+          <div className='flex flex-wrap items-baseline justify-between gap-x-3 pb-2'>
+            <p className='text-xl font-bold tabular-nums text-slate-900 dark:text-white'>
+              {formatCOP(abono.monto)}
+            </p>
+            <p className='text-sm text-slate-600 dark:text-slate-400'>
+              {formatDateCompact(abono.fecha_abono)}
+            </p>
           </div>
-
-          {/* Contexto: cliente, vivienda, fuente */}
-          {abono.cliente_nombre || abono.vivienda_info || abono.fuente_tipo ? (
-            <div className='grid grid-cols-1 gap-2.5 rounded-xl border border-gray-200 bg-gray-100/80 px-3 py-3 dark:border-gray-700/60 dark:bg-gray-800/80'>
+          {abono.cliente_nombre || abono.vivienda_info || fuente ? (
+            <ListaDatos className='my-0 border-y border-slate-200 dark:border-slate-700/60'>
               {abono.cliente_nombre ? (
-                <div className='flex items-start gap-2'>
-                  <User className='mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gray-400' />
-                  <div className='min-w-0'>
-                    <p className='text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500'>
-                      Cliente
-                    </p>
-                    <p className='truncate text-sm font-semibold text-gray-900 dark:text-gray-100'>
-                      {abono.cliente_nombre}
-                    </p>
-                  </div>
-                </div>
+                <FilaDato icon={User} tono='azul' label='Cliente'>
+                  {abono.cliente_nombre}
+                </FilaDato>
               ) : null}
               {abono.vivienda_info ? (
-                <div className='flex items-start gap-2'>
-                  <Home className='mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gray-400' />
-                  <div className='min-w-0'>
-                    <p className='text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500'>
-                      Vivienda
-                      {abono.proyecto_nombre
-                        ? ` — ${abono.proyecto_nombre}`
-                        : ''}
-                    </p>
-                    <p className='truncate text-sm font-semibold text-gray-900 dark:text-gray-100'>
-                      {abono.vivienda_info}
-                    </p>
-                  </div>
-                </div>
+                <FilaDato
+                  icon={Home}
+                  tono='marca'
+                  label={
+                    abono.proyecto_nombre
+                      ? `Vivienda en ${abono.proyecto_nombre}`
+                      : 'Vivienda'
+                  }
+                >
+                  {abono.vivienda_info}
+                </FilaDato>
               ) : null}
-              {abono.fuente_tipo ? (
-                <div className='flex items-start gap-2'>
-                  <Tag className='mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gray-400' />
-                  <div className='min-w-0'>
-                    <p className='text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500'>
-                      Fuente de pago
-                    </p>
-                    <p className='truncate text-sm font-semibold text-gray-900 dark:text-gray-100'>
-                      {abono.fuente_tipo}
-                    </p>
-                  </div>
-                </div>
+              {fuente ? (
+                <FilaDato
+                  icon={fuente.icon}
+                  tono={fuente.tono}
+                  label='Fuente de pago'
+                >
+                  {abono.fuente_tipo}
+                </FilaDato>
               ) : null}
-            </div>
-          ) : null}
-
-          {/* Advertencia */}
-          <div className={s.warningBox}>
-            <AlertTriangle className='mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500 dark:text-amber-400' />
-            <p className={s.warningText}>
-              Al anular este abono, el saldo de la fuente de pago y de la
-              negociación se recalculará automáticamente. No se puede reactivar
-              un abono anulado.
-            </p>
-          </div>
-
-          {/* Motivo categoría */}
-          <div className={s.form.fieldGroup}>
-            <label htmlFor='motivo-categoria' className={s.form.label}>
-              Motivo de la anulación
-              <span className={s.form.labelRequired}>*</span>
-            </label>
-            <FormSelect
-              id='motivo-categoria'
-              className={s.form.select}
-              value={motivoCategoria}
-              onChange={e =>
-                handleMotivoChange(e.target.value as MotivoAnulacion | '')
-              }
-              disabled={anulando}
-            >
-              <option value=''>Seleccionar motivo…</option>
-              {motivos.map(m => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </FormSelect>
-          </div>
-
-          {/* Detalle libre — memoizado para no re-renderizar el padre en cada tecla */}
-          <TextareaDetalle
-            onChange={handleDetalleChange}
-            disabled={anulando}
-            detalleObligatorio={detalleObligatorio}
-            maxChars={detalleMaxChars}
-          />
-
-          {/* Error */}
-          {error ? (
-            <p className={s.form.errorText} role='alert'>
-              {error}
-            </p>
+            </ListaDatos>
           ) : null}
         </div>
 
-        {/* Footer */}
-        <div className={s.footer}>
-          <button
-            type='button'
-            className={s.btnCancel}
-            onClick={onClose}
+        <div className={s.avisoAmbar}>
+          <AlertTriangle className='mt-0.5 h-4 w-4 flex-shrink-0' />
+          <p>
+            <strong>No se puede deshacer.</strong> El saldo de la fuente y de la
+            negociación se recalcula automáticamente.
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor='motivo-categoria' className={s.label}>
+            Motivo de la anulación <span className={s.obligatorio}>*</span>
+          </label>
+          <FormSelect
+            id='motivo-categoria'
+            className={s.input}
+            value={motivoCategoria}
+            onChange={e =>
+              handleMotivoChange(e.target.value as MotivoAnulacion | '')
+            }
             disabled={anulando}
           >
-            Cancelar
-          </button>
-          <button
-            type='button'
-            className={s.btnConfirm}
-            onClick={handleConfirmar}
-            disabled={!formularioValido}
-          >
-            {anulando ? (
-              <>
-                <Loader2 className='h-4 w-4 animate-spin' />
-                Anulando…
-              </>
-            ) : (
-              <>
-                <Ban className='h-4 w-4' />
-                Anular abono
-              </>
-            )}
-          </button>
+            <option value=''>Seleccionar motivo…</option>
+            {motivos.map(m => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </FormSelect>
         </div>
+
+        <TextareaDetalle
+          onChange={handleDetalleChange}
+          disabled={anulando}
+          detalleObligatorio={detalleObligatorio}
+          maxChars={detalleMaxChars}
+        />
+
+        {error ? (
+          <div role='alert' className={s.avisoError}>
+            <AlertCircle className='mt-0.5 h-4 w-4 flex-shrink-0' />
+            <p>{error}</p>
+          </div>
+        ) : null}
       </div>
-    </div>
+
+      <div className={s.pie}>
+        <BotonSecundario onClick={onClose} disabled={anulando}>
+          Cancelar
+        </BotonSecundario>
+        <BotonPrincipal
+          variante='marca'
+          icon={anulando ? Loader2 : Ban}
+          cargando={anulando}
+          disabled={!formularioValido}
+          onClick={handleConfirmar}
+        >
+          {anulando ? 'Anulando…' : 'Anular abono'}
+        </BotonPrincipal>
+      </div>
+    </Carcasa>
   )
 }

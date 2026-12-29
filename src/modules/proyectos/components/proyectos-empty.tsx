@@ -23,7 +23,6 @@ export function ProyectosEmpty({ onCrear }: ProyectosEmptyProps) {
             }
           : undefined
       }
-      moduleName='proyectos'
     />
   )
 }

@@ -3,6 +3,8 @@
 import { motion } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
 
+import { ListaSkeleton } from '@/shared/components/list-page'
+
 import type { ClienteResumen } from '../types'
 
 import { ClientesTabla } from './ClientesTabla'
@@ -29,19 +31,7 @@ export function ClientesVistaTabla({
   onEliminar,
 }: ClientesVistaTablaProps) {
   if (isLoading && clientes.length === 0) {
-    return (
-      <div className='overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60'>
-        <div className='h-10 animate-pulse bg-slate-50 dark:bg-slate-800' />
-        <div className='space-y-3 p-4'>
-          {[...Array(5)].map((_, i) => (
-            <div
-              key={i}
-              className='h-16 animate-pulse rounded-lg bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700'
-            />
-          ))}
-        </div>
-      </div>
-    )
+    return <ListaSkeleton />
   }
 
   return (
@@ -50,12 +40,10 @@ export function ClientesVistaTabla({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className='absolute -top-10 left-0 right-0 z-10 flex items-center justify-center gap-2 rounded-lg border border-cyan-200 bg-cyan-50/80 py-2 backdrop-blur-xl dark:border-cyan-800 dark:bg-cyan-950/20'
+          className='pointer-events-none absolute -top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-white shadow-lg dark:bg-white dark:text-zinc-900'
         >
-          <Loader2 className='h-4 w-4 animate-spin text-cyan-600' />
-          <span className='text-xs font-medium text-cyan-700 dark:text-cyan-400'>
-            Actualizando datos...
-          </span>
+          <Loader2 className='h-4 w-4 animate-spin' />
+          <span className='text-xs font-medium'>Actualizando datos...</span>
         </motion.div>
       ) : null}
 

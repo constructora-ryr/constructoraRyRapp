@@ -7,6 +7,7 @@ import {
   TarjetaEsqueleto,
   ZonaEsqueleto,
 } from '@/shared/components/carga'
+import { DetalleCargando } from '@/shared/components/detalle'
 
 function TarjetaFilas({
   filas,
@@ -17,13 +18,13 @@ function TarjetaFilas({
 }) {
   return (
     <TarjetaEsqueleto className={className}>
-      <div className='mb-4 flex items-center gap-2.5'>
-        <Hueso className='h-8 w-8 rounded-lg' />
-        <Hueso className='h-4 w-28' />
-      </div>
-      <div className='space-y-2'>
+      <Hueso className='mb-5 h-5 w-32' />
+      <div className='divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700/60 dark:border-slate-700/60'>
         {Array.from({ length: filas }, (_, i) => (
-          <Hueso key={i} className='h-11 w-full rounded-xl' />
+          <div key={i} className='flex h-[3.25rem] items-center gap-6'>
+            <Hueso className='h-3.5 w-24' />
+            <Hueso className={i % 2 ? 'h-4 w-2/5' : 'h-4 w-1/3'} />
+          </div>
         ))}
       </div>
     </TarjetaEsqueleto>
@@ -33,8 +34,7 @@ function TarjetaFilas({
 export function InfoEsqueleto() {
   return (
     <ZonaEsqueleto label='Cargando información de la vivienda'>
-      <div className='grid gap-4 lg:grid-cols-2'>
-        <Hueso className='h-20 rounded-2xl lg:col-span-2' />
+      <div className='grid gap-4 lg:grid-cols-2 lg:gap-5'>
         <TarjetaFilas filas={4} />
         <TarjetaFilas filas={4} />
         <TarjetaFilas filas={2} className='lg:col-span-2' />
@@ -46,14 +46,15 @@ export function InfoEsqueleto() {
 export function AbonosEsqueleto() {
   return (
     <ZonaEsqueleto label='Cargando abonos'>
-      <div className='space-y-4'>
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-          {[0, 1, 2].map(i => (
-            <Hueso key={i} className='h-[84px] rounded-2xl' />
-          ))}
-        </div>
-        <TarjetaFilas filas={4} />
-      </div>
+      <TarjetaFilas filas={5} />
     </ZonaEsqueleto>
+  )
+}
+
+export function ViviendaDetalleCargando() {
+  return (
+    <DetalleCargando label='Cargando vivienda'>
+      <InfoEsqueleto />
+    </DetalleCargando>
   )
 }

@@ -80,8 +80,11 @@ export function NegociacionCreadaRenderer({
   return (
     <div className='space-y-4'>
       {/* La casa asignada y el total */}
-      <div className='relative overflow-hidden rounded-2xl bg-gradient-to-br from-fuchsia-600 via-purple-600 to-indigo-600 p-4 text-white shadow-lg shadow-purple-900/20 dark:from-fuchsia-700 dark:via-purple-800 dark:to-indigo-800'>
-        <span className='pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl' />
+      <div className='relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] p-4 text-white'>
+        <span
+          aria-hidden
+          className='pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-black/15 [clip-path:polygon(45%_0,100%_0,100%_100%,0_100%)]'
+        />
         <p className='relative flex items-center gap-2 text-lg font-bold'>
           <Home className='h-5 w-5 flex-shrink-0' />
           {casa}
@@ -93,30 +96,23 @@ export function NegociacionCreadaRenderer({
           </p>
         ) : null}
         {caracteristicas.length > 0 ? (
-          <div className='relative mt-2 flex flex-wrap gap-1.5'>
-            {caracteristicas.map(c => (
-              <span
-                key={c}
-                className='rounded-full bg-white/15 px-2 py-0.5 text-xs font-medium ring-1 ring-white/25'
-              >
-                {c}
-              </span>
-            ))}
-          </div>
+          <p className='relative mt-1 text-sm text-white/90'>
+            {caracteristicas.join(', ')}
+          </p>
         ) : null}
 
         <div className='relative mt-4 flex flex-wrap items-end justify-between gap-3'>
           <div>
-            <p className='text-xs text-white/80'>Total a pagar</p>
-            <p className='text-2xl font-extrabold tabular-nums'>
+            <p className='text-sm text-white/90'>Total a pagar</p>
+            <p className='font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tabular-nums'>
               {formatearMoneda(valorTotal)}
             </p>
           </div>
           {fecha || estado ? (
-            <p className='flex items-center gap-1.5 text-xs text-white/85'>
+            <p className='flex items-center gap-1.5 text-sm text-white/90'>
               <CalendarDays className='h-3.5 w-3.5' />
               {fecha ? formatearValor(fecha) : null}
-              {estado ? ` · ${String(estado)}` : null}
+              {estado ? `${fecha ? ', ' : ''}${String(estado)}` : null}
             </p>
           ) : null}
         </div>

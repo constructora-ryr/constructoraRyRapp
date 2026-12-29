@@ -8,10 +8,9 @@
 import { Link2 } from 'lucide-react'
 
 import { DocumentoFormBase } from '@/shared/components/forms/documento'
-import { type ModuleName } from '@/shared/config/module-themes'
 
 import { useDocumentoUpload } from '../../hooks'
-import { type TipoEntidad, obtenerConfiguracionEntidad } from '../../types'
+import { type TipoEntidad } from '../../types'
 
 import { ModoDocumentoIdentidad } from './ModoDocumentoIdentidad'
 
@@ -22,8 +21,6 @@ interface DocumentoUploadProps {
   carpetaId?: string | null
   onSuccess?: () => void
   onCancel?: () => void
-  /** Tema; si no se pasa, se infiere de tipoEntidad */
-  moduleName?: ModuleName
   /** Para vincular el documento a un requisito pendiente */
   metadata?: Record<string, unknown> | null
   /** Cliente: cambiar de la subida general al trámite de la cédula */
@@ -36,13 +33,9 @@ export function DocumentoUpload({
   carpetaId,
   onSuccess,
   onCancel,
-  moduleName,
   metadata,
   onSubirCedula,
 }: DocumentoUploadProps) {
-  const themeModuleName =
-    moduleName || obtenerConfiguracionEntidad(tipoEntidad).moduleName
-
   const {
     formatos,
     isDragging,
@@ -85,19 +78,15 @@ export function DocumentoUpload({
   return (
     <div className='space-y-5'>
       {tipoDocumento && infoTipoDocumento ? (
-        <div className='flex items-start gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 via-cyan-50 to-indigo-50 p-4 dark:border-blue-500/30 dark:from-blue-500/10 dark:via-cyan-500/5 dark:to-indigo-500/10'>
-          <span className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 text-white shadow-md'>
-            <Link2 className='h-5 w-5' />
-          </span>
-          <div className='min-w-0'>
-            <p className='text-sm font-bold text-blue-900 dark:text-blue-100'>
-              Se vinculará automáticamente
-            </p>
-            <p className='text-xs text-blue-800 dark:text-blue-200'>
-              Al subirlo quedará cumplido el requisito{' '}
-              <strong>&quot;{infoTipoDocumento.titulo}&quot;</strong>.
-            </p>
-          </div>
+        <div className='flex items-start gap-3 rounded-xl bg-slate-100 p-4 dark:bg-slate-700/40'>
+          <Link2 className='mt-0.5 h-5 w-5 flex-shrink-0 text-slate-500 dark:text-slate-400' />
+          <p className='text-sm leading-relaxed text-slate-700 dark:text-slate-200'>
+            <strong className='text-slate-900 dark:text-white'>
+              Se vinculará automáticamente.
+            </strong>{' '}
+            Al subirlo quedará cumplido el requisito “{infoTipoDocumento.titulo}
+            ”.
+          </p>
         </div>
       ) : null}
 
@@ -109,7 +98,6 @@ export function DocumentoUpload({
       ) : null}
 
       <DocumentoFormBase
-        moduleName={themeModuleName}
         archivoSeleccionado={archivoSeleccionado}
         errorArchivo={errorArchivo}
         isDragging={isDragging}

@@ -16,8 +16,9 @@
 export const viviendasStyles = {
   // 🎯 CONTENEDOR PRINCIPAL
   container: {
-    page: 'min-h-screen bg-gradient-to-br from-slate-50 via-orange-50/60 to-amber-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950',
-    content: 'max-w-[1400px] mx-auto px-4 sm:px-6 py-6 lg:py-8 space-y-5',
+    page: 'min-h-screen bg-slate-50 dark:bg-slate-900',
+    content:
+      'max-w-[1400px] min-[1800px]:max-w-[1760px] mx-auto px-4 sm:px-6 py-6 lg:py-8 space-y-4 lg:space-y-6',
   },
 
   // 🎨 HEADER HERO (compacto)

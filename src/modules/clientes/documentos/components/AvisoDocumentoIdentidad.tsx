@@ -3,15 +3,15 @@
 /**
  * Aviso del documento de identidad del cliente, igual en "Información
  * general" y en "Documentos":
- * - Falta la cédula: tarjeta ámbar (rosa si ya hay una venta en curso) con
- *   el avance del cliente y el botón para resolverlo.
- * - Ya la tiene (y no hay venta): franja verde "listo para asignar vivienda".
+ * - Falta la cédula: qué bloquea y el botón para resolverlo (rojo si ya hay
+ *   una venta en curso).
+ * - Ya la tiene (y no hay venta): "listo para asignar vivienda".
  */
 
-import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
-import { Check, CheckCircle2, ChevronRight, IdCard } from 'lucide-react'
+import { CheckCircle2, IdCard } from 'lucide-react'
 
+import { BotonPrincipal } from '@/shared/components/list-page'
 import { cn } from '@/shared/utils/helpers'
 
 interface AvisoDocumentoIdentidadProps {
@@ -21,53 +21,9 @@ interface AvisoDocumentoIdentidadProps {
   accion?: { texto: string; icon?: LucideIcon; onClick: () => void }
 }
 
-const TONO = {
-  normal: {
-    caja: 'border-amber-200 from-amber-50 to-orange-50/60 dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5',
-    icono: 'from-amber-500 to-orange-500 shadow-amber-500/30',
-    titulo: 'text-amber-950 dark:text-amber-100',
-    texto: 'text-amber-900/80 dark:text-amber-200/80',
-    boton:
-      'from-amber-500 to-orange-500 shadow-amber-500/25 hover:shadow-amber-500/40',
-  },
-  urgente: {
-    caja: 'border-rose-200 from-rose-50 to-red-50/60 dark:border-rose-500/30 dark:from-rose-500/10 dark:to-red-500/5',
-    icono: 'from-rose-500 to-red-600 shadow-rose-500/30',
-    titulo: 'text-rose-950 dark:text-rose-100',
-    texto: 'text-rose-900/80 dark:text-rose-200/80',
-    boton:
-      'from-rose-500 to-red-600 shadow-rose-500/25 hover:shadow-rose-500/40',
-  },
-}
-
-function Avance({ pasos }: { pasos: { texto: string; hecho: boolean }[] }) {
-  return (
-    <ol className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-semibold'>
-      {pasos.map((p, i) => (
-        <li key={p.texto} className='flex items-center gap-1.5'>
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2 py-0.5',
-              p.hecho
-                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                : 'bg-white/80 text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900/60 dark:text-slate-400 dark:ring-slate-700'
-            )}
-          >
-            {p.hecho ? (
-              <Check className='h-3 w-3' strokeWidth={3} />
-            ) : (
-              <span className='h-1.5 w-1.5 rounded-full bg-current' />
-            )}
-            {p.texto}
-          </span>
-          {i < pasos.length - 1 ? (
-            <ChevronRight className='h-3 w-3 text-slate-400' />
-          ) : null}
-        </li>
-      ))}
-    </ol>
-  )
-}
+const CAJA = 'rounded-2xl px-4 py-3 ring-1 ring-inset sm:px-5'
+const FICHA =
+  'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white'
 
 export function AvisoDocumentoIdentidad({
   tieneDocumento,
@@ -77,83 +33,74 @@ export function AvisoDocumentoIdentidad({
   if (tieneDocumento) {
     if (ventaEnCurso) return null
     return (
-      <motion.div
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: 1, y: 0 }}
-        className='flex items-center gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50/60 px-4 py-3 dark:border-emerald-500/30 dark:from-emerald-500/10 dark:to-teal-500/5'
+      <p
+        className={cn(
+          CAJA,
+          'flex items-center gap-3 bg-emerald-50 text-sm text-slate-700 ring-emerald-200 dark:bg-emerald-950/30 dark:text-slate-200 dark:ring-emerald-900'
+        )}
       >
-        <span className='flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30'>
-          <CheckCircle2 className='h-5 w-5' />
+        <span
+          aria-hidden
+          className={cn(FICHA, 'from-emerald-500 to-emerald-700')}
+        >
+          <CheckCircle2 className='h-4 w-4' />
         </span>
-        <p className='text-sm text-emerald-900 dark:text-emerald-200'>
-          <strong>Listo para asignar vivienda.</strong> El documento de
-          identidad ya está cargado; usa “Asignar vivienda” arriba.
-        </p>
-      </motion.div>
+        <span>
+          <strong className='text-slate-900 dark:text-white'>
+            Listo para asignar vivienda.
+          </strong>{' '}
+          El documento de identidad ya está cargado; usa “Asignar vivienda”
+          arriba.
+        </span>
+      </p>
     )
   }
 
-  const t = TONO[ventaEnCurso ? 'urgente' : 'normal']
-  const Icono = accion?.icon
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
+    <div
       role='status'
       className={cn(
-        'flex flex-col gap-3 rounded-2xl border bg-gradient-to-r p-4 sm:flex-row sm:items-center',
-        t.caja
+        CAJA,
+        'flex flex-col gap-4 sm:flex-row sm:items-center',
+        ventaEnCurso
+          ? 'bg-red-50 ring-red-200 dark:bg-red-950/40 dark:ring-red-900'
+          : 'bg-amber-50 ring-amber-200 dark:bg-amber-950/30 dark:ring-amber-900'
       )}
     >
-      <span
-        className={cn(
-          'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md',
-          t.icono
-        )}
-      >
-        <IdCard className='h-5 w-5' />
-      </span>
-
-      <div className='min-w-0 flex-1 space-y-2'>
-        <div>
-          <h4 className={cn('text-sm font-bold', t.titulo)}>
+      <div className='flex min-w-0 flex-1 items-start gap-3'>
+        <span
+          aria-hidden
+          className={cn(
+            FICHA,
+            ventaEnCurso
+              ? 'from-[#d42f2f] to-[#8e1620]'
+              : 'from-amber-500 to-orange-600'
+          )}
+        >
+          <IdCard className='h-4 w-4' />
+        </span>
+        <div className='min-w-0'>
+          <h3 className='text-sm font-bold text-slate-900 dark:text-white'>
             {ventaEnCurso
               ? 'Falta la cédula y la venta ya está en curso'
               : 'Falta el documento de identidad'}
-          </h4>
-          <p className={cn('text-xs leading-relaxed', t.texto)}>
+          </h3>
+          <p className='mt-0.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
             {ventaEnCurso
               ? 'Este cliente ya tiene una vivienda asignada. Sube su cédula o pasaporte para completar el expediente.'
               : 'Sube la cédula o el pasaporte del cliente. Es el requisito para poder asignarle una vivienda.'}
           </p>
         </div>
-        <Avance
-          pasos={[
-            { texto: 'Cliente registrado', hecho: true },
-            { texto: 'Cédula cargada', hecho: false },
-            {
-              texto: ventaEnCurso ? 'Vivienda asignada' : 'Asignar vivienda',
-              hecho: ventaEnCurso,
-            },
-          ]}
-        />
       </div>
-
       {accion ? (
-        <button
-          type='button'
+        <BotonPrincipal
+          variante='marca'
+          icon={accion.icon}
           onClick={accion.onClick}
-          className={cn(
-            'inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5',
-            t.boton
-          )}
         >
-          {Icono ? <Icono className='h-4 w-4' /> : null}
           {accion.texto}
-        </button>
+        </BotonPrincipal>
       ) : null}
-    </motion.div>
+    </div>
   )
 }

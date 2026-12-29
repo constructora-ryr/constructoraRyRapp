@@ -1,33 +1,36 @@
 'use client'
 
 /**
- * Estado vacío de Intereses (mismo diseño de la versión original: ícono,
- * título, tarjeta con lista de íconos, caja de acción y nota al pie).
- * - Con vivienda: tema azul (el de Clientes) con su vivienda y acceso a la
- *   negociación. Regla de negocio: una vivienda por cliente, así que no se
- *   registran intereses nuevos.
- * - Sin vivienda: tema rosa con el botón para registrar el primer interés.
+ * Estado vacío de Intereses: panel rojo con lo principal y el botón, y al
+ * lado la lista con sus íconos.
+ * - Con vivienda: su casa y el acceso a la negociación. Regla de negocio: una
+ *   vivienda por cliente, así que no se registran intereses nuevos.
+ * - Sin vivienda: qué se puede hacer y el botón para registrar el primero.
  */
 
 import type { ReactNode } from 'react'
 
-import { motion } from 'framer-motion'
 import {
   ArrowRight,
   Building2,
+  CircleDollarSign,
   Clock,
-  DollarSign,
   Heart,
   Home,
   Info,
-  Lightbulb,
-  ListChecks,
   Plus,
   Star,
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react'
 
+import { MonogramaRyR } from '@/components/marca/MonogramaRyR'
+import {
+  FichaIcono,
+  SUPERFICIE,
+  TITULO_TARJETA,
+  type Tono,
+} from '@/shared/components/detalle'
 import { formatCOP } from '@/shared/components/list-page'
 import { cn } from '@/shared/utils/helpers'
 
@@ -44,206 +47,87 @@ interface InteresesVacioProps {
   onVerNegociacion?: () => void
 }
 
-interface Tema {
-  container: string
-  iconWrapper: string
-  title: string
-  itemIcon: string
-  cta: string
-  ctaIcon: string
-  ctaTitle: string
-  ctaText: string
-  ctaButton: string
-  footerIcon: string
-}
-
-const TEMAS: Record<'rosa' | 'azul', Tema> = {
-  rosa: {
-    container: 'from-white/90 via-pink-50/90 to-rose-50/90 dark:to-pink-950/50',
-    iconWrapper: 'from-pink-500 via-rose-600 to-red-600 shadow-pink-500/30',
-    title: 'to-pink-900 dark:to-pink-100',
-    itemIcon:
-      'bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400',
-    cta: 'from-pink-50 via-rose-50 to-red-50 border-pink-200/50 dark:from-pink-950/30 dark:via-rose-950/30 dark:to-red-950/30 dark:border-pink-800/50',
-    ctaIcon: 'text-pink-600 dark:text-pink-400',
-    ctaTitle: 'text-pink-900 dark:text-pink-100',
-    ctaText: 'text-pink-700 dark:text-pink-300',
-    ctaButton:
-      'from-pink-500 via-rose-600 to-red-600 shadow-pink-500/30 hover:shadow-pink-500/40',
-    footerIcon: 'text-pink-600 dark:text-pink-400',
-  },
-  azul: {
-    container:
-      'from-white/90 via-cyan-50/80 to-indigo-50/80 dark:to-indigo-950/40',
-    iconWrapper: 'from-cyan-500 via-blue-600 to-indigo-600 shadow-blue-500/30',
-    title: 'to-blue-900 dark:to-blue-100',
-    itemIcon:
-      'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
-    cta: 'from-cyan-50 via-blue-50 to-indigo-50 border-blue-200/60 dark:from-cyan-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 dark:border-blue-800/50',
-    ctaIcon: 'text-blue-600 dark:text-blue-400',
-    ctaTitle: 'text-blue-900 dark:text-blue-100',
-    ctaText: 'text-blue-700 dark:text-blue-300',
-    ctaButton:
-      'from-cyan-600 via-blue-600 to-indigo-600 dark:from-cyan-700 dark:via-blue-700 dark:to-indigo-800 shadow-blue-500/30 hover:shadow-blue-500/40',
-    footerIcon: 'text-blue-600 dark:text-blue-400',
-  },
-}
-
 interface Item {
   icon: LucideIcon
-  titulo: ReactNode
+  tono: Tono
+  titulo: string
   detalle: string
-  /** Clases del ícono si no usa el del tema (p.ej. dorado de Propietario) */
-  iconClass?: string
+  relleno?: boolean
 }
 
-function EstadoVacio({
-  tema,
-  icon: Icon,
+function Panel({
+  emblema,
   titulo,
   descripcion,
+  boton,
   listaTitulo,
   items,
-  ctaTitulo,
-  ctaTexto,
-  boton,
   nota,
 }: {
-  tema: Tema
-  icon: LucideIcon
+  emblema: ReactNode
   titulo: string
   descripcion: string
+  boton?: { label: string; icon: LucideIcon; onClick: () => void }
   listaTitulo: string
   items: Item[]
-  ctaTitulo: string
-  ctaTexto: string
-  boton?: {
-    label: string
-    icon: LucideIcon
-    onClick: () => void
-    iconoFinal?: boolean
-  }
   nota: string
 }) {
   const BotonIcono = boton?.icon
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+    <section
       className={cn(
-        'space-y-4 rounded-2xl border border-gray-200/50 bg-gradient-to-br p-5 text-center shadow-xl backdrop-blur-xl dark:border-gray-700/50 dark:from-gray-800/90 dark:via-gray-800/80 sm:p-6',
-        tema.container
+        SUPERFICIE,
+        'grid overflow-hidden lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'
       )}
     >
-      <div className='flex justify-center'>
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-          className={cn(
-            'flex h-16 w-16 items-center justify-center rounded-xl bg-gradient-to-br shadow-2xl',
-            tema.iconWrapper
-          )}
-        >
-          <Icon className='h-8 w-8 text-white' />
-        </motion.div>
-      </div>
-
-      <div>
-        <h3
-          className={cn(
-            'bg-gradient-to-br from-gray-900 via-gray-800 bg-clip-text text-xl font-bold text-transparent dark:from-white dark:via-gray-100',
-            tema.title
-          )}
-        >
+      <div className='relative isolate overflow-hidden bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] p-5 pb-12 text-white [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_2rem),0_100%)] sm:p-6 sm:pb-14 lg:pb-6 lg:pr-20 lg:[clip-path:polygon(0_0,100%_0,calc(100%_-_3rem)_100%,0_100%)]'>
+        <MonogramaRyR className='absolute -right-4 -top-8 -z-10 h-[140%] text-[#7d0f18]/35' />
+        {emblema}
+        <h2 className='mt-4 font-[family-name:var(--font-jakarta)] text-lg font-bold leading-tight tracking-tight'>
           {titulo}
-        </h3>
-        <p className='mx-auto mt-1 max-w-2xl text-sm leading-relaxed text-gray-600 dark:text-gray-400'>
+        </h2>
+        <p className='mt-1.5 max-w-[52ch] text-sm leading-relaxed'>
           {descripcion}
         </p>
-      </div>
-
-      {/* Lista con íconos */}
-      <div className='rounded-xl border border-gray-200/80 bg-white/60 p-3 text-left shadow-lg backdrop-blur-sm dark:border-gray-700/50 dark:bg-gray-900/40 sm:p-4'>
-        <div className='mb-2.5 flex items-center gap-2 border-b border-gray-200 pb-2 text-sm font-semibold text-gray-700 dark:border-gray-700 dark:text-gray-300'>
-          <ListChecks className='h-4 w-4' />
-          {listaTitulo}
-        </div>
-        <ul className='space-y-3'>
-          {items.map((it, i) => {
-            const ItIcono = it.icon
-            return (
-              <li key={i} className='flex items-start gap-3'>
-                <span
-                  className={cn(
-                    'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-                    it.iconClass ?? tema.itemIcon
-                  )}
-                >
-                  <ItIcono className='h-3.5 w-3.5' />
-                </span>
-                <div className='min-w-0 flex-1'>
-                  <div className='text-sm font-semibold text-gray-800 dark:text-gray-200'>
-                    {it.titulo}
-                  </div>
-                  <p className='mt-0.5 text-xs text-gray-500 dark:text-gray-400'>
-                    {it.detalle}
-                  </p>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-
-      {/* Caja de acción */}
-      <div
-        className={cn(
-          'rounded-xl border bg-gradient-to-r p-3 backdrop-blur-sm sm:p-4',
-          tema.cta
-        )}
-      >
-        <div className='flex items-start gap-3 text-left'>
-          <Lightbulb
-            className={cn(
-              'mt-0.5 h-6 w-6 shrink-0 animate-pulse',
-              tema.ctaIcon
-            )}
-          />
-          <div className='flex-1'>
-            <h4 className={cn('mb-1 text-sm font-bold', tema.ctaTitle)}>
-              {ctaTitulo}
-            </h4>
-            <p className={cn('text-xs leading-relaxed', tema.ctaText)}>
-              {ctaTexto}
-            </p>
-          </div>
-        </div>
-        {boton && BotonIcono && (
+        {boton && BotonIcono ? (
           <button
             type='button'
             onClick={boton.onClick}
-            className={cn(
-              'mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r px-4 text-sm font-semibold text-white shadow-lg transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl active:scale-[0.99]',
-              tema.ctaButton
-            )}
+            className='mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#a81f22] transition-colors hover:bg-zinc-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#c62828]'
           >
-            {!boton.iconoFinal && <BotonIcono className='h-4 w-4' />}
+            <BotonIcono className='h-4 w-4' />
             {boton.label}
-            {boton.iconoFinal && <BotonIcono className='h-4 w-4' />}
           </button>
-        )}
+        ) : null}
       </div>
 
-      {/* Nota */}
-      <div className='flex items-start gap-3 border-t border-gray-200 pt-4 text-left dark:border-gray-700'>
-        <Info className={cn('mt-0.5 h-5 w-5 shrink-0', tema.footerIcon)} />
-        <p className='text-xs leading-relaxed text-gray-600 dark:text-gray-400'>
+      <div className='flex flex-col p-5 sm:p-6 lg:pl-3'>
+        <h3 className={TITULO_TARJETA}>{listaTitulo}</h3>
+        <ul className='mt-1 divide-y divide-slate-200 dark:divide-slate-700/60'>
+          {items.map(it => (
+            <li key={it.titulo} className='flex items-center gap-3 py-2.5'>
+              <FichaIcono
+                icon={it.icon}
+                tono={it.tono}
+                className={it.relleno ? '[&>svg]:fill-current' : undefined}
+              />
+              <div className='min-w-0'>
+                <p className='break-words text-sm font-semibold tabular-nums text-slate-900 dark:text-white'>
+                  {it.titulo}
+                </p>
+                <p className='text-[13px] text-slate-600 dark:text-slate-300'>
+                  {it.detalle}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className='mt-auto flex items-start gap-2 pt-3 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400'>
+          <Info className='mt-0.5 h-4 w-4 flex-shrink-0 text-[#c62828] dark:text-red-400' />
           {nota}
         </p>
       </div>
-    </motion.div>
+    </section>
   )
 }
 
@@ -253,31 +137,20 @@ export function InteresesVacio({
   onVerNegociacion,
 }: InteresesVacioProps) {
   if (vivienda) {
-    const items: Item[] = [
-      {
-        icon: Home,
-        titulo: (
-          <span className='flex flex-wrap items-center gap-1.5'>
-            <span className='rounded-md bg-orange-50 px-1.5 font-bold text-orange-700 ring-1 ring-inset ring-orange-600/20 dark:bg-orange-500/10 dark:text-orange-300'>
-              {vivienda.codigo}
-            </span>
-            {vivienda.proyecto && (
-              <span className='inline-flex items-center gap-1 text-gray-700 dark:text-gray-300'>
-                <Building2 className='h-3.5 w-3.5 text-green-600 dark:text-green-400' />
-                {vivienda.proyecto}
-              </span>
-            )}
-          </span>
-        ),
-        detalle: 'Vivienda asignada en su negociación',
-      },
-    ]
+    const items: Item[] = []
+    if (vivienda.proyecto) {
+      items.push({
+        icon: Building2,
+        tono: 'azul',
+        titulo: vivienda.proyecto,
+        detalle: `Casa ${vivienda.codigo}, asignada en su negociación`,
+      })
+    }
     if (vivienda.valor) {
       items.push({
-        icon: DollarSign,
-        titulo: (
-          <span className='tabular-nums'>{formatCOP(vivienda.valor)}</span>
-        ),
+        icon: CircleDollarSign,
+        tono: 'verde',
+        titulo: formatCOP(vivienda.valor),
         detalle: 'Valor total de la vivienda',
       })
     }
@@ -285,79 +158,86 @@ export function InteresesVacio({
       vivienda.pagada
         ? {
             icon: Star,
+            tono: 'ambar',
+            relleno: true,
             titulo: 'Propietario',
             detalle: 'Pagó el 100% de la vivienda',
-            iconClass:
-              'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400',
           }
         : {
             icon: Clock,
+            tono: 'naranja',
             titulo: 'Negociación en curso',
             detalle: 'Aún tiene saldo pendiente por pagar',
           }
     )
 
     return (
-      <EstadoVacio
-        tema={TEMAS.azul}
-        icon={Home}
+      <Panel
+        emblema={
+          <span
+            aria-hidden
+            className='flex h-14 w-16 items-end justify-center bg-zinc-900 pb-2 font-[family-name:var(--font-jakarta)] text-base font-bold tracking-tight [clip-path:polygon(50%_0,100%_42%,100%_100%,0_100%,0_42%)]'
+          >
+            {vivienda.codigo}
+          </span>
+        }
         titulo='Este cliente ya tiene su vivienda'
-        descripcion='Los intereses se registran para hacer seguimiento antes de asignar una vivienda. Este cliente ya tiene la suya, así que no se registran intereses nuevos.'
-        listaTitulo='Su vivienda'
-        items={items}
-        ctaTitulo='¿Necesitas ver los pagos?'
-        ctaTexto='En la pestaña Negociación están el plan de pagos, las fuentes de pago y los abonos de este cliente.'
+        descripcion='Los intereses se registran para hacer seguimiento antes de asignar una casa. El plan de pagos, las fuentes y los abonos están en Negociación.'
         boton={
           onVerNegociacion
             ? {
                 label: 'Ver negociación',
                 icon: ArrowRight,
                 onClick: onVerNegociacion,
-                iconoFinal: true,
               }
             : undefined
         }
-        nota='Cada cliente tiene una sola vivienda. Los intereses solo se registran mientras el cliente no tiene una asignada.'
+        listaTitulo='Su vivienda'
+        items={items}
+        nota='Cada cliente tiene una sola vivienda, por eso no se registran intereses nuevos.'
       />
     )
   }
 
   return (
-    <EstadoVacio
-      tema={TEMAS.rosa}
-      icon={Heart}
+    <Panel
+      emblema={
+        <span
+          aria-hidden
+          className='flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#c62828]'
+        >
+          <Heart className='h-5 w-5 fill-current' />
+        </span>
+      }
       titulo='Sin intereses registrados'
-      descripcion='Este cliente aún no ha manifestado interés en ningún proyecto o vivienda. Registra su primer interés para iniciar el proceso comercial.'
+      descripcion='Registra qué proyecto o casa le interesa al cliente, cómo llegó el contacto y tus observaciones para empezar el seguimiento.'
+      boton={
+        onRegistrar
+          ? { label: 'Registrar interés', icon: Plus, onClick: onRegistrar }
+          : undefined
+      }
       listaTitulo='¿Qué puedes hacer?'
       items={[
         {
           icon: Home,
-          titulo: 'Registrar interés en proyectos o viviendas',
-          detalle: 'Vincula al cliente con las viviendas que le interesan',
+          tono: 'naranja',
+          titulo: 'Vincularlo con proyectos o viviendas',
+          detalle: 'Guarda las casas que le interesan',
         },
         {
           icon: Building2,
-          titulo: 'Hacer seguimiento del proceso comercial',
-          detalle: 'Rastrea el origen y el estado de cada interés',
+          tono: 'azul',
+          titulo: 'Hacer seguimiento comercial',
+          detalle: 'Mira el origen y el estado de cada interés',
         },
         {
           icon: TrendingUp,
+          tono: 'verde',
           titulo: 'Medir la conversión',
-          detalle: 'Mira cuántos intereses terminan en negociación',
+          detalle: 'Cuántos intereses terminan en negociación',
         },
       ]}
-      ctaTitulo='Comienza ahora'
-      ctaTexto='Podrás elegir el proyecto o la vivienda, indicar cómo llegó el contacto y agregar observaciones.'
-      boton={
-        onRegistrar
-          ? {
-              label: 'Registrar nuevo interés',
-              icon: Plus,
-              onClick: onRegistrar,
-            }
-          : undefined
-      }
-      nota='Los intereses permiten hacer seguimiento comercial desde el primer contacto hasta la asignación de vivienda.'
+      nota='El seguimiento va desde el primer contacto hasta la asignación de la vivienda.'
     />
   )
 }

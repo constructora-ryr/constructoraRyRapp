@@ -2,9 +2,6 @@
 
 import { Ban, Download, FileText, Loader2, Pencil } from 'lucide-react'
 
-import { formatDateForDisplay } from '@/lib/utils/date.utils'
-import { formatNombreCompleto } from '@/lib/utils/string.utils'
-import { TEMA_ABONOS } from '@/modules/abonos/styles/tema-abonos'
 import { formatCOP } from '@/shared/components/list-page'
 import {
   VisorArchivoModal,
@@ -19,9 +16,10 @@ import { formatearNumeroRecibo } from '../../utils/formato-recibo'
 import { fuenteVisual } from '../lista/fuente-visual'
 import { ModalAnularAbono } from '../modal-anular-abono'
 
-import { abonoDetalleStyles as s } from './AbonoDetalleModal.styles'
 import { AbonoDetalleSidebarPanel } from './AbonoDetalleSidebarPanel'
 import { type AbonoParaDetalle, useAbonoDetalle } from './useAbonoDetalle'
+
+const ROJO_MARCA = 'from-[#d42f2f] via-[#c62828] to-[#8e1620]'
 
 interface AbonoDetalleModalProps {
   abono: AbonoParaDetalle | null
@@ -98,7 +96,7 @@ export function AbonoDetalleModal({
           className={v.accion.btn}
           title='Descargar comprobante original'
         >
-          <Download className='h-3.5 w-3.5' />
+          <Download className='h-4 w-4' />
           <span className={v.accion.label}>Comprobante</span>
         </button>
       ) : null}
@@ -111,9 +109,9 @@ export function AbonoDetalleModal({
         title='Generar recibo oficial en PDF'
       >
         {generandoRecibo ? (
-          <Loader2 className='h-3.5 w-3.5 animate-spin' />
+          <Loader2 className='h-4 w-4 animate-spin' />
         ) : (
-          <FileText className='h-3.5 w-3.5' />
+          <FileText className='h-4 w-4' />
         )}
         <span className={v.accion.label}>Generar recibo</span>
       </button>
@@ -130,7 +128,7 @@ export function AbonoDetalleModal({
               className={v.accion.btn}
               title='Editar este abono'
             >
-              <Pencil className='h-3.5 w-3.5' />
+              <Pencil className='h-4 w-4' />
               <span className={v.accion.label}>Editar</span>
             </button>
           ) : null}
@@ -141,7 +139,7 @@ export function AbonoDetalleModal({
               className={v.accion.btnDanger}
               title='Anular este abono'
             >
-              <Ban className='h-3.5 w-3.5' />
+              <Ban className='h-4 w-4' />
               <span className={v.accion.label}>Anular</span>
             </button>
           ) : null}
@@ -155,8 +153,8 @@ export function AbonoDetalleModal({
       isOpen={isOpen}
       onClose={onClose}
       ariaLabel={`Detalle del abono ${recibo}`}
-      // Header: color de la fuente (rojo si está anulado)
-      gradient={estaAnulado ? s.headerAnulado : fuente.gradient}
+      // Rojo de marca; en gris si el abono ya no cuenta
+      gradient={estaAnulado ? 'from-zinc-600 to-zinc-800' : ROJO_MARCA}
       icono={
         estaAnulado ? (
           <Ban className='h-5 w-5' />
@@ -165,13 +163,9 @@ export function AbonoDetalleModal({
         )
       }
       titulo={
-        <>
-          {recibo}
-          {' · '}
-          <span className={estaAnulado ? 'line-through' : ''}>
-            {formatCOP(Number(abono.monto))}
-          </span>
-        </>
+        <span className={estaAnulado ? 'line-through' : undefined}>
+          {formatCOP(Number(abono.monto))}
+        </span>
       }
       insignia={
         <span className={v.accion.insignia}>
@@ -179,15 +173,7 @@ export function AbonoDetalleModal({
           {estado.label}
         </span>
       }
-      subtitulo={
-        <>
-          {formatNombreCompleto(
-            `${abono.cliente.nombres} ${abono.cliente.apellidos}`
-          )}{' '}
-          &middot; {abono.fuente_pago.tipo} &middot;{' '}
-          {formatDateForDisplay(abono.fecha_abono)}
-        </>
-      }
+      subtitulo={`Recibo ${recibo} · ${abono.fuente_pago.tipo}`}
       acciones={acciones}
       navegacion={nav}
       tecladoActivo={!showModalAnular}
@@ -229,13 +215,14 @@ export function AbonoDetalleModal({
         }
         marcaAgua={estaAnulado ? 'ANULADO' : undefined}
         onDescargar={handleDescargarComprobante}
-        acento={TEMA_ABONOS.degradado}
+        acento={ROJO_MARCA}
+        // En celular, sin archivo que mostrar, los datos suben
+        className={tieneComprobante ? undefined : 'min-h-[17rem]'}
         navegacion={nav}
       />
       <AbonoDetalleSidebarPanel
         abono={abono}
         estaAnulado={estaAnulado}
-        esRenuncia={esRenuncia}
         canVerCliente={canVerCliente}
         negociacionFinancials={negociacionFinancials}
       />

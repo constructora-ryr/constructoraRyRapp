@@ -48,11 +48,11 @@ export function ProcesarPagoExcedenteModal({
 
   return createPortal(
     <div
-      className='fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm'
+      className='fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4'
       onClick={onClose}
     >
       <div
-        className='w-full max-w-md rounded-2xl bg-white shadow-2xl dark:bg-gray-900'
+        className='w-full max-w-md rounded-2xl bg-white shadow-2xl dark:bg-slate-900'
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -81,15 +81,15 @@ export function ProcesarPagoExcedenteModal({
         <div className='space-y-4 p-5'>
           {/* Resumen */}
           <div className='rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-700/40 dark:bg-amber-900/20'>
-            <p className='text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400'>
+            <p className='text-xs font-semibold text-amber-700 dark:text-amber-400'>
               Resumen del excedente
             </p>
             <div className='mt-2 grid grid-cols-2 gap-2 text-sm'>
-              <span className='text-gray-600 dark:text-gray-400'>Pagó</span>
+              <span className='text-slate-600 dark:text-slate-400'>Pagó</span>
               <span className='text-right font-semibold'>
                 {formatCurrency(pagoExcedente.monto_pagado)}
               </span>
-              <span className='text-gray-600 dark:text-gray-400'>Debía</span>
+              <span className='text-slate-600 dark:text-slate-400'>Debía</span>
               <span className='text-right font-semibold'>
                 {formatCurrency(pagoExcedente.monto_esperado)}
               </span>
@@ -104,7 +104,7 @@ export function ProcesarPagoExcedenteModal({
 
           {/* Fecha devolución */}
           <div>
-            <label className='mb-1.5 block text-sm font-semibold text-gray-700 dark:text-gray-300'>
+            <label className='mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300'>
               Fecha de devolución *
             </label>
             <input
@@ -112,13 +112,13 @@ export function ProcesarPagoExcedenteModal({
               value={fecha}
               onChange={e => setFecha(e.target.value)}
               max={getTodayDateString()}
-              className='w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+              className='w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#c62828] focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
             />
           </div>
 
           {/* Notas opcionales */}
           <div>
-            <label className='mb-1.5 block text-sm font-semibold text-gray-700 dark:text-gray-300'>
+            <label className='mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300'>
               Notas (opcional)
             </label>
             <textarea
@@ -126,17 +126,17 @@ export function ProcesarPagoExcedenteModal({
               onChange={e => setNotas(e.target.value)}
               placeholder='Método de devolución, número de transferencia, etc.'
               rows={2}
-              className='w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+              className='w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#c62828] focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
             />
           </div>
         </div>
 
         {/* Footer */}
-        <div className='flex justify-end gap-2 border-t border-gray-100 px-5 py-4 dark:border-white/5'>
+        <div className='flex justify-end gap-2 border-t border-slate-100 px-5 py-4 dark:border-white/5'>
           <button
             onClick={onClose}
             disabled={mutation.isPending}
-            className='rounded-xl px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5'
+            className='rounded-xl px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5'
           >
             Cancelar
           </button>

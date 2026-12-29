@@ -18,8 +18,8 @@ import { cn } from '@/shared/utils/helpers'
 
 interface ModalDetalleProps {
   onClose: () => void
-  /** Degradado del encabezado: 'from-… via-… to-…' */
-  gradient: string
+  /** Degradado del encabezado; por defecto el rojo de la marca */
+  gradient?: string
   icon: LucideIcon
   titulo: string
   subtitulo?: ReactNode
@@ -36,7 +36,7 @@ interface ModalDetalleProps {
 
 export function ModalDetalle({
   onClose,
-  gradient,
+  gradient = 'from-[#d42f2f] via-[#c62828] to-[#8e1620]',
   icon: Icon,
   titulo,
   subtitulo,
@@ -86,29 +86,27 @@ export function ModalDetalle({
       >
         <header
           className={cn(
-            'relative flex items-center gap-3 overflow-hidden bg-gradient-to-r px-4 py-4 text-white sm:px-5',
+            'relative flex items-center gap-3 overflow-hidden bg-gradient-to-br px-4 py-4 text-white sm:px-5',
             gradient
           )}
         >
           <span
             aria-hidden
-            className='pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-white/10 blur-2xl'
+            className='pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-black/10 [clip-path:polygon(40%_0,100%_0,100%_100%,0_100%)]'
           />
-          <span className='relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30'>
-            <Icon className='h-5 w-5' />
-          </span>
+          <Icon aria-hidden className='relative h-6 w-6 flex-shrink-0' />
           <div className='relative min-w-0 flex-1'>
-            <h3 className='line-clamp-2 break-words text-base font-bold leading-snug'>
+            <h3 className='line-clamp-2 break-words font-[family-name:var(--font-jakarta)] text-lg font-bold leading-snug'>
               {titulo}
             </h3>
             {subtitulo ? (
-              <p className='line-clamp-2 break-words text-sm leading-snug text-white/80'>
+              <p className='line-clamp-2 break-words text-sm leading-snug text-white/85'>
                 {subtitulo}
               </p>
             ) : null}
           </div>
           {navegacion && navegacion.total > 1 ? (
-            <div className='relative flex flex-shrink-0 items-center rounded-xl border border-white/30 bg-white/10'>
+            <div className='relative flex flex-shrink-0 items-center rounded-lg border border-white/40 bg-black/10'>
               <button
                 type='button'
                 onClick={onAnterior}
@@ -139,7 +137,7 @@ export function ModalDetalle({
             onClick={onClose}
             disabled={bloqueado}
             aria-label='Cerrar (Esc)'
-            className='relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/15 transition-colors hover:bg-white/30 disabled:opacity-50'
+            className='relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-white/40 bg-black/10 transition-colors hover:bg-black/25 disabled:opacity-50'
           >
             <X className='h-4 w-4' />
           </button>

@@ -19,7 +19,8 @@ import { useNotasHistorial } from '@/modules/clientes/hooks/useNotasHistorial'
 import { usePermisosNotasHistorial } from '@/modules/clientes/hooks/usePermisosNotasHistorial'
 import { notasHistorialService } from '@/modules/clientes/services/notas-historial.service'
 import { usePermisosQuery } from '@/modules/usuarios/hooks'
-import { EmptyState } from '@/shared/components/layout/EmptyState'
+import { VacioDetalle } from '@/shared/components/detalle'
+import { BotonSecundario } from '@/shared/components/list-page'
 import { useModal } from '@/shared/components/modals'
 
 import { HistorialEsqueleto } from '../components/TabsEsqueletos'
@@ -40,6 +41,8 @@ interface HistorialTabProps {
   onIrATab?: (tab: TabCliente) => void
 }
 
+const RESALTE = ['ring-2', 'ring-inset', 'ring-[#c62828]']
+
 /** Lleva a la nota abierta desde "Actividad de clientes" y la resalta */
 function useScrollANotaPendiente(listo: boolean) {
   useEffect(() => {
@@ -51,11 +54,8 @@ function useScrollANotaPendiente(listo: boolean) {
       const el = document.getElementById(`evento-${notaId}`)
       if (!el) return
       el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      el.classList.add('ring-2', 'ring-teal-500', 'rounded-2xl')
-      setTimeout(
-        () => el.classList.remove('ring-2', 'ring-teal-500', 'rounded-2xl'),
-        2000
-      )
+      el.classList.add(...RESALTE)
+      setTimeout(() => el.classList.remove(...RESALTE), 2000)
     }, 400)
     return () => clearTimeout(timer)
   }, [listo])
@@ -154,11 +154,10 @@ export function HistorialTab({
 
   if (!tienePermiso) {
     return (
-      <EmptyState
-        icon={<Lock className='h-12 w-12' />}
-        title='Sin acceso al historial'
-        description='No tienes permiso para ver el historial de este cliente. Pide acceso a un administrador.'
-      />
+      <VacioDetalle icon={Lock} titulo='Sin acceso al historial'>
+        No tienes permiso para ver el historial de este cliente. Pide acceso a
+        un administrador.
+      </VacioDetalle>
     )
   }
 
@@ -166,26 +165,22 @@ export function HistorialTab({
 
   if (error) {
     return (
-      <EmptyState
-        icon={<AlertCircle className='h-12 w-12 text-rose-500' />}
-        title='No se pudo cargar el historial'
-        description='Revisa tu conexión y vuelve a abrir la pestaña.'
-      />
+      <VacioDetalle icon={AlertCircle} titulo='No se pudo cargar el historial'>
+        Revisa tu conexión y vuelve a abrir la pestaña.
+      </VacioDetalle>
     )
   }
 
   if (estadisticas.total === 0 && !mostrarOcultos) {
     return (
-      <EmptyState
-        icon={<Clock className='h-12 w-12' />}
-        title='Sin historial todavía'
-        description='Aquí aparecerá todo lo que pase con este cliente.'
-      />
+      <VacioDetalle icon={Clock} titulo='Sin historial todavía'>
+        Aquí aparecerá todo lo que pase con este cliente.
+      </VacioDetalle>
     )
   }
 
   return (
-    <div className='space-y-5 py-2'>
+    <div className='space-y-5'>
       <HistorialFiltros
         resumen={estadisticas}
         desde={
@@ -208,20 +203,17 @@ export function HistorialTab({
       />
 
       {estadisticas.filtrados === 0 ? (
-        <EmptyState
-          icon={<SearchX className='h-12 w-12' />}
-          title='Sin resultados'
-          description='Ningún evento coincide con la búsqueda o la categoría elegida.'
-          action={
-            <button
-              type='button'
-              onClick={limpiarFiltros}
-              className='rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-            >
+        <VacioDetalle
+          icon={SearchX}
+          titulo='Sin resultados'
+          accion={
+            <BotonSecundario onClick={limpiarFiltros}>
               Limpiar filtros
-            </button>
+            </BotonSecundario>
           }
-        />
+        >
+          Ningún evento coincide con la búsqueda o la categoría elegida.
+        </VacioDetalle>
       ) : (
         <div className='space-y-6'>
           {eventosAgrupados.map(grupo => (

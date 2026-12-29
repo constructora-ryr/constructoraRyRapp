@@ -10,7 +10,6 @@
 
 import { useState } from 'react'
 
-import { FileText } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { useRouter } from 'next/navigation'
@@ -144,10 +143,9 @@ export function NegociacionTab({
   const esActiva = negociacion.estado === 'Activa'
 
   const vivienda = negociacion.vivienda
-  const codigoVivienda = `${vivienda?.manzanas?.nombre ?? ''}${vivienda?.numero ?? ''}`
   const descuento = negociacion.descuento_aplicado ?? 0
 
-  const { saldo, pctPagado } = calcularTotalesNegociacion({
+  const { saldo } = calcularTotalesNegociacion({
     negociacion,
     valorVivienda,
     totalComprometido,
@@ -202,10 +200,24 @@ export function NegociacionTab({
   return (
     <div className='space-y-4'>
       <ResumenNegociacionCard
-        proyecto={negociacion.proyecto?.nombre ?? '—'}
-        codigoVivienda={codigoVivienda}
         estado={negociacion.estado}
         fechaInicio={negociacion.fecha_negociacion ?? null}
+        fechaCompletada={
+          negociacion.estado === 'Completada'
+            ? (negociacion.fecha_completada ?? null)
+            : null
+        }
+        vivienda={
+          vivienda
+            ? [
+                `Casa ${vivienda.manzanas?.nombre ?? ''}${vivienda.numero}`,
+                vivienda.manzanas?.proyecto?.nombre ??
+                  negociacion.proyecto?.nombre,
+              ]
+                .filter(Boolean)
+                .join(', ')
+            : null
+        }
         valorVivienda={valorVivienda}
         totalComprometido={totalComprometido}
         interesesTotales={interesesTotales}
@@ -220,11 +232,7 @@ export function NegociacionTab({
         }
         motivoDescuento={negociacion.motivo_descuento ?? null}
         valorEscritura={negociacion.valor_escritura_publica ?? 0}
-        totalAbonado={totalAbonado}
-        saldo={saldo}
-        saldoReal={saldoReal}
-        diferencia={diferencia}
-        pctPagado={pctPagado}
+        notas={negociacion.notas ?? null}
         esAdmin={esAdminPermisos}
         puedeEditarEscritura={puedeEscritura}
         onTrasladar={
@@ -265,10 +273,11 @@ export function NegociacionTab({
               vivienda?.es_esquinera ? (vivienda?.recargo_esquinera ?? 0) : 0
             }
             descuento={descuento}
-            motivoDescuento={negociacion.motivo_descuento}
             valorTotalPagar={valorVivienda}
-            fuentes={fuentesPago}
+            intereses={interesesTotales}
+            totalFuentes={totalComprometido}
             totalAbonado={totalAbonado}
+            saldo={diferencia < 0 ? saldoReal : Math.max(saldo, 0)}
             diferencia={diferencia}
             estadoDevolucion={negociacion.excedente_devolucion_estado}
             montoDevolucion={negociacion.excedente_devolucion_monto}
@@ -288,15 +297,13 @@ export function NegociacionTab({
         avisos={avisos}
         cuotas={
           creditoExpandido ? (
-            <div className='rounded-2xl border border-indigo-200/60 bg-indigo-50/30 p-3 dark:border-indigo-800/40 dark:bg-indigo-950/10'>
-              <CuotasCreditoTab
-                fuentePagoId={creditoExpandido.id}
-                negociacionId={negociacion.id}
-                montoFuente={creditoExpandido.monto_aprobado}
-                onPagoCuotaRegistrado={() => refetchFuentes()}
-                isAdmin={isAdmin}
-              />
-            </div>
+            <CuotasCreditoTab
+              fuentePagoId={creditoExpandido.id}
+              negociacionId={negociacion.id}
+              montoFuente={creditoExpandido.monto_aprobado}
+              onPagoCuotaRegistrado={() => refetchFuentes()}
+              isAdmin={isAdmin}
+            />
           ) : null
         }
         cuotasExpandidas={cuotasExpandidas}
@@ -314,20 +321,6 @@ export function NegociacionTab({
         onAjustar={puedeAjustarAhora ? openAjuste : undefined}
         onIrADocumentos={canVerDocumentos ? onIrADocumentos : undefined}
       />
-
-      {negociacion.notas ? (
-        <div className='flex items-start gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/70 px-4 py-3 dark:border-amber-800/30 dark:bg-amber-950/20'>
-          <FileText className='mt-0.5 h-4 w-4 shrink-0 text-amber-500' />
-          <div className='min-w-0'>
-            <p className='text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300'>
-              Notas
-            </p>
-            <p className='whitespace-pre-wrap text-sm text-amber-900 dark:text-amber-200'>
-              {negociacion.notas}
-            </p>
-          </div>
-        </div>
-      ) : null}
 
       <AbonosRecibidosCard
         abonos={abonos}

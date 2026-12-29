@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useRef, useState } from 'react'
 
@@ -10,11 +10,10 @@ import {
   Download,
   Edit,
   Edit3,
-  FileText,
   FileUp,
   FolderPlus,
   History,
-  Image as ImageIcon,
+  IdCard,
   Lock,
   MoreVertical,
   Pin,
@@ -47,27 +46,23 @@ import {
   DocumentoVersionesModal,
 } from '../modals'
 
-const insignia =
-  'inline-flex flex-shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset'
+const btnFila =
+  'flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white'
 
-/** Chip de categoría: fondo con su color, punto y nombre (completo en tooltip) */
-function ChipCategoria({
+/** Categoría: cuadro con su color y el nombre */
+function Categoria({
   categoria,
 }: {
   categoria: { nombre: string; color: string }
 }) {
-  const hex = colorCategoria(categoria.color)
   return (
-    <span
-      title={categoria.nombre}
-      className='inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-200'
-      style={{ backgroundColor: `${hex}1f` }}
-    >
+    <span className='inline-flex max-w-full items-start gap-2 text-sm text-slate-700 dark:text-slate-200'>
       <span
-        className='h-2 w-2 flex-shrink-0 rounded-full'
-        style={{ backgroundColor: hex }}
+        aria-hidden
+        className='mt-1 h-3 w-3 flex-shrink-0 rounded-[3px]'
+        style={{ backgroundColor: colorCategoria(categoria.color) }}
       />
-      <span className='truncate'>{categoria.nombre}</span>
+      <span className='min-w-0 break-words'>{categoria.nombre}</span>
     </span>
   )
 }
@@ -164,6 +159,13 @@ export function DocumentoCardHorizontal({
     ? `Emitido el ${fechaMostrada} · subido el ${fechaSubida}`
     : `Sin fecha de emisión · subido el ${fechaSubida}`
 
+  const tieneNotas =
+    estaVencido ||
+    estaProximoAVencer ||
+    documento.es_documento_identidad ||
+    estaProtegido ||
+    (estadoProceso.esDeProceso && !!estadoProceso.estadoPaso)
+
   // Portal positioning para el menú
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [menuPos, setMenuPos] = useState<{
@@ -201,136 +203,104 @@ export function DocumentoCardHorizontal({
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -4 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       onClick={() => onView(documento)}
-      className='group relative flex cursor-pointer items-center gap-3 overflow-hidden px-4 py-3 transition-colors duration-100 hover:bg-slate-50 dark:hover:bg-slate-700/30'
+      className='flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors duration-100 hover:bg-slate-50 dark:hover:bg-slate-700/30 md:items-center md:gap-4'
     >
-      {/* ICONO / MINIATURA — color por tipo de archivo; si la imagen no carga, ícono */}
-      <div className='relative flex-shrink-0'>
-        {esImagen && thumbnailUrl && !miniaturaFallo ? (
-          <div className='h-10 w-10 overflow-hidden rounded-xl shadow-sm ring-1 ring-slate-200 dark:ring-slate-700'>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Miniatura firmada de Supabase Storage con dimensiones variables; next/image requeriría width/height fijos */}
-            <img
-              src={thumbnailUrl}
-              alt={documento.titulo}
-              loading='lazy'
-              onError={() => setMiniaturaFallo(true)}
-              className='h-full w-full object-cover'
-            />
-          </div>
-        ) : (
-          <div
-            className='flex h-10 w-10 items-center justify-center rounded-xl'
-            style={{ background: `${colorTipo}1f` }}
-          >
-            {esImagen ? (
-              <ImageIcon size={18} style={{ color: colorTipo }} />
-            ) : (
-              <FileText size={18} style={{ color: colorTipo }} />
-            )}
-          </div>
-        )}
+      {/* Tipo de archivo (o la miniatura, si es imagen y carga) */}
+      {esImagen && thumbnailUrl && !miniaturaFallo ? (
+        <div className='h-11 w-10 flex-shrink-0 overflow-hidden rounded-md ring-1 ring-slate-300 dark:ring-slate-600'>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Miniatura firmada de Supabase Storage con dimensiones variables; next/image requeriría width/height fijos */}
+          <img
+            src={thumbnailUrl}
+            alt=''
+            loading='lazy'
+            onError={() => setMiniaturaFallo(true)}
+            className='h-full w-full object-cover'
+          />
+        </div>
+      ) : (
         <span
-          className='absolute -bottom-1 -right-1 rounded-md px-1 py-px font-mono text-[9px] font-bold uppercase leading-none tracking-wide text-white shadow-sm ring-2 ring-white dark:ring-slate-800'
+          aria-hidden
+          className='flex h-11 w-10 flex-shrink-0 items-end justify-center rounded-md pb-1.5 text-[11px] font-bold uppercase text-white [clip-path:polygon(0_0,calc(100%-11px)_0,100%_11px,100%_100%,0_100%)]'
           style={{ backgroundColor: colorTipo }}
         >
           {extension}
         </span>
-        {documento.es_importante && (
-          <div className='absolute -left-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-cyan-500 shadow ring-2 ring-white dark:ring-slate-800'>
-            <Pin size={8} className='fill-white text-white' />
-          </div>
-        )}
-      </div>
+      )}
 
-      {/* NOMBRE + METADATA — columna principal, crece */}
-      <div className='flex min-w-0 flex-1 flex-col'>
-        <div className='flex min-w-0 flex-wrap items-center gap-1.5 md:flex-nowrap'>
-          <span
-            className='line-clamp-2 min-w-0 text-sm font-semibold text-slate-900 dark:text-white md:truncate'
-            title={documento.titulo}
-          >
+      <div className='min-w-0 flex-1'>
+        <p className='flex items-start gap-1.5 text-[15px] font-semibold leading-snug text-slate-900 dark:text-white'>
+          {documento.es_importante ? (
+            <Pin
+              aria-label='Anclado'
+              className='mt-0.5 h-4 w-4 flex-shrink-0 fill-current text-[#c62828] dark:text-red-400'
+            />
+          ) : null}
+          <span className='min-w-0 break-words'>
             {documento.titulo}
+            {documento.version > 1 ? (
+              <span className='ml-1.5 font-normal text-slate-600 dark:text-slate-400'>
+                versión {documento.version}
+              </span>
+            ) : null}
           </span>
-          {documento.es_importante && (
-            <span
-              className={`${insignia} bg-cyan-50 text-cyan-700 ring-cyan-600/20 dark:bg-cyan-500/10 dark:text-cyan-300`}
-            >
-              <Pin size={9} className='fill-current' />
-              Anclado
-            </span>
-          )}
-          {documento.es_documento_identidad && (
-            <span
-              className={`${insignia} bg-amber-50 text-amber-800 ring-amber-600/25 dark:bg-amber-500/10 dark:text-amber-300`}
-            >
-              <Lock size={9} />
-              Identidad
-            </span>
-          )}
-          {estaProtegido && (
-            <span title='Documento protegido' className='flex-shrink-0'>
-              <Lock
-                size={13}
-                className='text-emerald-500 dark:text-emerald-400'
-              />
-            </span>
-          )}
-          {documento.version > 1 && (
-            <span
-              className={`${insignia} bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-500/10 dark:text-violet-300`}
-            >
-              v{documento.version}
-            </span>
-          )}
-          {estaVencido && (
-            <span
-              className={`${insignia} bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300`}
-            >
-              <AlertCircle size={9} />
-              Vencido
-            </span>
-          )}
-          {!estaVencido && estaProximoAVencer && (
-            <span
-              className={`${insignia} bg-orange-50 text-orange-700 ring-orange-600/20 dark:bg-orange-500/10 dark:text-orange-300`}
-            >
-              <AlertCircle size={9} />
-              Por vencer
-            </span>
-          )}
-        </div>
-        {estadoProceso.esDeProceso && estadoProceso.estadoPaso && (
-          <div className='mt-0.5'>
-            <BadgeEstadoProceso estadoPaso={estadoProceso.estadoPaso} />
-          </div>
-        )}
+        </p>
+
+        {tieneNotas ? (
+          <p className='mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm font-medium text-slate-600 dark:text-slate-300'>
+            {estaVencido ? (
+              <span className='inline-flex items-center gap-1.5 text-[#c62828] dark:text-red-400'>
+                <AlertCircle className='h-4 w-4' />
+                Vencido
+              </span>
+            ) : estaProximoAVencer ? (
+              <span className='inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300'>
+                <AlertCircle className='h-4 w-4' />
+                Por vencer
+              </span>
+            ) : null}
+            {documento.es_documento_identidad ? (
+              <span className='inline-flex items-center gap-1.5'>
+                <IdCard className='h-4 w-4' />
+                Documento de identidad
+              </span>
+            ) : null}
+            {estaProtegido ? (
+              <span className='inline-flex items-center gap-1.5'>
+                <Lock className='h-4 w-4' />
+                Protegido
+              </span>
+            ) : null}
+            {estadoProceso.esDeProceso && estadoProceso.estadoPaso ? (
+              <BadgeEstadoProceso estadoPaso={estadoProceso.estadoPaso} />
+            ) : null}
+          </p>
+        ) : null}
+
         {/* Celular: categoría, fecha y tamaño debajo del nombre */}
-        <div className='mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 md:hidden'>
-          {categoria && <ChipCategoria categoria={categoria} />}
-          <span className='tabular-nums' title={tituloFecha}>
-            {fechaMostrada}
-            {documento.fecha_documento ? null : ' (subido)'}
-          </span>
-          <span className='tabular-nums'>
-            · {formatFileSize(documento.tamano_bytes)}
-          </span>
+        <div className='mt-1 space-y-0.5 text-sm tabular-nums text-slate-600 dark:text-slate-400 md:hidden'>
+          {categoria ? <Categoria categoria={categoria} /> : null}
+          <p title={tituloFecha}>
+            {documento.fecha_documento ? '' : 'Subido el '}
+            {fechaMostrada}, {formatFileSize(documento.tamano_bytes)}
+          </p>
         </div>
       </div>
 
-      {/* CATEGORÍA — chip con su color; nombre completo al pasar el cursor */}
-      <div className='hidden w-44 flex-shrink-0 md:block'>
+      <div className='hidden w-48 flex-shrink-0 md:block'>
         {categoria ? (
-          <ChipCategoria categoria={categoria} />
+          <Categoria categoria={categoria} />
         ) : (
-          <span className='text-xs text-slate-300 dark:text-slate-600'>—</span>
+          <span className='text-sm text-slate-500 dark:text-slate-400'>
+            Sin categoría
+          </span>
         )}
       </div>
 
-      {/* SUBIDO POR — avatar + nombre, w-[160px], estilo Google Drive */}
-      <div className='hidden w-[160px] flex-shrink-0 items-center gap-2 lg:flex'>
+      <div className='hidden w-44 flex-shrink-0 items-center gap-2 xl:flex'>
         {documento.usuario ? (
           <>
             <AvatarUsuario
@@ -342,296 +312,281 @@ export function DocumentoCardHorizontal({
               )}
             />
             <span
-              className='truncate text-xs text-slate-600 dark:text-slate-300'
+              className='line-clamp-2 min-w-0 text-sm leading-snug text-slate-700 dark:text-slate-300'
               title={`${documento.usuario.nombres} ${documento.usuario.apellidos}`}
             >
               {documento.usuario.nombres} {documento.usuario.apellidos}
             </span>
           </>
-        ) : (
-          <span className='text-xs italic text-gray-400 dark:text-gray-500'>
-            —
-          </span>
-        )}
+        ) : null}
       </div>
 
-      {/* FECHA DE EMISIÓN (si no la tiene, la de subida en gris) */}
+      {/* Fecha de emisión; si no se registró, la de subida */}
       <div
-        className='hidden w-[100px] flex-shrink-0 lg:block'
+        className='hidden w-28 flex-shrink-0 text-sm tabular-nums text-slate-700 dark:text-slate-300 lg:block'
         title={tituloFecha}
       >
-        {documento.fecha_documento ? (
-          <span className='text-xs tabular-nums text-slate-600 dark:text-slate-300'>
-            {fechaMostrada}
-          </span>
-        ) : (
-          <span className='flex flex-col text-xs tabular-nums text-slate-400 dark:text-slate-500'>
-            {fechaMostrada}
-            <span className='text-[10px] uppercase tracking-wide'>subido</span>
+        {fechaMostrada}
+        {documento.fecha_documento ? null : (
+          <span className='block text-slate-500 dark:text-slate-400'>
+            de subida
           </span>
         )}
       </div>
-      {/* TAMAÑO — w-[72px] hidden below lg */}
-      <div className='hidden w-[76px] flex-shrink-0 text-right lg:block'>
-        <span className='text-xs tabular-nums text-slate-500 dark:text-slate-400'>
-          {formatFileSize(documento.tamano_bytes)}
-        </span>
+      <div className='hidden w-20 flex-shrink-0 text-right text-sm tabular-nums text-slate-600 dark:text-slate-400 lg:block'>
+        {formatFileSize(documento.tamano_bytes)}
       </div>
 
-      {/* ACCIONES — w-[68px], visibles en hover */}
       <div
-        className='flex w-auto flex-shrink-0 items-center justify-end gap-0.5 md:w-[76px]'
+        className='-mr-2 flex w-20 flex-shrink-0 items-center justify-end md:mr-0'
         onClick={e => e.stopPropagation()}
       >
-        <div className='flex items-center gap-0.5 transition-opacity duration-150 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0'>
-          <button
-            onClick={() => onDownload(documento)}
-            className='flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-200 md:h-8 md:w-8'
-            title='Descargar'
-            aria-label='Descargar documento'
-          >
-            <Download size={14} />
-          </button>
+        <button
+          type='button'
+          onClick={() => onDownload(documento)}
+          className={btnFila}
+          title='Descargar'
+          aria-label='Descargar documento'
+        >
+          <Download className='h-4 w-4' />
+        </button>
 
-          {/* Menú de opciones con portal - solo visible si tiene algún permiso de acción */}
-          {(puedeEditar ||
-            puedeArchivar ||
-            puedeSubir ||
-            puedeEliminar ||
-            esAdmin) && (
-            <>
-              <button
-                ref={triggerRef}
-                type='button'
-                onClick={handleAbrirMenu}
-                className='flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-200 md:h-8 md:w-8'
-                title='Más opciones'
-                aria-label='Más opciones'
-              >
-                <MoreVertical size={14} />
-              </button>
+        {/* Menú de opciones con portal - solo visible si tiene algún permiso de acción */}
+        {(puedeEditar ||
+          puedeArchivar ||
+          puedeSubir ||
+          puedeEliminar ||
+          esAdmin) && (
+          <>
+            <button
+              ref={triggerRef}
+              type='button'
+              onClick={handleAbrirMenu}
+              className={btnFila}
+              title='Más opciones'
+              aria-label='Más opciones'
+            >
+              <MoreVertical className='h-4 w-4' />
+            </button>
 
-              {menuAbierto &&
-                menuPos &&
-                createPortal(
-                  <div
-                    ref={menuRef}
-                    style={{
-                      position: 'fixed',
-                      top: menuPos.top,
-                      bottom: menuPos.bottom,
-                      right: menuPos.right,
-                      maxHeight: menuPos.maxHeight,
-                      overflowY: 'auto',
-                      zIndex: 9999,
-                    }}
-                    className='min-w-[200px] rounded-xl border border-gray-200 bg-white py-1 shadow-2xl dark:border-gray-700 dark:bg-gray-800'
-                  >
-                    {puedeEditar ? (
+            {menuAbierto &&
+              menuPos &&
+              createPortal(
+                <div
+                  ref={menuRef}
+                  style={{
+                    position: 'fixed',
+                    top: menuPos.top,
+                    bottom: menuPos.bottom,
+                    right: menuPos.right,
+                    maxHeight: menuPos.maxHeight,
+                    overflowY: 'auto',
+                    zIndex: 9999,
+                  }}
+                  className='min-w-[200px] rounded-xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-slate-800'
+                >
+                  {puedeEditar ? (
+                    <button
+                      type='button'
+                      onClick={e => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        onToggleImportante(documento)
+                        cerrarMenu()
+                      }}
+                      className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
+                    >
+                      <Pin
+                        size={15}
+                        className={
+                          documento.es_importante
+                            ? 'fill-current text-[#c62828] dark:text-red-400'
+                            : ''
+                        }
+                      />
+                      {documento.es_importante
+                        ? 'Quitar anclado'
+                        : 'Anclar documento'}
+                    </button>
+                  ) : null}
+
+                  {onRename && puedeEditar ? (
+                    <button
+                      type='button'
+                      onClick={e => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        onRename(documento)
+                        cerrarMenu()
+                      }}
+                      className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
+                    >
+                      <Edit3 size={15} />
+                      Renombrar
+                    </button>
+                  ) : null}
+
+                  {onMoverACarpeta && !esArchivado && puedeEditar ? (
+                    <button
+                      type='button'
+                      onClick={e => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        onMoverACarpeta(documento)
+                        cerrarMenu()
+                      }}
+                      className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
+                    >
+                      <FolderPlus size={15} />
+                      Mover a carpeta
+                    </button>
+                  ) : null}
+
+                  {puedeEditar ? (
+                    <>
+                      <div className='my-1 border-t border-slate-100 dark:border-slate-700' />
                       <button
                         type='button'
                         onClick={e => {
                           e.preventDefault()
                           e.stopPropagation()
-                          onToggleImportante(documento)
-                          cerrarMenu()
+                          abrirModalEditar()
                         }}
-                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
                       >
-                        <Pin
-                          size={15}
-                          className={
-                            documento.es_importante
-                              ? 'fill-cyan-500 text-cyan-500'
-                              : ''
-                          }
+                        <Edit size={15} />
+                        Editar documento
+                      </button>
+                    </>
+                  ) : null}
+
+                  {tieneVersiones && (
+                    <>
+                      <div className='my-1 border-t border-slate-100 dark:border-slate-700' />
+                      <button
+                        type='button'
+                        onClick={e => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          abrirModalVersiones()
+                        }}
+                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
+                      >
+                        <History size={15} />
+                        Ver versiones ({documento.version})
+                      </button>
+                    </>
+                  )}
+
+                  {esDocumentoDeProceso && puedeSubir ? (
+                    <>
+                      <div className='my-1 border-t border-slate-100 dark:border-slate-700' />
+                      <button
+                        type='button'
+                        onClick={e => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          abrirModalNuevaVersion()
+                        }}
+                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
+                      >
+                        <FileUp size={15} />
+                        Nueva versión
+                      </button>
+                    </>
+                  ) : null}
+
+                  {esAdmin && (
+                    <>
+                      <div className='my-1 border-t border-slate-100 dark:border-slate-700' />
+                      <button
+                        type='button'
+                        onClick={e => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          abrirModalReemplazar()
+                        }}
+                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-amber-600 transition-colors hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-slate-700'
+                      >
+                        <RefreshCw size={15} />
+                        <span>Reemplazar archivo</span>
+                        <Crown
+                          size={12}
+                          className='ml-auto text-amber-500 dark:text-amber-400'
                         />
-                        {documento.es_importante
-                          ? 'Quitar anclado'
-                          : 'Anclar documento'}
                       </button>
-                    ) : null}
+                    </>
+                  )}
 
-                    {onRename && puedeEditar ? (
+                  <div className='my-1 border-t border-slate-100 dark:border-slate-700' />
+
+                  {puedeArchivar ? (
+                    <button
+                      type='button'
+                      onClick={e => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        onArchive(documento)
+                        cerrarMenu()
+                      }}
+                      className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
+                        esArchivado
+                          ? 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-900/20'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {esArchivado ? (
+                        <RefreshCw size={15} />
+                      ) : (
+                        <Archive size={15} />
+                      )}
+                      {esArchivado ? 'Restaurar' : 'Archivar'}
+                    </button>
+                  ) : null}
+
+                  {!estaProtegido && puedeEliminar && (
+                    <>
+                      <div className='my-1 border-t border-slate-100 dark:border-slate-700' />
                       <button
                         type='button'
                         onClick={e => {
                           e.preventDefault()
                           e.stopPropagation()
-                          onRename(documento)
                           cerrarMenu()
+                          abrirConfirmacionEliminar(documento, tipoEntidad)
                         }}
-                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20'
                       >
-                        <Edit3 size={15} />
-                        Renombrar
+                        <Trash2 size={15} />
+                        Eliminar
                       </button>
-                    ) : null}
+                    </>
+                  )}
 
-                    {onMoverACarpeta && !esArchivado && puedeEditar ? (
-                      <button
-                        type='button'
-                        onClick={e => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          onMoverACarpeta(documento)
-                          cerrarMenu()
-                        }}
-                        className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                      >
-                        <FolderPlus size={15} />
-                        Mover a carpeta
-                      </button>
-                    ) : null}
-
-                    {puedeEditar ? (
-                      <>
-                        <div className='my-1 border-t border-gray-100 dark:border-gray-700' />
-                        <button
-                          type='button'
-                          onClick={e => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            abrirModalEditar()
-                          }}
-                          className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                        >
-                          <Edit size={15} />
-                          Editar Documento
-                        </button>
-                      </>
-                    ) : null}
-
-                    {tieneVersiones && (
-                      <>
-                        <div className='my-1 border-t border-gray-100 dark:border-gray-700' />
-                        <button
-                          type='button'
-                          onClick={e => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            abrirModalVersiones()
-                          }}
-                          className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                        >
-                          <History size={15} />
-                          Ver Historial (v{documento.version})
-                        </button>
-                      </>
-                    )}
-
-                    {esDocumentoDeProceso && puedeSubir ? (
-                      <>
-                        <div className='my-1 border-t border-gray-100 dark:border-gray-700' />
-                        <button
-                          type='button'
-                          onClick={e => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            abrirModalNuevaVersion()
-                          }}
-                          className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                        >
-                          <FileUp size={15} />
-                          Nueva Versión
-                        </button>
-                      </>
-                    ) : null}
-
-                    {esAdmin && (
-                      <>
-                        <div className='my-1 border-t border-gray-100 dark:border-gray-700' />
-                        <button
-                          type='button'
-                          onClick={e => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            abrirModalReemplazar()
-                          }}
-                          className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-amber-600 transition-colors hover:bg-gray-100 dark:text-amber-400 dark:hover:bg-gray-700'
-                        >
-                          <RefreshCw size={15} />
-                          <span>Reemplazar Archivo</span>
-                          <Crown
-                            size={12}
-                            className='ml-auto text-amber-500 dark:text-amber-400'
-                          />
-                        </button>
-                      </>
-                    )}
-
-                    <div className='my-1 border-t border-gray-100 dark:border-gray-700' />
-
-                    {puedeArchivar ? (
-                      <button
-                        type='button'
-                        onClick={e => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          onArchive(documento)
-                          cerrarMenu()
-                        }}
-                        className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
-                          esArchivado
-                            ? 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-900/20'
-                            : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                        }`}
-                      >
-                        {esArchivado ? (
-                          <RefreshCw size={15} />
-                        ) : (
-                          <Archive size={15} />
-                        )}
-                        {esArchivado ? 'Restaurar' : 'Archivar'}
-                      </button>
-                    ) : null}
-
-                    {!estaProtegido && puedeEliminar && (
-                      <>
-                        <div className='my-1 border-t border-gray-100 dark:border-gray-700' />
-                        <button
-                          type='button'
-                          onClick={e => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            cerrarMenu()
-                            abrirConfirmacionEliminar(documento, tipoEntidad)
-                          }}
-                          className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20'
-                        >
-                          <Trash2 size={15} />
-                          Eliminar
-                        </button>
-                      </>
-                    )}
-
-                    {estaProtegido && (
-                      <div className='px-3 py-2.5'>
-                        <div className='flex items-start gap-2'>
-                          <Lock
-                            size={13}
-                            className='mt-0.5 flex-shrink-0 text-emerald-600'
-                          />
-                          <div>
-                            <p className='text-xs font-medium text-emerald-600 dark:text-emerald-400'>
-                              Documento protegido
-                            </p>
-                            <p className='mt-0.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400'>
-                              Pertenece a un proceso completado.
-                            </p>
-                          </div>
+                  {estaProtegido && (
+                    <div className='px-3 py-2.5'>
+                      <div className='flex items-start gap-2'>
+                        <Lock
+                          size={13}
+                          className='mt-0.5 flex-shrink-0 text-emerald-600'
+                        />
+                        <div>
+                          <p className='text-xs font-medium text-emerald-600 dark:text-emerald-400'>
+                            Documento protegido
+                          </p>
+                          <p className='mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400'>
+                            Pertenece a un proceso completado.
+                          </p>
                         </div>
                       </div>
-                    )}
-                  </div>,
-                  document.body
-                )}
-            </>
-          )}
-        </div>
-        {/* fin hover-actions */}
+                    </div>
+                  )}
+                </div>,
+                document.body
+              )}
+          </>
+        )}
       </div>
-      {/* fin acciones */}
 
       {/* Modales */}
       {modalVersionesAbierto && (

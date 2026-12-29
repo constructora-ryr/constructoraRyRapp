@@ -27,19 +27,19 @@ import { getReemplazarArchivoModalStyles } from './DocumentoReemplazarArchivoMod
 const getFaseIcon = (fase: string) => {
   switch (fase) {
     case 'validando':
-      return <Shield size={16} className='text-blue-500' />
+      return <Shield size={16} className='text-slate-700' />
     case 'descargando':
-      return <Download size={16} className='text-indigo-500' />
+      return <Download size={16} className='text-slate-700' />
     case 'creando-backup':
-      return <FileText size={16} className='text-purple-500' />
+      return <FileText size={16} className='text-slate-700' />
     case 'subiendo':
-      return <Upload size={16} className='text-pink-500' />
+      return <Upload size={16} className='text-slate-700' />
     case 'actualizando':
-      return <Database size={16} className='text-violet-500' />
+      return <Database size={16} className='text-slate-700' />
     case 'finalizando':
       return <CheckCircle2 size={16} className='text-green-500' />
     default:
-      return <Loader2 size={16} className='animate-spin text-gray-500' />
+      return <Loader2 size={16} className='animate-spin text-slate-500' />
   }
 }
 
@@ -69,12 +69,11 @@ export function DocumentoReemplazarArchivoModal({
   isOpen,
   documento,
   tipoEntidad = 'proyecto',
-  moduleName = 'proyectos',
   onClose,
   onReemplazado,
 }: DocumentoReemplazarArchivoModalProps) {
   // Generar estilos dinámicos según módulo
-  const styles = getReemplazarArchivoModalStyles(moduleName)
+  const styles = getReemplazarArchivoModalStyles()
 
   const {
     nuevoArchivo,
@@ -119,9 +118,9 @@ export function DocumentoReemplazarArchivoModal({
 
           {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
             className={styles.modal}
           >
             {/* Header con advertencia */}
@@ -133,7 +132,7 @@ export function DocumentoReemplazarArchivoModal({
                   </div>
                   <div>
                     <h2 className={styles.header.title}>
-                      Reemplazar Archivo
+                      Reemplazar archivo
                       <span className={styles.header.badge}>Admin</span>
                     </h2>
                     <p className={styles.header.subtitle}>
@@ -156,22 +155,20 @@ export function DocumentoReemplazarArchivoModal({
               <div className={styles.warning.content}>
                 <AlertTriangle size={16} className={styles.warning.icon} />
                 <div className='flex-1'>
-                  <h3 className={styles.warning.title}>
-                    ⚠️ Advertencia Importante
-                  </h3>
+                  <h3 className={styles.warning.title}>Antes de continuar</h3>
                   <ul className={styles.warning.list}>
                     <li>
-                      • Archivo actual será{' '}
+                      El archivo actual será{' '}
                       <strong>eliminado permanentemente</strong>
                     </li>
                     <li>
-                      • <strong>No se creará nueva versión</strong> (sin
+                      <strong>No se creará nueva versión</strong> (sin
                       versionado)
                     </li>
                     <li>
-                      • Acción <strong>registrada en auditoría</strong>
+                      La acción queda <strong>registrada en auditoría</strong>
                     </li>
-                    <li>• Solo para corrección de errores administrativos</li>
+                    <li>Solo para corrección de errores administrativos</li>
                   </ul>
                 </div>
               </div>
@@ -231,9 +228,7 @@ export function DocumentoReemplazarArchivoModal({
                   />
 
                   <div className={styles.dragDrop.content}>
-                    <div className={styles.dragDrop.iconWrapper}>
-                      <Upload size={18} className={styles.dragDrop.icon} />
-                    </div>
+                    <Upload size={32} className={styles.dragDrop.icon} />
 
                     {nuevoArchivo ? (
                       <>
@@ -312,48 +307,44 @@ export function DocumentoReemplazarArchivoModal({
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className='space-y-4 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 dark:border-blue-800 dark:from-blue-950/30 dark:to-indigo-950/30'
+                  className='space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-800/60'
                 >
                   {/* Header del progreso */}
                   <div className='flex items-center justify-between'>
                     <div className='flex items-center gap-3'>
                       <div className='relative'>
-                        <div className='border-3 h-8 w-8 animate-spin rounded-full border-blue-200 border-t-blue-600 dark:border-blue-800 dark:border-t-blue-400'></div>
+                        <div className='border-3 h-8 w-8 animate-spin rounded-full border-slate-200 border-t-[#c62828] dark:border-slate-700 dark:border-t-slate-700'></div>
                         <div className='absolute inset-0 flex items-center justify-center'>
                           {getFaseIcon(progreso.fase)}
                         </div>
                       </div>
                       <div>
-                        <p className='text-sm font-semibold text-gray-900 dark:text-gray-100'>
+                        <p className='text-sm font-semibold text-slate-900 dark:text-slate-100'>
                           {progreso.mensaje}
                         </p>
-                        <p className='mt-0.5 text-xs text-gray-600 dark:text-gray-400'>
+                        <p className='mt-0.5 text-sm text-slate-600 dark:text-slate-400'>
                           Fase: {progreso.fase}
                         </p>
                       </div>
                     </div>
                     <div className='text-right'>
-                      <p className='bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-2xl font-bold text-transparent'>
+                      <p className='text-2xl font-bold text-slate-900 dark:text-white'>
                         {progreso.porcentaje}%
                       </p>
                     </div>
                   </div>
 
-                  {/* Barra de progreso animada */}
-                  <div className='relative h-3 overflow-hidden rounded-full bg-gray-200 shadow-inner dark:bg-gray-700'>
+                  <div className='h-2.5 overflow-hidden rounded-[4px] bg-slate-200 dark:bg-slate-700'>
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${progreso.porcentaje}%` }}
                       transition={{ duration: 0.5, ease: 'easeOut' }}
-                      className='absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 shadow-lg'
-                    >
-                      {/* Efecto de brillo */}
-                      <div className='absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-white/30 to-transparent'></div>
-                    </motion.div>
+                      className='h-full rounded-[4px] bg-[#c62828]'
+                    />
                   </div>
 
                   {/* Lista de fases con checkmarks */}
-                  <div className='grid grid-cols-3 gap-2 pt-2'>
+                  <div className='grid grid-cols-2 gap-2 pt-2 sm:grid-cols-3'>
                     {[
                       { id: 'validando', label: 'Validar' },
                       { id: 'descargando', label: 'Descargar' },
@@ -369,12 +360,12 @@ export function DocumentoReemplazarArchivoModal({
                       return (
                         <div
                           key={step.id}
-                          className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-all ${
+                          className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm transition-all ${
                             isCurrent
-                              ? 'bg-blue-100 font-semibold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
+                              ? 'bg-slate-100 font-semibold text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
                               : isCompleted
-                                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                                : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-500'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-slate-600 dark:text-slate-400'
                           }`}
                         >
                           {isCompleted ? (
@@ -391,12 +382,12 @@ export function DocumentoReemplazarArchivoModal({
                   </div>
 
                   {/* Mensaje de advertencia */}
-                  <div className='flex items-start gap-2 border-t border-blue-200 pt-2 dark:border-blue-800'>
+                  <div className='flex items-start gap-2 border-t border-slate-200 pt-2 dark:border-slate-700'>
                     <AlertTriangle
                       size={14}
                       className='mt-0.5 flex-shrink-0 text-amber-500'
                     />
-                    <p className='text-xs text-gray-600 dark:text-gray-400'>
+                    <p className='text-sm text-slate-600 dark:text-slate-400'>
                       No cierres esta ventana hasta que el proceso finalice
                       completamente
                     </p>
@@ -430,7 +421,7 @@ export function DocumentoReemplazarArchivoModal({
                     ) : (
                       <>
                         <RefreshCw size={14} />
-                        Confirmar Reemplazo
+                        Reemplazar archivo
                       </>
                     )}
                   </button>
@@ -442,19 +433,17 @@ export function DocumentoReemplazarArchivoModal({
                       !password) && (
                       <div className={styles.tooltip.container}>
                         {!nuevoArchivo && (
-                          <div>• Debes seleccionar un archivo nuevo</div>
+                          <div>Debes seleccionar un archivo nuevo</div>
                         )}
                         {nuevoArchivo && justificacion.length < 10 && (
                           <div>
-                            • Justificación debe tener mínimo 10 caracteres (
+                            La justificación debe tener mínimo 10 caracteres (
                             {justificacion.length}/10)
                           </div>
                         )}
                         {nuevoArchivo &&
                           justificacion.length >= 10 &&
-                          !password && (
-                            <div>• Debes confirmar tu contraseña</div>
-                          )}
+                          !password && <div>Debes confirmar tu contraseña</div>}
                         <div className={styles.tooltip.arrow}></div>
                       </div>
                     )}

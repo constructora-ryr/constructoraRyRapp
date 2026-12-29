@@ -50,13 +50,13 @@ export function AbonoEditadoRenderer({
       {detalles.length === 0 && camposEditados?.length ? (
         // Eventos antiguos: solo se guardó el nombre de los campos
         <div className='flex flex-wrap items-center gap-1.5'>
-          <span className='text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400'>
+          <span className='text-xs font-bold text-amber-700 dark:text-amber-400'>
             Campos editados:
           </span>
           {camposEditados.map(c => (
             <span
               key={c}
-              className='rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+              className='rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
             >
               {ETIQUETAS[c] ?? c}
             </span>

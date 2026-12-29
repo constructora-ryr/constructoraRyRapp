@@ -17,8 +17,7 @@ import type {
   UseFormWatch,
 } from 'react-hook-form'
 
-import { type ModuleName } from '@/shared/config/module-themes'
-import { temaDocumentos } from '@/shared/documentos/config/documentos-tema'
+import { TEMA_DOCUMENTOS as tema } from '@/shared/documentos/config/documentos-tema'
 import type { FormatosArchivo } from '@/shared/documentos/config/tipos-archivo'
 import type { DocumentoFormData } from '@/shared/documentos/schemas/documento.schema'
 import { cn } from '@/shared/utils/helpers'
@@ -31,8 +30,6 @@ import { FechasInputs } from './FechasInputs'
 import { SeccionFormulario } from './SeccionFormulario'
 
 interface DocumentoFormBaseProps {
-  moduleName?: ModuleName
-
   // Archivo
   archivoSeleccionado: File | null
   errorArchivo: string | null
@@ -65,14 +62,13 @@ function MensajeError({ mensaje }: { mensaje?: string }) {
   if (!mensaje) return null
   return (
     <p className={s.error}>
-      <AlertCircle className='h-3 w-3 flex-shrink-0' />
+      <AlertCircle className='h-4 w-4 flex-shrink-0' />
       {mensaje}
     </p>
   )
 }
 
 export function DocumentoFormBase({
-  moduleName = 'proyectos',
   archivoSeleccionado,
   errorArchivo,
   isDragging,
@@ -93,7 +89,6 @@ export function DocumentoFormBase({
   watch,
   onCancel,
 }: DocumentoFormBaseProps) {
-  const tema = temaDocumentos(moduleName)
   const categoriaId = watch('categoria_id') ?? ''
   const titulo = watch('titulo') ?? ''
 
@@ -103,10 +98,8 @@ export function DocumentoFormBase({
         numero={1}
         titulo='Archivo'
         descripcion='El documento que vas a subir'
-        gradient={tema.gradient}
       >
         <ArchivoSelector
-          moduleName={moduleName}
           archivoSeleccionado={archivoSeleccionado}
           errorArchivo={errorArchivo}
           isDragging={isDragging}
@@ -133,12 +126,12 @@ export function DocumentoFormBase({
               numero={2}
               titulo='Datos del documento'
               descripcion='Así aparecerá en la lista de documentos'
-              gradient={tema.gradient}
             >
               <div>
                 <label htmlFor='doc-titulo' className={s.etiqueta}>
-                  Título <span className='text-rose-500'>*</span>
-                  <span className='ml-auto font-normal tabular-nums text-slate-400'>
+                  Título{' '}
+                  <span className='text-[#c62828] dark:text-red-400'>*</span>
+                  <span className='ml-auto font-normal tabular-nums text-slate-500 dark:text-slate-400'>
                     {titulo.length}/200
                   </span>
                 </label>
@@ -158,7 +151,9 @@ export function DocumentoFormBase({
               <div>
                 <label htmlFor='doc-descripcion' className={s.etiqueta}>
                   Descripción{' '}
-                  <span className='font-normal text-slate-400'>(opcional)</span>
+                  <span className='font-normal text-slate-500 dark:text-slate-400'>
+                    (opcional)
+                  </span>
                 </label>
                 <textarea
                   id='doc-descripcion'
@@ -180,7 +175,6 @@ export function DocumentoFormBase({
               numero={3}
               titulo='Categoría'
               descripcion='Ayuda a filtrar y encontrar el documento'
-              gradient={tema.gradient}
             >
               <CategoriaSelector
                 categorias={categorias}
@@ -197,7 +191,6 @@ export function DocumentoFormBase({
               numero={4}
               titulo='Fechas'
               descripcion='Opcional: sirven para avisar cuando un documento vence'
-              gradient={tema.gradient}
             >
               <FechasInputs
                 register={register}
@@ -214,7 +207,7 @@ export function DocumentoFormBase({
                   type='button'
                   onClick={onCancel}
                   disabled={isSubmitting}
-                  className='h-11 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                  className='h-11 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                 >
                   Cancelar
                 </button>
@@ -223,9 +216,8 @@ export function DocumentoFormBase({
                 type='submit'
                 disabled={isSubmitting}
                 className={cn(
-                  'inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-6 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:translate-y-0 disabled:opacity-60',
-                  tema.gradient,
-                  tema.sombra
+                  'inline-flex h-11 items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold transition-colors disabled:opacity-60',
+                  tema.boton
                 )}
               >
                 {isSubmitting ? (

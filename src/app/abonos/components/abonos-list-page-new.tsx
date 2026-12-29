@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react'
 
 import { motion } from 'framer-motion'
-import { CreditCard, Plus, Receipt } from 'lucide-react'
+import { CreditCard, Receipt } from 'lucide-react'
 
 import { useRouter, useSearchParams } from 'next/navigation'
 
@@ -14,6 +14,7 @@ import {
   AbonosTabla,
 } from '@/modules/abonos/components/lista/AbonosTabla'
 import { RecaudoPorFuente } from '@/modules/abonos/components/lista/RecaudoPorFuente'
+import { ResumenDineroSkeleton } from '@/modules/abonos/components/lista/ResumenDinero'
 import { ModalAnularAbono } from '@/modules/abonos/components/modal-anular-abono'
 import { ModalEditarAbono } from '@/modules/abonos/components/modal-editar-abono'
 import {
@@ -24,12 +25,10 @@ import {
 import type { AbonoConInfo } from '@/modules/abonos/hooks/useAbonosQuery'
 import type { AbonoParaEditar } from '@/modules/abonos/types/editar-abono.types'
 import {
-  BotonPrincipal,
-  EstadoFiltroTabs,
+  CabeceraLista,
   formatCOP,
-  ListPageHeader,
+  ListaSkeleton,
   ListSearchToolbar,
-  PanelFiltros,
   type EstadoFiltroOpcion,
 } from '@/shared/components/list-page'
 import { EmptyState } from '@/shared/components/ui/EmptyState'
@@ -54,11 +53,8 @@ const RANGOS: { value: RangoFecha; label: string }[] = [
   { value: 'personalizado', label: 'Personalizado…' },
 ]
 
-const FILTRO_ACTIVO =
-  'border-violet-400 bg-violet-50 text-violet-700 dark:border-violet-500/70 dark:bg-violet-900/20 dark:text-violet-300'
-
 const inputFecha =
-  'h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:focus:ring-violet-900'
+  'h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#c62828] dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200'
 
 export function AbonosListPage({
   canCreate = false,
@@ -145,14 +141,13 @@ export function AbonosListPage({
         }
       : undefined
 
-  // Las tarjetas de conteo son también el filtro de estado
+  // Los conteos de la cabecera son también el filtro de estado
   const conEstilo = (estado: string) => {
     const cfg = ABONO_ESTADO_BADGE[estado]
     return {
       icon: cfg.icon,
       gradient: cfg.gradient,
       text: cfg.text,
-      selected: cfg.selected,
     }
   }
 
@@ -163,10 +158,8 @@ export function AbonosListPage({
       label: 'Todos',
       count: conteos.Todos,
       icon: Receipt,
-      gradient: 'from-violet-500 to-purple-600',
-      text: 'text-violet-700 dark:text-violet-400',
-      selected:
-        'border-violet-400 bg-violet-50/80 ring-2 ring-violet-400/40 dark:border-violet-500/60 dark:bg-violet-500/10',
+      gradient: 'from-[#d42f2f] to-[#8e1620]',
+      text: 'text-[#c62828] dark:text-red-400',
     },
     {
       value: 'Activo',
@@ -190,9 +183,30 @@ export function AbonosListPage({
 
   const total = abonos.length
   const resultado =
-    total === 0
-      ? 'Sin resultados'
-      : `${total} recibo${total !== 1 ? 's' : ''} · ${formatCOP(estadisticas.montoFiltrado)}`
+    total === 0 ? 'Sin resultados' : `${total} recibo${total !== 1 ? 's' : ''}`
+
+  // Una sola cifra de dinero: sin filtros es el total; con filtros, lo filtrado
+  const recaudo = hayFiltros
+    ? {
+        etiqueta: 'Recaudado con estos filtros',
+        valor: formatCOP(estadisticas.montoFiltrado),
+        detalle:
+          filtros.estado === 'Anulado'
+            ? 'Los recibos anulados no suman'
+            : `Total en recibos válidos ${formatCOP(estadisticas.totalRecaudado)}`,
+      }
+    : {
+        etiqueta: 'Total recaudado',
+        valor: formatCOP(estadisticas.totalRecaudado),
+        detalle: [
+          `${formatCOP(estadisticas.recaudadoEsteAnio)} este año`,
+          estadisticas.ultimoAbono
+            ? `último abono ${formatDateCompact(estadisticas.ultimoAbono)}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      }
 
   // ─── Error ───────────────────────────────────────────────────────────────
   if (error) {
@@ -209,78 +223,31 @@ export function AbonosListPage({
   // ─── Vista principal ─────────────────────────────────────────────────────
   return (
     <>
-      <div className='min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/60 to-purple-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950'>
+      <div className='min-h-screen bg-slate-50 dark:bg-slate-900'>
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.15 }}
-          className='mx-auto max-w-[1400px] space-y-5 px-4 py-6 sm:px-6 lg:py-8'
+          className='mx-auto max-w-[1400px] space-y-4 px-4 py-6 sm:px-6 lg:space-y-6 lg:py-8 min-[1800px]:max-w-[1760px]'
         >
-          <ListPageHeader
-            icon={CreditCard}
-            modulo='/abonos'
-            title='Abonos'
-            count={isLoading ? null : conteos.Todos}
-            subtitle='Recibos de pago de los clientes'
-            metricas={
-              isLoading
-                ? undefined
-                : [
-                    {
-                      label: 'Total recaudado',
-                      valor: formatCOP(estadisticas.totalRecaudado),
-                    },
-                    {
-                      label: `Recaudado ${new Date().getFullYear()}`,
-                      valor: formatCOP(estadisticas.recaudadoEsteAnio),
-                    },
-                    ...(estadisticas.ultimoAbono
-                      ? [
-                          {
-                            label: 'Último abono',
-                            valor: formatDateCompact(estadisticas.ultimoAbono),
-                          },
-                        ]
-                      : []),
-                  ]
+          <CabeceraLista
+            titulo='Abonos'
+            subtitulo='Recibos de pago de los clientes'
+            accion={
+              canCreate
+                ? { label: 'Registrar abono', onClick: irARegistrar }
+                : undefined
             }
-            actions={
-              canCreate ? (
-                <BotonPrincipal
-                  modulo='/abonos'
-                  icon={Plus}
-                  onClick={irARegistrar}
-                >
-                  Registrar abono
-                </BotonPrincipal>
-              ) : undefined
-            }
-          />
-
-          {/* Análisis: cuánto entró por cada fuente (también filtra) */}
-          {!isLoading && (
-            <RecaudoPorFuente
-              porFuente={estadisticas.porFuente}
-              seleccionada={filtros.fuente}
-              onSeleccionar={fuente => actualizarFiltros({ fuente })}
-            />
-          )}
-
-          <PanelFiltros
-            pestanas={
-              <EstadoFiltroTabs
-                ariaLabel='Filtrar abonos por estado'
-                opciones={opcionesEstado}
-                seleccionado={filtros.estado}
-                onSeleccionar={estado => actualizarFiltros({ estado })}
-              />
-            }
+            ariaLabel='Filtrar abonos por estado'
+            opciones={opcionesEstado}
+            seleccionado={filtros.estado}
+            onSeleccionar={estado => actualizarFiltros({ estado })}
           >
             <div className='space-y-2'>
               <ListSearchToolbar
                 value={filtros.busqueda}
                 onChange={busqueda => actualizarFiltros({ busqueda })}
-                placeholder='Buscar por cliente, cédula, recibo, vivienda (A17) o proyecto…'
+                placeholder='Cliente, cédula, recibo, casa (A17)…'
                 resultado={resultado}
                 onLimpiar={hayFiltros ? limpiarFiltros : undefined}
               >
@@ -288,7 +255,6 @@ export function AbonosListPage({
                   value={filtros.rango}
                   placeholder='Todo el tiempo'
                   allValue='todo'
-                  activeClassName={FILTRO_ACTIVO}
                   options={RANGOS}
                   onChange={v =>
                     actualizarFiltros({
@@ -298,25 +264,13 @@ export function AbonosListPage({
                     })
                   }
                 />
-                <FilterDropdown
-                  value={filtros.fuente}
-                  placeholder='Todas las fuentes'
-                  allValue='todas'
-                  activeClassName={FILTRO_ACTIVO}
-                  options={[
-                    { value: 'todas', label: 'Todas las fuentes' },
-                    ...fuentesUnicas.map(f => ({ value: f, label: f })),
-                  ]}
-                  onChange={fuente => actualizarFiltros({ fuente })}
-                />
                 {entidadesUnicas.length > 0 && (
                   <FilterDropdown
                     value={filtros.entidad}
-                    placeholder='Todas las entidades'
+                    placeholder='Entidad: todas'
                     allValue='todas'
-                    activeClassName={FILTRO_ACTIVO}
                     options={[
-                      { value: 'todas', label: 'Todas las entidades' },
+                      { value: 'todas', label: 'Entidad: todas' },
                       ...entidadesUnicas.map(e => ({ value: e, label: e })),
                     ]}
                     onChange={entidad => actualizarFiltros({ entidad })}
@@ -351,20 +305,22 @@ export function AbonosListPage({
                 </div>
               )}
             </div>
-          </PanelFiltros>
+          </CabeceraLista>
 
           {isLoading ? (
-            <div className='overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60'>
-              <div className='h-11 animate-pulse border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800' />
-              <div className='space-y-3 p-4'>
-                {[...Array(6)].map((_, i) => (
-                  <div
-                    key={i}
-                    className='h-12 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-700/50'
-                  />
-                ))}
-              </div>
-            </div>
+            <ResumenDineroSkeleton />
+          ) : totalSinFiltrar > 0 ? (
+            <RecaudoPorFuente
+              {...recaudo}
+              porFuente={estadisticas.porFuente}
+              fuentes={fuentesUnicas}
+              seleccionada={filtros.fuente}
+              onSeleccionar={fuente => actualizarFiltros({ fuente })}
+            />
+          ) : null}
+
+          {isLoading ? (
+            <ListaSkeleton />
           ) : total === 0 ? (
             totalSinFiltrar === 0 ? (
               <EmptyState
@@ -380,7 +336,6 @@ export function AbonosListPage({
                       }
                     : undefined
                 }
-                moduleName='abonos'
               />
             ) : (
               <NoResults

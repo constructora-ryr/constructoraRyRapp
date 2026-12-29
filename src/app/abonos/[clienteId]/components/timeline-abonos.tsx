@@ -2,11 +2,8 @@
 
 /**
  * Pagos recibidos del cliente, como un extracto: una fila por pago (más
- * reciente primero) con la fecha a la izquierda, la fuente, el recibo, el
- * método y el monto a la derecha, y el total al pie. Los pagos casi nunca
- * coinciden en el mismo día, así que la fecha va en la fila y no como
- * encabezado de grupo. Es un registro, no
- * una acción: estilo neutro para no competir con "Por cobrar".
+ * reciente primero) con la fecha, la fuente, el recibo y el monto. El total va
+ * en la cabecera y sigue al filtro.
  * Un clic abre el recibo con sus acciones. Muestra los más recientes y el
  * resto al pedirlo, para que la lista no crezca sin fin.
  */
@@ -25,11 +22,14 @@ import { fuenteVisual } from '@/modules/abonos/components/lista/fuente-visual'
 import type { AbonoHistorial, FuentePago } from '@/modules/abonos/types'
 import { formatearNumeroRecibo } from '@/modules/abonos/utils/formato-recibo'
 import { Hueso } from '@/shared/components/carga'
+import {
+  FichaIcono,
+  TarjetaDetalle,
+  VacioDetalle,
+} from '@/shared/components/detalle'
 import { formatCOP } from '@/shared/components/list-page'
 import { esCreditoConstructora } from '@/shared/constants/fuentes-pago.constants'
 import { cn } from '@/shared/utils/helpers'
-
-import { TituloSeccion } from './titulo-seccion'
 
 /** Pagos visibles antes de "Ver anteriores" */
 const VISIBLES = 8
@@ -81,8 +81,6 @@ export function TimelineAbonos({
     return mapa
   }, [abonos, tipoDe])
 
-  const total = abonos.reduce((s, a) => s + (a.monto || 0), 0)
-
   // Filtro por fuente (solo si los pagos vienen de más de una)
   const [fuenteFiltro, setFuenteFiltro] = useState<string>('todas')
   const chipsFuente = useMemo(() => {
@@ -123,17 +121,17 @@ export function TimelineAbonos({
                 setVerTodos(false)
               }}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition-colors',
+                'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828]',
                 activo
-                  ? 'bg-slate-900 text-white ring-slate-900 dark:bg-white dark:text-slate-900 dark:ring-white'
-                  : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-700'
+                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700/50 dark:text-slate-200 dark:hover:bg-slate-700'
               )}
             >
               {c.tipo === 'todas' ? 'Todas' : c.tipo}
               <span
                 className={cn(
                   'tabular-nums',
-                  activo ? 'opacity-70' : 'text-slate-400'
+                  !activo && 'text-slate-500 dark:text-slate-400'
                 )}
               >
                 {c.n}
@@ -144,95 +142,78 @@ export function TimelineAbonos({
       </div>
     ) : null
 
+  if (!loading && abonos.length === 0)
+    return (
+      <VacioDetalle icon={Receipt} titulo='Aún no hay pagos registrados'>
+        Aparecerán aquí al registrar el primer abono o desembolso.
+      </VacioDetalle>
+    )
+
   return (
-    <section className='space-y-3'>
-      <TituloSeccion
-        icon={Receipt}
-        titulo='Pagos recibidos'
-        detalle={
-          loading
-            ? 'Cargando…'
-            : abonos.length > 0
-              ? `${abonos.length} recibo${abonos.length !== 1 ? 's' : ''}`
-              : null
-        }
-        acciones={filtros}
-      />
-
-      <div className='overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-700/60 dark:bg-slate-800/60'>
-        {loading ? (
-          <div className='space-y-3 p-4'>
-            {[0, 1, 2].map(i => (
-              <div key={i} className='flex items-center gap-3'>
-                <Hueso className='h-8 w-8 rounded-lg' />
-                <div className='flex-1 space-y-1.5'>
-                  <Hueso className='h-3 w-32' />
-                  <Hueso className='h-3 w-48' />
-                </div>
-                <Hueso className='h-4 w-24' />
-              </div>
-            ))}
-          </div>
-        ) : abonos.length === 0 ? (
-          <div className='px-6 py-10 text-center'>
-            <Receipt className='mx-auto mb-2 h-6 w-6 text-slate-300 dark:text-slate-600' />
-            <p className='text-sm font-semibold text-slate-600 dark:text-slate-300'>
-              Aún no hay pagos registrados
-            </p>
-            <p className='mt-1 text-xs text-slate-500 dark:text-slate-400'>
-              Aparecerán aquí al registrar el primer abono o desembolso.
-            </p>
-          </div>
+    <TarjetaDetalle
+      icon={Receipt}
+      tono='verde'
+      titulo='Pagos recibidos'
+      descripcion={
+        loading ? (
+          'Cargando…'
         ) : (
-          <>
-            <ul>
-              {visibles.map(abono => (
-                <FilaPago
-                  key={abono.id}
-                  abono={abono}
-                  tipo={tipoDe(abono)}
-                  entidad={entidadDe(abono)}
-                  cuota={numeroCuota.get(abono.id)}
-                  onVerDetalle={onVerDetalle}
-                />
-              ))}
-              {ocultos > 0 ? (
-                <li className='border-t border-slate-100 dark:border-slate-700/60'>
-                  <button
-                    type='button'
-                    onClick={() => setVerTodos(v => !v)}
-                    aria-expanded={verTodos}
-                    className='flex w-full items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700/40'
-                  >
-                    <ChevronDown
-                      className={cn(
-                        'h-4 w-4 transition-transform',
-                        verTodos && 'rotate-180'
-                      )}
-                    />
-                    {verTodos
-                      ? 'Ver solo los más recientes'
-                      : `Ver los ${ocultos} anteriores`}
-                  </button>
-                </li>
-              ) : null}
-            </ul>
-
-            {/* Total al pie, como en un estado de cuenta */}
-            <div className='flex items-center justify-between border-t border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-700 dark:bg-slate-900/40'>
-              <span className='text-sm font-semibold text-slate-600 dark:text-slate-300'>
-                {fuenteFiltro === 'todas'
-                  ? 'Total recibido'
-                  : `Total ${fuenteFiltro}`}
-              </span>
-              <span className='text-base font-bold tabular-nums text-slate-900 dark:text-white'>
-                {formatCOP(fuenteFiltro === 'todas' ? total : totalFiltrado)}
-              </span>
+          <span className='tabular-nums'>
+            {formatCOP(totalFiltrado)} en {filtrados.length} recibo
+            {filtrados.length !== 1 ? 's' : ''}
+          </span>
+        )
+      }
+      accion={filtros}
+    >
+      {loading ? (
+        <div className='space-y-4 py-1'>
+          {[0, 1, 2].map(i => (
+            <div key={i} className='flex items-center gap-3'>
+              <Hueso className='h-8 w-8 rounded-lg' />
+              <div className='flex-1 space-y-1.5'>
+                <Hueso className='h-3 w-32' />
+                <Hueso className='h-3 w-48' />
+              </div>
+              <Hueso className='h-4 w-24' />
             </div>
-          </>
-        )}
-      </div>
-    </section>
+          ))}
+        </div>
+      ) : (
+        <ul className='-my-1.5 divide-y divide-slate-200 dark:divide-slate-700/60'>
+          {visibles.map(abono => (
+            <FilaPago
+              key={abono.id}
+              abono={abono}
+              tipo={tipoDe(abono)}
+              entidad={entidadDe(abono)}
+              cuota={numeroCuota.get(abono.id)}
+              onVerDetalle={onVerDetalle}
+            />
+          ))}
+          {ocultos > 0 ? (
+            <li>
+              <button
+                type='button'
+                onClick={() => setVerTodos(v => !v)}
+                aria-expanded={verTodos}
+                className='flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-semibold text-[#c62828] transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c62828] dark:text-red-400 dark:hover:bg-red-500/10'
+              >
+                {verTodos
+                  ? 'Ver solo los más recientes'
+                  : `Ver los ${ocultos} anteriores`}
+                <ChevronDown
+                  className={cn(
+                    'h-4 w-4 transition-transform',
+                    verTodos && 'rotate-180'
+                  )}
+                />
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      )}
+    </TarjetaDetalle>
   )
 }
 
@@ -250,76 +231,64 @@ function FilaPago({
   cuota?: number
   onVerDetalle: (abono: AbonoHistorial) => void
 }) {
-  const { icon: Icono, text } = fuenteVisual(tipo ?? '')
+  const { icon, tono } = fuenteVisual(tipo ?? '')
   const trasladado = Boolean(abono.trasladado_desde_negociacion_id)
-  const fecha = formatDateCompact(abono.fecha_abono)
-  const meta = [
-    abono.numero_recibo ? formatearNumeroRecibo(abono.numero_recibo) : null,
-    abono.metodo_pago,
-    entidad,
-    abono.numero_referencia ? `Ref. ${abono.numero_referencia}` : null,
-  ].filter(Boolean)
+  const origen = [entidad, abono.metodo_pago].filter(Boolean).join(' · ')
 
   return (
-    <li className='border-t border-slate-100 first:border-t-0 dark:border-slate-700/60'>
+    <li>
       <button
         type='button'
         onClick={() => onVerDetalle(abono)}
-        className='group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none dark:hover:bg-slate-700/30 dark:focus-visible:bg-slate-700/30'
+        className='group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c62828] dark:hover:bg-slate-700/40'
       >
-        <time
-          dateTime={abono.fecha_abono}
-          className='hidden w-24 shrink-0 text-sm tabular-nums text-slate-500 dark:text-slate-400 sm:block'
-        >
-          {fecha}
-        </time>
-
-        {/* Ícono discreto: el color de la fuente sin el bloque en degradado */}
-        <span
-          className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700/60',
-            trasladado ? 'text-amber-600 dark:text-amber-400' : text
-          )}
-        >
-          {trasladado ? (
-            <ArrowRightLeft className='h-4 w-4' />
-          ) : (
-            <Icono className='h-4 w-4' />
-          )}
-        </span>
-
-        <span className='min-w-0 flex-1'>
-          <span className='flex flex-wrap items-center gap-1.5'>
-            <span className='text-sm font-medium text-slate-900 dark:text-white'>
+        <FichaIcono
+          icon={trasladado ? ArrowRightLeft : icon}
+          tono={trasladado ? 'ambar' : tono}
+        />
+        <span className='grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7rem_8.5rem]'>
+          <span className='min-w-0'>
+            <span className='flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold leading-snug text-slate-900 dark:text-white'>
               {tipo ?? 'Pago'}
+              {cuota ? (
+                <span className='rounded-md bg-slate-100 px-1.5 py-px text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200'>
+                  Cuota {cuota}
+                </span>
+              ) : null}
+              {trasladado ? (
+                <span className='rounded-md bg-amber-100 px-1.5 py-px text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'>
+                  Trasladado
+                </span>
+              ) : null}
             </span>
-            {cuota ? (
-              <span className='rounded-full bg-slate-100 px-2 py-px text-[11px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300'>
-                Cuota {cuota}
-              </span>
-            ) : null}
-            {trasladado ? (
-              <span className='rounded-full bg-amber-100 px-2 py-px text-[11px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'>
-                Trasladado
+            {origen ? (
+              <span className='block text-[13px] leading-snug text-slate-600 dark:text-slate-400'>
+                {origen}
               </span>
             ) : null}
           </span>
-          <span className='mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400'>
-            {/* En celular la fecha no tiene columna: va al inicio de esta línea */}
-            <span className='sm:hidden'>
-              {fecha}
-              {meta.length > 0 ? ' · ' : ''}
-            </span>
-            {meta.join(' · ')}
+          {/* En celular el recibo y la fecha bajan a la segunda línea */}
+          <span className='order-3 min-w-0 text-[13px] tabular-nums text-slate-600 dark:text-slate-400 md:order-none'>
+            {abono.numero_recibo
+              ? formatearNumeroRecibo(abono.numero_recibo)
+              : null}
+            {abono.numero_referencia ? (
+              <span className='block truncate'>
+                Ref. {abono.numero_referencia}
+              </span>
+            ) : null}
           </span>
-        </span>
-
-        <span className='flex shrink-0 items-center gap-1'>
-          <span className='text-sm font-semibold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-base'>
+          <time
+            dateTime={abono.fecha_abono}
+            className='order-4 text-right text-[13px] tabular-nums text-slate-600 dark:text-slate-400 md:order-none md:text-left md:text-sm'
+          >
+            {formatDateCompact(abono.fecha_abono)}
+          </time>
+          <span className='order-2 text-right text-sm font-bold tabular-nums text-slate-900 dark:text-white md:order-none'>
             {formatCOP(abono.monto)}
           </span>
-          <ChevronRight className='h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-500 dark:text-slate-600' />
         </span>
+        <ChevronRight className='h-4 w-4 flex-shrink-0 text-slate-400 transition-colors group-hover:text-[#c62828] dark:group-hover:text-red-400' />
       </button>
     </li>
   )

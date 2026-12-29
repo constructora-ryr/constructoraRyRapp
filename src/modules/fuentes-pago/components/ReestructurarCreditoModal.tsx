@@ -161,7 +161,7 @@ export function ReestructurarCreditoModal({
     <>
       {/* Backdrop */}
       <div
-        className='fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm'
+        className='fixed inset-0 z-[9999] bg-black/60'
         onClick={onCerrar}
         aria-hidden='true'
       />
@@ -173,9 +173,9 @@ export function ReestructurarCreditoModal({
         aria-labelledby='modal-reestructurar-title'
         className='fixed inset-x-0 bottom-0 z-[9999] mx-auto max-w-lg sm:inset-0 sm:flex sm:items-center sm:justify-center'
       >
-        <div className='w-full rounded-t-2xl bg-white shadow-2xl dark:bg-gray-900 sm:rounded-2xl'>
+        <div className='w-full rounded-t-2xl bg-white shadow-2xl dark:bg-slate-900 sm:rounded-2xl'>
           {/* Header */}
-          <div className='flex items-center justify-between rounded-t-2xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-4'>
+          <div className='flex items-center justify-between rounded-t-2xl bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] px-5 py-4'>
             <div className='flex items-center gap-2 text-white'>
               <ArrowRightLeft className='h-5 w-5' />
               <h2
@@ -197,40 +197,40 @@ export function ReestructurarCreditoModal({
 
           <div className='space-y-4 p-5'>
             {/* Info crédito actual */}
-            <div className='rounded-xl bg-gray-50 p-4 dark:bg-gray-800'>
-              <p className='mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400'>
+            <div className='rounded-xl bg-slate-50 p-4 dark:bg-slate-800'>
+              <p className='mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400'>
                 Crédito actual
               </p>
               <div className='grid grid-cols-3 gap-3 text-sm'>
                 <div>
-                  <p className='text-xs text-gray-500 dark:text-gray-400'>
+                  <p className='text-xs text-slate-500 dark:text-slate-400'>
                     Capital original
                   </p>
-                  <p className='font-medium text-gray-900 dark:text-white'>
+                  <p className='font-medium text-slate-900 dark:text-white'>
                     ${creditoActual.capital.toLocaleString('es-CO')}
                   </p>
                 </div>
                 <div>
-                  <p className='text-xs text-gray-500 dark:text-gray-400'>
+                  <p className='text-xs text-slate-500 dark:text-slate-400'>
                     Tasa mensual
                   </p>
-                  <p className='font-medium text-gray-900 dark:text-white'>
+                  <p className='font-medium text-slate-900 dark:text-white'>
                     {creditoActual.tasa_mensual}%
                   </p>
                 </div>
                 <div>
-                  <p className='text-xs text-gray-500 dark:text-gray-400'>
+                  <p className='text-xs text-slate-500 dark:text-slate-400'>
                     Cuotas pend.
                   </p>
-                  <p className='font-medium text-indigo-600 dark:text-indigo-400'>
+                  <p className='font-medium text-slate-700 dark:text-slate-200'>
                     {cuotasPendientes} de {creditoActual.num_cuotas}
                   </p>
                 </div>
               </div>
-              <div className='mt-2 border-t border-gray-200 pt-2 dark:border-gray-700'>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+              <div className='mt-2 border-t border-slate-200 pt-2 dark:border-slate-700'>
+                <p className='text-xs text-slate-500 dark:text-slate-400'>
                   Capital pendiente estimado:{' '}
-                  <strong className='text-gray-900 dark:text-white'>
+                  <strong className='text-slate-900 dark:text-white'>
                     ${capitalPendiente.toLocaleString('es-CO')}
                   </strong>
                 </p>
@@ -238,7 +238,7 @@ export function ReestructurarCreditoModal({
             </div>
 
             {/* Ajuste de capital (descuento / modificación) */}
-            <div className='rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700'>
+            <div className='rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700'>
               <button
                 type='button'
                 onClick={() => {
@@ -252,22 +252,22 @@ export function ReestructurarCreditoModal({
                     setSaldoManual(false)
                   }
                 }}
-                className='flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800/50'
+                className='flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/50'
               >
                 <span>Ajustar capital (descuento o corrección)</span>
                 {ajustarCapital ? (
-                  <ChevronUp className='h-4 w-4 text-gray-400' />
+                  <ChevronUp className='h-4 w-4 text-slate-400' />
                 ) : (
-                  <ChevronDown className='h-4 w-4 text-gray-400' />
+                  <ChevronDown className='h-4 w-4 text-slate-400' />
                 )}
               </button>
               {ajustarCapital && (
-                <div className='space-y-3 border-t border-gray-200 px-4 pb-4 pt-3 dark:border-gray-700'>
+                <div className='space-y-3 border-t border-slate-200 px-4 pb-4 pt-3 dark:border-slate-700'>
                   {/* Campo 1: Nuevo capital total (referencia auditoría) */}
                   <div>
-                    <label className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'>
+                    <label className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'>
                       Nuevo capital total del crédito ($)
-                      <span className='ml-1 text-xs font-normal text-gray-400'>
+                      <span className='ml-1 text-xs font-normal text-slate-400'>
                         (para auditoría)
                       </span>
                     </label>
@@ -277,7 +277,7 @@ export function ReestructurarCreditoModal({
                       value={nuevoCapitalTotalStr}
                       onChange={e => handleCapitalTotalChange(e.target.value)}
                       placeholder='Ej: 18.000.000'
-                      className='w-full rounded-lg border-2 border-indigo-300 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-indigo-700 dark:bg-gray-800 dark:text-white'
+                      className='w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-all focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
                     />
                     {descuentoTotal !== 0 && (
                       <p
@@ -287,7 +287,7 @@ export function ReestructurarCreditoModal({
                             : 'text-amber-600 dark:text-amber-400'
                         }`}
                       >
-                        {descuentoTotal < 0 ? '▼' : '▲'} $
+                        {descuentoTotal < 0 ? '-' : '+'}$
                         {Math.abs(descuentoTotal).toLocaleString('es-CO')} vs
                         capital original
                       </p>
@@ -296,9 +296,9 @@ export function ReestructurarCreditoModal({
 
                   {/* Campo 2: Saldo real a reestructurar (el que importa) */}
                   <div>
-                    <label className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'>
+                    <label className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'>
                       Saldo real a reestructurar ($)
-                      <span className='ml-1 text-xs font-normal text-gray-400'>
+                      <span className='ml-1 text-xs font-normal text-slate-400'>
                         (define las nuevas cuotas)
                       </span>
                     </label>
@@ -308,7 +308,7 @@ export function ReestructurarCreditoModal({
                       value={nuevoSaldoStr}
                       onChange={e => handleSaldoChange(e.target.value)}
                       placeholder='Ej: 2.826.670'
-                      className='w-full rounded-lg border-2 border-emerald-400 bg-white px-3 py-2 text-sm font-medium text-gray-900 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-emerald-700 dark:bg-gray-800 dark:text-white'
+                      className='w-full rounded-lg border border-emerald-400 bg-white px-3 py-2 text-sm font-medium text-slate-900 transition-all focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-emerald-700 dark:bg-slate-800 dark:text-white'
                     />
                     {ajusteEnSaldo !== 0 && (
                       <p
@@ -318,8 +318,8 @@ export function ReestructurarCreditoModal({
                             : 'text-amber-600 dark:text-amber-400'
                         }`}
                       >
-                        {ajusteEnSaldo < 0 ? '▼ Reduce' : '▲ Aumenta'} el saldo
-                        en ${Math.abs(ajusteEnSaldo).toLocaleString('es-CO')} vs
+                        {ajusteEnSaldo < 0 ? 'Reduce' : 'Aumenta'} el saldo en $
+                        {Math.abs(ajusteEnSaldo).toLocaleString('es-CO')} vs
                         saldo actual
                       </p>
                     )}
@@ -334,9 +334,9 @@ export function ReestructurarCreditoModal({
                           )
                           setNuevoSaldoStr(proporcional.toLocaleString('es-CO'))
                         }}
-                        className='mt-1 text-xs text-indigo-500 hover:text-indigo-700 dark:text-indigo-400'
+                        className='mt-1 text-xs text-[#c62828] hover:text-[#c62828] dark:text-red-400'
                       >
-                        ↺ Restaurar cálculo proporcional
+                        Restaurar cálculo proporcional
                       </button>
                     )}
                   </div>
@@ -347,7 +347,7 @@ export function ReestructurarCreditoModal({
             {/* Nuevos parámetros */}
             <div className='grid grid-cols-2 gap-3'>
               <div>
-                <label className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'>
+                <label className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'>
                   Nueva tasa mensual (%)
                 </label>
                 <input
@@ -356,11 +356,11 @@ export function ReestructurarCreditoModal({
                   min='0'
                   value={nuevaTasa}
                   onChange={e => setNuevaTasa(e.target.value)}
-                  className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+                  className='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 transition-all focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
                 />
               </div>
               <div>
-                <label className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'>
+                <label className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'>
                   Nuevas cuotas
                 </label>
                 <input
@@ -369,31 +369,31 @@ export function ReestructurarCreditoModal({
                   step='1'
                   value={nuevasCuotas}
                   onChange={e => setNuevasCuotas(e.target.value)}
-                  className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+                  className='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 transition-all focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
                 />
               </div>
             </div>
 
             <div>
-              <label className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'>
+              <label className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'>
                 Nueva fecha de inicio
               </label>
               <input
                 type='date'
                 value={fechaStr}
                 onChange={e => setFechaStr(e.target.value)}
-                className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+                className='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 transition-all focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
               />
             </div>
 
             <div>
-              <label className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'>
+              <label className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'>
                 Motivo de reestructuración
               </label>
               <FormSelect
                 value={motivo}
                 onChange={e => setMotivo(e.target.value)}
-                className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+                className='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 transition-all focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
               >
                 {MOTIVOS_REESTRUCTURACION.map(m => (
                   <option key={m} value={m}>
@@ -404,7 +404,7 @@ export function ReestructurarCreditoModal({
             </div>
 
             <div>
-              <label className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'>
+              <label className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'>
                 Notas adicionales (opcional)
               </label>
               <textarea
@@ -412,22 +412,22 @@ export function ReestructurarCreditoModal({
                 onChange={e => setNotas(e.target.value)}
                 rows={2}
                 placeholder='Ej: Acuerdo firmado el 15 de enero'
-                className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+                className='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 transition-all focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
               />
             </div>
 
             {/* Preview nueva cuota */}
             {preview ? (
-              <div className='rounded-xl bg-indigo-50 px-4 py-3 dark:bg-indigo-900/10'>
+              <div className='rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-700/40'>
                 <div className='flex items-center justify-between'>
-                  <span className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                  <span className='text-sm font-medium text-slate-700 dark:text-slate-300'>
                     Nueva cuota mensual:
                   </span>
-                  <span className='text-xl font-bold text-indigo-700 dark:text-indigo-300'>
+                  <span className='text-xl font-bold text-slate-700 dark:text-slate-200'>
                     ${cuotaMensual.toLocaleString('es-CO')}
                   </span>
                 </div>
-                <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+                <p className='mt-1 text-xs text-slate-500 dark:text-slate-400'>
                   Saldo a reestructurar: $
                   {capitalEfectivo.toLocaleString('es-CO')} · {nuevasCuotas}{' '}
                   cuotas · {nuevaTasa}% mensual
@@ -446,9 +446,9 @@ export function ReestructurarCreditoModal({
                 </p>
               </div>
             ) : (
-              <div className='rounded-xl border-2 border-dashed border-gray-200 px-4 py-3 text-center dark:border-gray-700'>
-                <RefreshCw className='mx-auto h-5 w-5 text-gray-400' />
-                <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+              <div className='rounded-xl border-2 border-dashed border-slate-200 px-4 py-3 text-center dark:border-slate-700'>
+                <RefreshCw className='mx-auto h-5 w-5 text-slate-400' />
+                <p className='mt-1 text-xs text-slate-500 dark:text-slate-400'>
                   Completa los parámetros para ver la nueva cuota
                 </p>
               </div>
@@ -459,14 +459,14 @@ export function ReestructurarCreditoModal({
               <button
                 onClick={onCerrar}
                 disabled={procesando}
-                className='flex-1 rounded-xl border-2 border-gray-200 bg-white py-2.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                className='flex-1 rounded-xl border-2 border-slate-200 bg-white py-2.5 text-sm font-medium text-slate-700 transition-all hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
               >
                 Cancelar
               </button>
               <button
                 onClick={handleConfirmar}
                 disabled={procesando || !preview}
-                className='flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50'
+                className='flex-1 rounded-xl bg-[#c62828] py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:bg-[#a81f22] disabled:opacity-50'
               >
                 {procesando ? 'Aplicando...' : 'Reestructurar'}
               </button>

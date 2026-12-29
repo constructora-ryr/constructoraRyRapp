@@ -62,30 +62,30 @@ export function FilaFuente({
     !ajuste.paraEliminar
   ) {
     return (
-      <div className='flex overflow-hidden rounded-xl border border-gray-200/80 shadow-sm dark:border-gray-700/50'>
+      <div className='flex overflow-hidden rounded-xl border border-slate-200/80 shadow-sm dark:border-slate-700/50'>
         <div className={`w-1 flex-shrink-0 ${color.barra}`} />
-        <div className='flex flex-1 items-center gap-3 bg-white px-3 py-2.5 dark:bg-gray-800/60'>
+        <div className='flex flex-1 items-center gap-3 bg-white px-3 py-2.5 dark:bg-slate-800/60'>
           <div className='min-w-0 flex-1'>
             <div className='flex flex-wrap items-center gap-1.5'>
-              <p className='text-sm font-semibold text-gray-900 dark:text-white'>
+              <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                 {ajuste.tipo}
               </p>
-              <span className='inline-flex items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'>
+              <span className='inline-flex items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'>
                 <CheckCircle2 className='h-2.5 w-2.5' />
                 Completada
               </span>
             </div>
             {mostrarEntidad && ajuste.entidadEditable && (
-              <p className='mt-0.5 text-xs text-gray-500 dark:text-gray-400'>
+              <p className='mt-0.5 text-xs text-slate-500 dark:text-slate-400'>
                 {ajuste.entidadEditable}
               </p>
             )}
           </div>
-          <p className='flex-shrink-0 text-sm font-bold tabular-nums text-gray-700 dark:text-gray-300'>
+          <p className='flex-shrink-0 text-sm font-bold tabular-nums text-slate-700 dark:text-slate-300'>
             {formatCurrency(ajuste.montoEditable)}
           </p>
-          <div className='flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700/50'>
-            <Lock className='h-3.5 w-3.5 text-gray-400 dark:text-gray-500' />
+          <div className='flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700/50'>
+            <Lock className='h-3.5 w-3.5 text-slate-400 dark:text-slate-500' />
           </div>
         </div>
       </div>
@@ -104,8 +104,8 @@ export function FilaFuente({
     <div
       className={`flex overflow-hidden rounded-xl border transition-all ${
         ajuste.paraEliminar
-          ? 'border-dashed border-gray-300 dark:border-gray-600'
-          : 'border-gray-200/80 shadow-sm dark:border-gray-700/50'
+          ? 'border-dashed border-slate-300 dark:border-slate-600'
+          : 'border-slate-200/80 shadow-sm dark:border-slate-700/50'
       }`}
     >
       {/* Accent de color lateral */}
@@ -115,15 +115,15 @@ export function FilaFuente({
 
       {/* Contenido principal */}
       <div
-        className={`flex-1 bg-white p-3 dark:bg-gray-800/60 ${ajuste.paraEliminar ? 'opacity-40' : ''}`}
+        className={`flex-1 bg-white p-3 dark:bg-slate-800/60 ${ajuste.paraEliminar ? 'opacity-40' : ''}`}
       >
         {/* Fila principal: nombre + monto + botón */}
         <div className='flex items-center gap-2'>
           {/* Nombre de la fuente */}
           <p
-            className={`flex-1 text-sm font-semibold leading-snug text-gray-900 dark:text-white ${
+            className={`flex-1 text-sm font-semibold leading-snug text-slate-900 dark:text-white ${
               ajuste.paraEliminar
-                ? 'text-gray-400 line-through dark:text-gray-500'
+                ? 'text-slate-400 line-through dark:text-slate-500'
                 : ''
             }`}
           >
@@ -133,7 +133,7 @@ export function FilaFuente({
           {/* Monto (solo cuando no está para eliminar) */}
           {!ajuste.paraEliminar && (
             <div className='flex flex-shrink-0 items-center gap-1'>
-              <span className='text-xs font-medium text-gray-400 dark:text-gray-500'>
+              <span className='text-xs font-medium text-slate-400 dark:text-slate-500'>
                 $
               </span>
               <input
@@ -146,8 +146,8 @@ export function FilaFuente({
                   hasMontoError && restricciones.puedeEditarMonto
                     ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-500/20 dark:border-red-600 dark:bg-red-900/20'
                     : !restricciones.puedeEditarMonto
-                      ? 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-500 dark:border-gray-600 dark:bg-gray-700/50 dark:text-gray-400'
-                      : 'border-gray-200 bg-gray-50 text-gray-900 focus:border-cyan-500 focus:ring-cyan-500/20 dark:border-gray-600 dark:bg-gray-700'
+                      ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-600 dark:bg-slate-700/50 dark:text-slate-400'
+                      : 'border-slate-200 bg-slate-50 text-slate-900 focus:border-[#c62828] focus:ring-[#c62828]/20 dark:border-slate-600 dark:bg-slate-700'
                 }`}
                 placeholder='0'
               />
@@ -156,7 +156,7 @@ export function FilaFuente({
 
           {/* Entidad cuando está para eliminar */}
           {ajuste.paraEliminar && ajuste.entidad ? (
-            <span className='truncate text-xs text-gray-400 dark:text-gray-500'>
+            <span className='truncate text-xs text-slate-400 dark:text-slate-500'>
               {ajuste.entidad}
             </span>
           ) : null}
@@ -177,7 +177,7 @@ export function FilaFuente({
             disabled={!restricciones.puedeEliminar && !ajuste.paraEliminar}
             className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg transition-colors ${
               !restricciones.puedeEliminar && !ajuste.paraEliminar
-                ? 'cursor-not-allowed bg-gray-100 text-gray-300 dark:bg-gray-800/30 dark:text-gray-600'
+                ? 'cursor-not-allowed bg-slate-100 text-slate-300 dark:bg-slate-800/30 dark:text-slate-600'
                 : ajuste.paraEliminar
                   ? 'bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400'
                   : 'bg-red-100 text-red-500 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50'
@@ -210,7 +210,7 @@ export function FilaFuente({
                 value={ajuste.entidadEditable}
                 onChange={e => onCambioEntidad(ajuste.id, e.target.value)}
                 disabled={!restricciones.puedeEditarEntidad}
-                className={`w-full rounded-lg border px-2.5 py-1.5 text-xs text-gray-700 placeholder:text-gray-400 focus:border-cyan-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:placeholder:text-gray-500 ${!restricciones.puedeEditarEntidad ? 'cursor-not-allowed opacity-60' : ''}`}
+                className={`w-full rounded-lg border px-2.5 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-[#c62828] focus:outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:placeholder:text-slate-500 ${!restricciones.puedeEditarEntidad ? 'cursor-not-allowed opacity-60' : ''}`}
               />
             )}
           </div>
@@ -246,7 +246,7 @@ export function FilaFuente({
             {restricciones.advertencias.map(adv => (
               <p
                 key={adv}
-                className='flex items-start gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
+                className='flex items-start gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
               >
                 <AlertTriangle className='mt-0.5 h-3 w-3 flex-shrink-0' />
                 <span>{adv}</span>

@@ -11,11 +11,10 @@ import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 
 import { Tooltip } from '@/shared/components/ui/Tooltip'
-import { type ModuleName } from '@/shared/config/module-themes'
 import { cn } from '@/shared/utils/helpers'
 
 import { ICONOS_CATEGORIA } from '../../config/categoria-iconos'
-import { temaDocumentos } from '../../config/documentos-tema'
+import { TEMA_DOCUMENTOS as tema } from '../../config/documentos-tema'
 import {
   categoriaFormSchema,
   type CategoriaFormData,
@@ -30,7 +29,6 @@ import { CategoriaIcon } from '../shared/categoria-icon'
 interface CategoriaFormProps {
   /** Para edición */
   categoria?: CategoriaDocumento
-  moduleName?: ModuleName
   onSubmit: (data: CategoriaFormData) => Promise<void>
   onCancel: () => void
 }
@@ -38,18 +36,15 @@ interface CategoriaFormProps {
 type CategoriaFormEntrada = z.input<typeof categoriaFormSchema>
 
 const etiqueta =
-  'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400'
+  'mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300'
 const campo =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white'
+  'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white'
 
 export function CategoriaForm({
   categoria,
-  moduleName,
   onSubmit,
   onCancel,
 }: CategoriaFormProps) {
-  const tema = temaDocumentos(moduleName)
-
   const {
     register,
     handleSubmit,
@@ -84,35 +79,27 @@ export function CategoriaForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='space-y-5'>
       {/* Vista previa */}
-      <div
-        className='flex items-center gap-3 rounded-2xl border p-4'
-        style={{ borderColor: `${hex}40`, backgroundColor: `${hex}0f` }}
-      >
-        <span
-          className='flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl'
-          style={{ backgroundColor: `${hex}26` }}
-        >
-          <CategoriaIcon icono={icono} color={hex} size={24} />
-        </span>
+      <div className='flex items-center gap-4 rounded-xl bg-slate-100 p-4 dark:bg-slate-700/40'>
+        <CategoriaIcon
+          icono={icono}
+          color={hex}
+          size={32}
+          className='flex-shrink-0'
+        />
         <div className='min-w-0'>
-          <p className='text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400'>
-            Vista previa
-          </p>
-          <p className='truncate font-semibold text-slate-900 dark:text-white'>
+          <p className='break-words text-base font-bold text-slate-900 dark:text-white'>
             {nombre || 'Nueva categoría'}
           </p>
-          {descripcion ? (
-            <p className='truncate text-xs text-slate-500 dark:text-slate-400'>
-              {descripcion}
-            </p>
-          ) : null}
+          <p className='break-words text-sm text-slate-600 dark:text-slate-300'>
+            {descripcion || 'Así se verá la categoría'}
+          </p>
         </div>
       </div>
 
       <div className='grid gap-4 md:grid-cols-2'>
         <div>
           <label htmlFor='cat-nombre' className={etiqueta}>
-            Nombre *
+            Nombre <span className='text-[#c62828] dark:text-red-400'>*</span>
           </label>
           <input
             id='cat-nombre'
@@ -122,7 +109,7 @@ export function CategoriaForm({
             className={cn(campo, tema.foco)}
           />
           {errors.nombre ? (
-            <p className='mt-1 text-xs font-medium text-rose-600'>
+            <p className='mt-1 text-sm font-medium text-red-700 dark:text-red-400'>
               {errors.nombre.message}
             </p>
           ) : null}
@@ -140,7 +127,7 @@ export function CategoriaForm({
             className={cn(campo, tema.foco)}
           />
           {errors.descripcion ? (
-            <p className='mt-1 text-xs font-medium text-rose-600'>
+            <p className='mt-1 text-sm font-medium text-red-700 dark:text-red-400'>
               {errors.descripcion.message}
             </p>
           ) : null}
@@ -166,7 +153,7 @@ export function CategoriaForm({
                   aria-label={label}
                   aria-pressed={activo}
                   className={cn(
-                    'flex h-9 w-9 items-center justify-center rounded-full text-white shadow-sm transition-transform hover:scale-110',
+                    'flex h-9 w-9 items-center justify-center rounded-lg text-white transition-opacity hover:opacity-85',
                     activo &&
                       'ring-2 ring-slate-900 ring-offset-2 dark:ring-white dark:ring-offset-slate-800'
                   )}
@@ -183,10 +170,10 @@ export function CategoriaForm({
       {/* Ícono */}
       <fieldset>
         <legend className={etiqueta}>Ícono</legend>
-        <div className='max-h-72 space-y-3 overflow-y-auto rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3 dark:border-slate-700/60 dark:bg-slate-900/40'>
+        <div className='max-h-72 space-y-3 overflow-y-auto rounded-xl border border-slate-300 p-3 dark:border-slate-600 dark:bg-slate-900/40'>
           {ICONOS_CATEGORIA.map(({ grupo, iconos }) => (
             <div key={grupo}>
-              <p className='mb-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400'>
+              <p className='mb-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400'>
                 {grupo}
               </p>
               <div className='grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-10'>
@@ -200,16 +187,11 @@ export function CategoriaForm({
                         aria-label={label}
                         aria-pressed={activo}
                         className={cn(
-                          'flex aspect-square items-center justify-center rounded-xl transition-all',
+                          'flex aspect-square items-center justify-center rounded-lg transition-colors',
                           activo
-                            ? 'bg-white shadow-md ring-2 dark:bg-slate-800'
-                            : 'text-slate-500 hover:bg-white hover:shadow-sm dark:text-slate-400 dark:hover:bg-slate-800'
+                            ? 'ring-2 ring-zinc-900 dark:ring-white'
+                            : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
                         )}
-                        style={
-                          activo
-                            ? { ['--tw-ring-color' as string]: hex }
-                            : undefined
-                        }
                       >
                         <CategoriaIcon
                           icono={nombreIcono}
@@ -231,7 +213,7 @@ export function CategoriaForm({
           type='button'
           onClick={onCancel}
           disabled={isSubmitting}
-          className='h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+          className='h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
         >
           Cancelar
         </button>
@@ -239,9 +221,8 @@ export function CategoriaForm({
           type='submit'
           disabled={isSubmitting}
           className={cn(
-            'inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r px-5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg disabled:opacity-60',
-            tema.gradient,
-            tema.sombra
+            'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-5 text-sm font-semibold transition-colors disabled:opacity-60',
+            tema.boton
           )}
         >
           {isSubmitting ? <Loader2 className='h-4 w-4 animate-spin' /> : null}

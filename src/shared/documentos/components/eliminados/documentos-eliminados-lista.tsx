@@ -108,7 +108,6 @@ export function DocumentosEliminadosLista() {
         icon={AlertTriangle}
         title='Error al cargar papelera'
         description={error.message}
-        moduleName='papelera'
       />
     )
   }
@@ -330,7 +329,6 @@ export function DocumentosEliminadosLista() {
               ? 'No se encontraron documentos con los filtros aplicados. Intenta ajustar los filtros.'
               : 'Todo limpio. Los documentos que elimines aparecerán aquí antes de ser borrados definitivamente.'
           }
-          moduleName='papelera'
         />
       ) : (
         <motion.div

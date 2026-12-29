@@ -16,6 +16,7 @@ export function useClienteDetallePermisos() {
     canVerHistorial: p('clientes', 'ver_historial'),
     canAsignarVivienda: p('negociaciones', 'asignar'),
     canVerNegociacion: p('negociaciones', 'ver'),
+    canVerAbonos: p('abonos', 'ver'),
     canVerDocumentos: p('documentos', 'ver'),
     canSubirDocumentos: p('documentos', 'subir'),
   }

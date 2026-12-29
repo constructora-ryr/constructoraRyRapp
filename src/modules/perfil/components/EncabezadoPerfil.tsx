@@ -9,19 +9,16 @@ import { rolVisual } from '@/modules/usuarios/config/usuarios-visual'
 import {
   ChipDato,
   EncabezadoDetalle,
-  InsigniaEstado,
-} from '@/shared/components/detalle/EncabezadoDetalle'
-import {
-  AvatarUsuario,
-  degradadoRol,
-} from '@/shared/components/usuario/AvatarUsuario'
+  PlacaDetalle,
+} from '@/shared/components/detalle'
+import { InsigniaEstado } from '@/shared/components/list-page'
 
 const desde = (iso: string) =>
   new Date(iso).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
 
 /**
- * Encabezado de Mi perfil (EncabezadoDetalle): la línea superior y el
- * avatar llevan el color del rol; nombre, rol y datos de la cuenta.
+ * Encabezado de Mi perfil (EncabezadoDetalle): nombre, rol (con su
+ * color) y datos de la cuenta.
  */
 export function EncabezadoPerfil({ perfil }: { perfil: Perfil }) {
   const rol = rolVisual(perfil.rol)
@@ -30,18 +27,19 @@ export function EncabezadoPerfil({ perfil }: { perfil: Perfil }) {
 
   return (
     <EncabezadoDetalle
-      acento={degradadoRol(perfil.rol)}
       avatar={
-        <AvatarUsuario
-          nombre={nombre}
-          rol={perfil.rol}
-          iniciales={`${perfil.nombres[0] ?? ''}${perfil.apellidos[0] ?? ''}`.toUpperCase()}
-          tamano='xl'
-        />
+        <PlacaDetalle>
+          {`${perfil.nombres[0] ?? ''}${perfil.apellidos[0] ?? ''}`.toUpperCase()}
+        </PlacaDetalle>
       }
       titulo={nombre}
       insignia={
-        <InsigniaEstado label={rol.label} icon={rol.icon} clase={rol.badge} />
+        <InsigniaEstado
+          enMarca
+          label={rol.label}
+          icon={rol.icon}
+          gradient={rol.gradient}
+        />
       }
       datos={
         <>

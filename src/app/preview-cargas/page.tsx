@@ -153,8 +153,8 @@ export default function PreviewCargasPage() {
         </Bloque>
         <Bloque titulo='Skeleton · Documentos (Clientes / Proyectos / Viviendas)'>
           <div className='space-y-8'>
-            <DocumentosListaEsqueleto moduleName='clientes' />
-            <DocumentosListaEsqueleto moduleName='viviendas' />
+            <DocumentosListaEsqueleto />
+            <DocumentosListaEsqueleto />
           </div>
         </Bloque>
         <Bloque titulo='Skeleton · pestaña Historial'>

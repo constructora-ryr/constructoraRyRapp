@@ -48,7 +48,7 @@ function TarjetaVivienda({
     >
       <p
         className={cn(
-          'text-[11px] font-bold uppercase tracking-widest',
+          'text-xs font-bold',
           destino
             ? 'text-emerald-700 dark:text-emerald-400'
             : 'text-rose-700 dark:text-rose-400'

@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  Building2,
   CheckCircle2,
   Globe,
   Heart,
@@ -69,5 +68,3 @@ export const ICONO_ORIGEN: Record<string, LucideIcon> = {
   'Sitio Web': Globe,
   Otro: AlertCircle,
 }
-
-export const ICONO_PROYECTO = Building2

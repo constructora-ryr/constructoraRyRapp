@@ -3,17 +3,15 @@
 import { useState } from 'react'
 
 import { motion } from 'framer-motion'
-import { Archive, Building2, CheckCircle2, HardHat, Plus } from 'lucide-react'
+import { Archive, Building2, CheckCircle2, HardHat } from 'lucide-react'
 
 import { useRouter } from 'next/navigation'
 
 import { construirURLProyecto } from '@/lib/utils/slug.utils'
 import {
-  BotonPrincipal,
-  EstadoFiltroTabs,
-  ListPageHeader,
+  CabeceraLista,
+  ListaSkeleton,
   ListSearchToolbar,
-  PanelFiltros,
   type EstadoFiltroOpcion,
 } from '@/shared/components/list-page'
 import { Modal } from '@/shared/components/ui/Modal'
@@ -30,7 +28,6 @@ import type { Proyecto } from '../types'
 import { ArchivarProyectoModal } from './modals/archivar-proyecto-modal'
 import { RestaurarProyectoModal } from './modals/restaurar-proyecto-modal'
 import { ProyectosEmpty } from './proyectos-empty'
-import { ProyectosSkeleton } from './proyectos-skeleton'
 import { ProyectosTabla } from './proyectos-tabla'
 
 /**
@@ -250,34 +247,18 @@ export function ProyectosPage({
         {...styles.animations.container}
         className={styles.container.content}
       >
-        <ListPageHeader
-          icon={Building2}
-          modulo='/proyectos'
-          title='Proyectos'
-          count={cargando ? null : estadisticas.total}
-          subtitle='Desarrollos inmobiliarios y obras en ejecución'
-          actions={
-            canCreate ? (
-              <BotonPrincipal
-                modulo='/proyectos'
-                icon={Plus}
-                onClick={handleAbrirModal}
-              >
-                Nuevo proyecto
-              </BotonPrincipal>
-            ) : undefined
+        <CabeceraLista
+          titulo='Proyectos'
+          subtitulo='Desarrollos inmobiliarios y obras en ejecución'
+          accion={
+            canCreate
+              ? { label: 'Nuevo proyecto', onClick: handleAbrirModal }
+              : undefined
           }
-        />
-
-        <PanelFiltros
-          pestanas={
-            <EstadoFiltroTabs
-              ariaLabel='Filtrar proyectos por estado'
-              opciones={opcionesEstado}
-              seleccionado={seleccion}
-              onSeleccionar={seleccionarEstado}
-            />
-          }
+          ariaLabel='Filtrar proyectos por estado'
+          opciones={opcionesEstado}
+          seleccionado={seleccion}
+          onSeleccionar={seleccionarEstado}
         >
           <ListSearchToolbar
             value={filtros.busqueda || ''}
@@ -286,11 +267,11 @@ export function ProyectosPage({
             resultado={resultado}
             onLimpiar={hayFiltrosActivos ? limpiarFiltros : undefined}
           />
-        </PanelFiltros>
+        </CabeceraLista>
 
         {/* Contenido Principal */}
         {cargando ? (
-          <ProyectosSkeleton />
+          <ListaSkeleton />
         ) : proyectos.length === 0 ? (
           // Si hay filtros activos pero no hay resultados → NoResults
           // Si NO hay filtros y no hay proyectos → Empty

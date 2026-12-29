@@ -64,11 +64,7 @@ export function NotaModal({
     <ModalDetalle
       onClose={cerrar}
       bloqueado={f.guardando}
-      gradient={
-        f.esImportante
-          ? 'from-amber-500 via-orange-500 to-orange-600'
-          : 'from-violet-600 via-purple-600 to-fuchsia-600 dark:from-violet-700 dark:via-purple-800 dark:to-fuchsia-900'
-      }
+      gradient={f.esImportante ? 'from-amber-500 to-orange-600' : undefined}
       icon={FileEdit}
       titulo={f.modoEdicion ? 'Editar nota' : 'Nueva nota'}
       subtitulo={clienteNombre}
@@ -86,11 +82,11 @@ export function NotaModal({
                 `Falta ${f.faltantes.join(' y ')}`
               ) : (
                 <span className='hidden sm:inline'>
-                  <kbd className='rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[11px] dark:border-slate-600 dark:bg-slate-800'>
+                  <kbd className='rounded border border-slate-200 bg-slate-50 px-1 font-sans text-xs dark:border-slate-600 dark:bg-slate-800'>
                     Ctrl
                   </kbd>{' '}
                   +{' '}
-                  <kbd className='rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[11px] dark:border-slate-600 dark:bg-slate-800'>
+                  <kbd className='rounded border border-slate-200 bg-slate-50 px-1 font-sans text-xs dark:border-slate-600 dark:bg-slate-800'>
                     Enter
                   </kbd>{' '}
                   para guardar
@@ -109,12 +105,7 @@ export function NotaModal({
               type='submit'
               form='form-nota'
               disabled={f.faltantes.length > 0 || f.guardando}
-              className={cn(
-                'inline-flex h-10 flex-shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r px-5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100',
-                f.esImportante
-                  ? 'from-amber-500 to-orange-600 shadow-orange-500/25'
-                  : 'from-violet-600 to-fuchsia-600 shadow-violet-500/25'
-              )}
+              className='inline-flex h-10 flex-shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#c62828] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#a81f22] active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100'
             >
               {f.guardando ? (
                 <Loader2 className='h-4 w-4 animate-spin' />
@@ -172,7 +163,7 @@ export function NotaModal({
               maxLength={MAX_TITULO}
               autoFocus={!f.modoEdicion}
               placeholder='Ej: Llamada — consulta sobre el crédito'
-              className='h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[15px] font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-200 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 dark:focus:ring-violet-900'
+              className='h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[15px] font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500'
             />
           </div>
 
@@ -259,7 +250,7 @@ function InterruptorImportante({
         className={cn(
           'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg transition-colors',
           activo
-            ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm shadow-orange-500/30'
+            ? 'bg-amber-500 text-white'
             : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
         )}
       >
@@ -323,7 +314,7 @@ function ConfirmarDescarte({
         type='button'
         autoFocus
         onClick={onSeguir}
-        className='h-10 flex-shrink-0 whitespace-nowrap rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 text-sm font-semibold text-white shadow-md shadow-violet-500/25 active:scale-[0.98]'
+        className='h-10 flex-shrink-0 whitespace-nowrap rounded-lg bg-[#c62828] px-5 text-sm font-semibold text-white hover:bg-[#a81f22] active:scale-[0.98]'
       >
         Seguir escribiendo
       </button>

@@ -80,7 +80,6 @@ export function DocumentosTab({ cliente }: DocumentosTabProps) {
   if (mostrandoCategorias && user && canCreate) {
     return (
       <DocumentosSubpantalla
-        moduleName='clientes'
         icon={Tags}
         titulo='Gestionar categorías'
         descripcion='Organiza los documentos del cliente con categorías de color e ícono'
@@ -95,7 +94,6 @@ export function DocumentosTab({ cliente }: DocumentosTabProps) {
   if (mostrandoUpload && user && canCreate) {
     return (
       <DocumentosSubpantalla
-        moduleName='clientes'
         icon={uploadTipoCedula ? IdCard : Upload}
         titulo={
           uploadTipoCedula ? 'Subir documento de identidad' : 'Subir documento'
@@ -115,7 +113,6 @@ export function DocumentosTab({ cliente }: DocumentosTabProps) {
           onSubirCedula={
             uploadTipoCedula ? undefined : () => mostrarUpload(true)
           }
-          moduleName='clientes'
           metadata={metadataPendiente}
           carpetaId={carpetaIdPendiente}
           onSuccess={onSuccessUpload}

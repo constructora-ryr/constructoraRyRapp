@@ -1,7 +1,7 @@
 /**
  * ViviendasTabla - Vista de tabla para viviendas
  * ✅ COMPONENTE PRESENTACIONAL PURO
- * ✅ DataTable variant='clean' con encabezado neutro y fijo
+ * ✅ DataTable variant='marca' con encabezado carbón y fijo
  * ✅ Colores de estado desde @/shared/config/estados.colors
  *
  * Columnas: Vivienda ("A1" + manzana/casa + proyecto) · Cliente · Estado ·
@@ -16,18 +16,23 @@ import { useMemo } from 'react'
 
 import { type ColumnDef } from '@tanstack/react-table'
 import {
-  Building2,
+  CornerUpRight,
   Home,
   MapPin,
   MoreHorizontal,
   Pencil,
   Phone,
   Trash2,
-  User,
 } from 'lucide-react'
 
 import { toTitleCase } from '@/lib/utils/string.utils'
-import { formatCOP, PagoProgreso } from '@/shared/components/list-page'
+import {
+  formatCOP,
+  InsigniaEstado,
+  PagoLista,
+  PlacaCasa,
+  TarjetaLista,
+} from '@/shared/components/list-page'
 import { DataTable } from '@/shared/components/table/DataTable'
 import {
   DropdownMenu,
@@ -37,7 +42,6 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { VIVIENDA_ESTADO_BADGE } from '@/shared/config/estados.colors'
-import { cn } from '@/shared/utils/helpers'
 
 import type { Vivienda } from '../types'
 
@@ -52,17 +56,15 @@ interface ViviendasTablaProps {
 
 // ── Estilos del módulo ───────────────────────────────────────────────────────
 const styles = {
-  tile: 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm',
-  codigo: 'text-base font-bold leading-tight text-slate-900 dark:text-white',
+  nombre:
+    'block whitespace-nowrap text-sm font-semibold leading-snug text-slate-900 dark:text-white',
   secundario:
-    'block truncate text-xs tabular-nums text-slate-500 dark:text-slate-400',
-  badge:
-    'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset',
+    'block truncate text-xs tabular-nums text-slate-600 dark:text-slate-400',
   esquinera:
-    'inline-flex items-center rounded-md bg-amber-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-  vacio: 'text-xs text-slate-300 dark:text-slate-600',
+    'inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-bold text-[#c62828] dark:text-red-400',
+  vacio: 'text-sm text-slate-500 dark:text-slate-400',
   accionesTrigger:
-    'rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 data-[state=open]:bg-slate-100 data-[state=open]:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200 dark:data-[state=open]:bg-slate-700',
+    'flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 data-[state=open]:bg-slate-100 data-[state=open]:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200 dark:data-[state=open]:bg-slate-700',
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -94,30 +96,25 @@ function compararVivienda(a: Vivienda, b: Vivienda): number {
 
 // ── Celdas (compartidas por la tabla y las tarjetas móviles) ─────────────────
 function CeldaVivienda({ v }: { v: Vivienda }) {
-  // Siempre una casa (temática del módulo); el color del cuadro indica el estado
-  const cfg = configEstado(v.estado)
   const proyecto = toTitleCase(v.manzanas?.proyectos?.nombre)
   return (
     <div className='flex min-w-0 items-center gap-3'>
-      <span aria-hidden className={cn(styles.tile, cfg.gradient)}>
-        <Home className='h-5 w-5' />
-      </span>
+      <PlacaCasa>{codigoVivienda(v)}</PlacaCasa>
       <span className='min-w-0'>
-        <span className='flex items-center gap-1.5'>
-          <span className={styles.codigo}>{codigoVivienda(v)}</span>
-          {v.es_esquinera && (
-            <span className={styles.esquinera}>Esquinera</span>
-          )}
-        </span>
-        <span className={styles.secundario}>
+        <span className={styles.nombre}>
           Manzana {v.manzanas?.nombre ?? '—'} · Casa {v.numero}
         </span>
-        {proyecto && (
-          <span className='flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400'>
-            <Building2 className='h-3 w-3 text-orange-500 dark:text-orange-400' />
-            {proyecto}
-          </span>
-        )}
+        <span className='flex flex-wrap items-center gap-x-2'>
+          {proyecto ? (
+            <span className={styles.secundario}>{proyecto}</span>
+          ) : null}
+          {v.es_esquinera ? (
+            <span className={styles.esquinera}>
+              <CornerUpRight className='h-3.5 w-3.5' aria-hidden />
+              Esquinera
+            </span>
+          ) : null}
+        </span>
       </span>
     </div>
   )
@@ -127,21 +124,18 @@ function CeldaCliente({ v }: { v: Vivienda }) {
   const nombre = v.clientes?.nombre_completo
   if (!estaNegociada(v) || !nombre) {
     return (
-      <span className='text-xs italic text-slate-400 dark:text-slate-500'>
+      <span className='text-sm text-slate-500 dark:text-slate-400'>
         Sin asignar
       </span>
     )
   }
   return (
     <span className='block min-w-0'>
-      <span className='flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white'>
-        <User className='h-3.5 w-3.5 shrink-0 text-slate-400' />
-        <span className='truncate' title={toTitleCase(nombre)}>
-          {toTitleCase(nombre)}
-        </span>
+      <span className='block text-sm font-semibold leading-snug text-slate-900 dark:text-white'>
+        {toTitleCase(nombre)}
       </span>
       {v.clientes?.telefono && (
-        <span className='mt-0.5 flex items-center gap-1 text-xs tabular-nums text-slate-500 dark:text-slate-400'>
+        <span className='mt-0.5 flex items-center gap-1 text-xs tabular-nums text-slate-600 dark:text-slate-400'>
           <Phone className='h-3 w-3 shrink-0' />
           {v.clientes.telefono}
         </span>
@@ -152,12 +146,14 @@ function CeldaCliente({ v }: { v: Vivienda }) {
 
 function CeldaEstado({ v }: { v: Vivienda }) {
   const cfg = configEstado(v.estado)
-  const Icono = cfg.icon
   return (
-    <span className={cn(styles.badge, cfg.badge)}>
-      <Icono className='h-3.5 w-3.5' />
-      {cfg.label}
-    </span>
+    <InsigniaEstado
+      label={cfg.label}
+      icon={cfg.icon}
+      gradient={cfg.gradient}
+      badge={cfg.badge}
+      iconFilled={cfg.iconFilled}
+    />
   )
 }
 
@@ -167,11 +163,11 @@ function CeldaMatricula({ v }: { v: Vivienda }) {
   }
   return (
     <span className='block min-w-0'>
-      <span className='block truncate text-sm font-medium tabular-nums text-slate-700 dark:text-slate-200'>
+      <span className='block truncate text-sm font-medium tabular-nums text-slate-800 dark:text-slate-200'>
         {v.matricula_inmobiliaria || '—'}
       </span>
       {v.nomenclatura && (
-        <span className='flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400'>
+        <span className='flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400'>
           <MapPin className='h-3 w-3 shrink-0' />
           <span className='truncate'>{toTitleCase(v.nomenclatura)}</span>
         </span>
@@ -194,7 +190,7 @@ function CeldaPago({ v }: { v: Vivienda }) {
     )
   }
   return (
-    <PagoProgreso
+    <PagoLista
       valorTotal={v.valor_negociado || valorTotal}
       saldo={v.saldo_pendiente || 0}
       porcentaje={Math.floor(v.porcentaje_pagado || 0)}
@@ -238,7 +234,7 @@ function MenuAcciones({
             aria-label={`Acciones para la vivienda ${codigoVivienda(v)}`}
             className={styles.accionesTrigger}
           >
-            <MoreHorizontal className='h-4 w-4' />
+            <MoreHorizontal className='h-5 w-5' />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-44'>
@@ -335,36 +331,23 @@ export function ViviendasTabla({
       {/* Móvil: tarjetas apiladas */}
       <ul className='space-y-3 md:hidden'>
         {viviendasMovil.map(v => (
-          <li key={v.id}>
-            <div
-              role={onView ? 'button' : undefined}
-              tabIndex={onView ? 0 : undefined}
-              onClick={onView ? () => onView(v) : undefined}
-              onKeyDown={
-                onView
-                  ? e => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        onView(v)
-                      }
-                    }
-                  : undefined
-              }
-              className='rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 active:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/60 dark:active:bg-slate-700/40'
-            >
-              <div className='flex items-start justify-between gap-2'>
-                <CeldaVivienda v={v} />
-                <MenuAcciones v={v} {...accionesProps} />
-              </div>
-              <div className='mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-                <CeldaEstado v={v} />
-                <CeldaCliente v={v} />
-              </div>
-              <div className='mt-3 border-t border-slate-100 pt-3 dark:border-slate-700/60'>
-                <CeldaPago v={v} />
-              </div>
+          <TarjetaLista
+            key={v.id}
+            onAbrir={onView ? () => onView(v) : undefined}
+          >
+            <div className='flex items-start justify-between gap-2'>
+              <CeldaVivienda v={v} />
+              <MenuAcciones v={v} {...accionesProps} />
             </div>
-          </li>
+            <div className='flex flex-wrap items-center justify-between gap-3'>
+              <CeldaCliente v={v} />
+              <CeldaEstado v={v} />
+            </div>
+            <CeldaPago v={v} />
+            {v.matricula_inmobiliaria || v.nomenclatura ? (
+              <CeldaMatricula v={v} />
+            ) : null}
+          </TarjetaLista>
         ))}
       </ul>
 
@@ -376,7 +359,7 @@ export function ViviendasTabla({
           pageSize={20}
           initialSorting={[{ id: 'identificador', desc: false }]}
           onRowClick={onView}
-          variant='clean'
+          variant='marca'
         />
       </div>
     </>

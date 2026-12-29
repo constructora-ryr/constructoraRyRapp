@@ -7,6 +7,7 @@ import { ArrowRight, Building2 } from 'lucide-react'
 
 import Link from 'next/link'
 
+import { Casita } from '@/components/marca/Casita'
 import { VIVIENDA_ESTADO_COLORS } from '@/shared/config/estados.colors'
 
 import type { DashboardStatsData } from '../hooks/useDashboardStats'
@@ -233,10 +234,7 @@ function FilaProyecto({ proyecto: p }: { proyecto: Proyecto }) {
                 activo === e.key ? 'bg-slate-100 dark:bg-slate-700' : ''
               }`}
             >
-              <span
-                aria-hidden
-                className={`h-3.5 w-3.5 [clip-path:polygon(50%_0,100%_42%,100%_100%,0_100%,0_42%)] ${e.bg}`}
-              />
+              <Casita className={e.bg} />
               <span className='font-bold tabular-nums text-slate-900 dark:text-white'>
                 {e.count}
               </span>

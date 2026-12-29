@@ -43,17 +43,17 @@ function DocumentoVinculadoCard({
       type='button'
       onClick={abrir}
       disabled={abriendo}
-      className='flex w-full items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-left transition-colors hover:bg-blue-100 disabled:opacity-60 dark:border-blue-500/30 dark:bg-blue-500/10 dark:hover:bg-blue-500/20'
+      className='flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-left transition-colors hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-700/40 dark:hover:bg-slate-700'
     >
       {abriendo ? (
-        <Loader2 className='h-4 w-4 flex-shrink-0 animate-spin text-blue-600' />
+        <Loader2 className='h-4 w-4 flex-shrink-0 animate-spin text-slate-500' />
       ) : (
-        <FileText className='h-4 w-4 flex-shrink-0 text-blue-600 dark:text-blue-300' />
+        <FileText className='h-4 w-4 flex-shrink-0 text-slate-500 dark:text-slate-400' />
       )}
-      <span className='min-w-0 flex-1 truncate text-sm font-semibold text-blue-800 dark:text-blue-200'>
+      <span className='min-w-0 flex-1 truncate text-sm font-semibold text-slate-700 dark:text-slate-200'>
         {documento.titulo}
       </span>
-      <ExternalLink className='h-3.5 w-3.5 flex-shrink-0 text-blue-500' />
+      <ExternalLink className='h-3.5 w-3.5 flex-shrink-0 text-slate-500' />
     </button>
   )
 }

@@ -1,27 +1,23 @@
 /**
- * AbonosTabla - Vista de tabla para el listado global de abonos
+ * AbonosTabla - Listado global de recibos de pago
  * ✅ COMPONENTE PRESENTACIONAL PURO
- * ✅ DataTable variant='clean' con encabezado neutro y fijo
- * ✅ Colores de estado desde @/shared/config/estados.colors y de fuente
- *    desde el esquema del modal de registro (mismo color en toda la app)
+ * ✅ DataTable variant='marca', como Clientes, Viviendas y Proyectos
  *
- * Columnas: Recibo · Fecha (pago + registro) · Cliente · Vivienda (con
- * proyecto) · Fuente (con entidad) · Método · Monto (con estado) · Acciones
+ * Mandan quién pagó y cuánto; lo demás va en gris y el color queda solo en
+ * la ficha de la fuente.
  *
- * En móvil (< md) la misma información se muestra como tarjetas apiladas.
+ * Columnas: Fecha · Cliente (casa, proyecto y cédula) · Fuente (entidad y
+ * método) · Recibo (con fecha de registro) · Monto (con estado) · Acciones
+ *
+ * En móvil y tablet (< lg) la misma información se muestra como tarjetas apiladas.
  */
 
 'use client'
 
+import { Fragment } from 'react'
+
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
-import {
-  Ban,
-  Building2,
-  CalendarDays,
-  Home,
-  MoreHorizontal,
-  Pencil,
-} from 'lucide-react'
+import { Ban, Home, MoreHorizontal, Pencil } from 'lucide-react'
 
 import { formatDateCompact } from '@/lib/utils/date.utils'
 import { formatNombreCompleto, toTitleCase } from '@/lib/utils/string.utils'
@@ -33,7 +29,13 @@ import {
 import type { MetodoPago } from '@/modules/abonos/types'
 import type { AbonoParaEditar } from '@/modules/abonos/types/editar-abono.types'
 import { formatearNumeroRecibo } from '@/modules/abonos/utils/formato-recibo'
-import { formatCOP } from '@/shared/components/list-page'
+import { ficha } from '@/shared/components/detalle'
+import {
+  formatCOP,
+  InsigniaEstado,
+  PlacaCasa,
+  TarjetaLista,
+} from '@/shared/components/list-page'
 import { DataTable } from '@/shared/components/table/DataTable'
 import {
   DropdownMenu,
@@ -42,16 +44,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
-import { Tooltip } from '@/shared/components/ui/Tooltip'
 import { ABONO_ESTADO_BADGE } from '@/shared/config/estados.colors'
 import { cn } from '@/shared/utils/helpers'
 
-import {
-  avatarGradient,
-  fuenteVisual,
-  inicialesCliente,
-  metodoVisual,
-} from './fuente-visual'
+import { fuenteVisual } from './fuente-visual'
 
 interface AbonosTablaProps {
   abonos: AbonoConInfo[]
@@ -66,24 +62,12 @@ interface AbonosTablaProps {
 
 // ── Estilos del módulo ───────────────────────────────────────────────────────
 const styles = {
-  recibo:
-    'inline-flex items-center rounded-lg bg-violet-50 px-2 py-0.5 font-mono text-xs font-bold text-violet-700 ring-1 ring-inset ring-violet-600/20 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-400/20',
   principal:
-    'block truncate text-sm font-semibold text-slate-900 dark:text-white',
-  secundario:
-    'block truncate text-xs tabular-nums text-slate-500 dark:text-slate-400',
-  tile: 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm',
-  badge:
-    'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset',
-  chipVivienda:
-    'inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-700 ring-1 ring-inset ring-orange-600/20 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-400/20',
-  avatar:
-    'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold tracking-wide text-white shadow-sm',
-  metodo:
-    'inline-flex h-8 w-8 items-center justify-center rounded-lg ring-1 ring-inset',
-  vacio: 'text-xs text-slate-300 dark:text-slate-600',
+    'block text-sm font-semibold leading-snug text-slate-900 dark:text-white',
+  dato: 'block text-sm font-medium leading-snug text-slate-800 dark:text-slate-200',
+  secundario: 'block text-xs tabular-nums text-slate-600 dark:text-slate-400',
   accionesTrigger:
-    'rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 data-[state=open]:bg-slate-100 data-[state=open]:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200 dark:data-[state=open]:bg-slate-700',
+    'flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 data-[state=open]:bg-slate-100 data-[state=open]:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200 dark:data-[state=open]:bg-slate-700',
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -124,25 +108,29 @@ const claveMes = (a: AbonoConInfo) => a.fecha_abono.substring(0, 7)
 function SeparadorMes({
   clave,
   porMes,
+  className,
 }: {
   clave: string
   porMes: EstadisticasAbonos['porMes']
+  className?: string
 }) {
   const g = porMes[clave]
   return (
-    <div className='flex items-center gap-2 bg-gradient-to-r from-violet-50 via-fuchsia-50/60 to-transparent px-4 py-1.5 text-xs dark:from-violet-500/10 dark:via-fuchsia-500/5'>
-      <CalendarDays className='h-3.5 w-3.5 text-violet-500 dark:text-violet-400' />
-      <span className='font-bold text-violet-700 dark:text-violet-300'>
+    <div
+      className={cn(
+        'flex flex-wrap items-baseline gap-x-2 text-[13px] tabular-nums text-slate-600 dark:text-slate-400',
+        className
+      )}
+    >
+      <span className='text-sm font-bold text-slate-900 dark:text-white'>
         {nombreMes(clave)}
       </span>
-      {g && (
-        <span className='text-slate-500 dark:text-slate-400'>
-          · {g.recibos} recibo{g.recibos !== 1 ? 's' : ''} ·{' '}
-          <span className='font-semibold tabular-nums text-emerald-600 dark:text-emerald-400'>
-            {formatCOP(g.monto)}
-          </span>
+      {g ? (
+        <span>
+          {g.monto > 0 ? `${formatCOP(g.monto)} en ` : ''}
+          {g.recibos} recibo{g.recibos !== 1 ? 's' : ''}
         </span>
-      )}
+      ) : null}
     </div>
   )
 }
@@ -165,144 +153,93 @@ export function aEditable(a: AbonoConInfo): AbonoParaEditar {
 // ── Celdas (compartidas por la tabla y las tarjetas móviles) ─────────────────
 function CeldaRecibo({ a }: { a: AbonoConInfo }) {
   return (
-    <span className={styles.recibo}>
-      {formatearNumeroRecibo(a.numero_recibo)}
-    </span>
-  )
-}
-
-function CeldaFecha({ a }: { a: AbonoConInfo }) {
-  return (
-    <span className='min-w-0'>
-      <span className='block whitespace-nowrap text-sm font-medium text-slate-800 dark:text-slate-200'>
-        {formatDateCompact(a.fecha_abono)}
+    <span
+      className='block whitespace-nowrap'
+      title={
+        a.registrado_por_nombre
+          ? `Registrado por ${a.registrado_por_nombre}`
+          : undefined
+      }
+    >
+      <span className={cn(styles.dato, 'tabular-nums')}>
+        {formatearNumeroRecibo(a.numero_recibo)}
       </span>
-      <span
-        className='block whitespace-nowrap text-[11px] text-slate-400 dark:text-slate-500'
-        title={
-          a.registrado_por_nombre ? `Por ${a.registrado_por_nombre}` : undefined
-        }
-      >
-        Reg. {formatDateCompact(a.fecha_creacion)}
+      <span className={styles.secundario}>
+        Registrado {formatDateCompact(a.fecha_creacion)}
       </span>
     </span>
   )
 }
 
 function CeldaCliente({ a }: { a: AbonoConInfo }) {
-  const nombre = formatNombreCompleto(
-    `${a.cliente.nombres} ${a.cliente.apellidos}`
-  )
-  const anulado = a.estado === 'Anulado'
-  return (
-    <span className='flex min-w-0 items-center gap-3'>
-      <span
-        aria-hidden
-        className={cn(
-          styles.avatar,
-          avatarGradient(a.cliente.id),
-          anulado && 'opacity-40 grayscale'
-        )}
-      >
-        {inicialesCliente(a.cliente)}
-      </span>
-      <span className='min-w-0'>
-        <span
-          className={cn(
-            styles.principal,
-            anulado && 'text-slate-400 line-through dark:text-slate-500'
-          )}
-          title={nombre}
-        >
-          {nombre}
-        </span>
-        <span className={styles.secundario}>
-          CC {formatDocumento(a.cliente.numero_documento)}
-        </span>
-      </span>
-    </span>
-  )
-}
-
-function CeldaVivienda({ a }: { a: AbonoConInfo }) {
   const codigo = codigoVivienda(a)
   return (
-    <span className='flex min-w-0 flex-col items-start gap-1'>
-      {codigo ? (
-        <span className={styles.chipVivienda}>
-          <Home className='h-3.5 w-3.5' />
-          {codigo}
+    <span className='flex min-w-0 items-center gap-3'>
+      <PlacaCasa>
+        {codigo || <Home className='h-4 w-4' aria-hidden />}
+      </PlacaCasa>
+      <span className='min-w-0'>
+        <span className={styles.principal}>
+          {formatNombreCompleto(`${a.cliente.nombres} ${a.cliente.apellidos}`)}
         </span>
-      ) : (
-        <span className={styles.vacio}>—</span>
-      )}
-      {a.proyecto.nombre && (
-        <span className='flex max-w-full items-center gap-1 truncate text-xs text-slate-500 dark:text-slate-400'>
-          <Building2 className='h-3 w-3 shrink-0 text-green-600 dark:text-green-400' />
-          <span className='truncate'>{toTitleCase(a.proyecto.nombre)}</span>
+        <span className={styles.secundario}>
+          {a.proyecto.nombre ? `${toTitleCase(a.proyecto.nombre)} · ` : ''}
+          CC{'\u00a0'}
+          {formatDocumento(a.cliente.numero_documento)}
         </span>
-      )}
+      </span>
     </span>
   )
 }
 
 function CeldaFuente({ a }: { a: AbonoConInfo }) {
-  const v = fuenteVisual(a.fuente_pago.tipo)
-  const Icono = v.icon
+  const { icon: Icono, tono } = fuenteVisual(a.fuente_pago.tipo)
+  const detalle = [a.fuente_pago.entidad, a.metodo_pago]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <span className='flex min-w-0 items-center gap-2.5'>
-      <span aria-hidden className={cn(styles.tile, v.gradient)}>
+      <span
+        aria-hidden
+        className={cn(
+          'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg',
+          ficha(tono)
+        )}
+      >
         <Icono className='h-4 w-4' />
       </span>
       <span className='min-w-0'>
-        <span className='block truncate text-sm font-medium text-slate-800 dark:text-slate-200'>
-          {a.fuente_pago.tipo}
-        </span>
-        {a.fuente_pago.entidad && (
-          <span className={cn('block truncate text-xs font-medium', v.text)}>
-            {a.fuente_pago.entidad}
-          </span>
-        )}
+        <span className={styles.dato}>{a.fuente_pago.tipo}</span>
+        {detalle ? <span className={styles.secundario}>{detalle}</span> : null}
       </span>
     </span>
   )
 }
 
-function CeldaMetodo({ a }: { a: AbonoConInfo }) {
-  if (!a.metodo_pago) return <span className={styles.vacio}>—</span>
-  const { icon: Icono, cls } = metodoVisual(a.metodo_pago)
-  return (
-    <Tooltip content={a.metodo_pago} delayDuration={100}>
-      <span aria-label={a.metodo_pago} className={cn(styles.metodo, cls)}>
-        <Icono className='h-4 w-4' />
-      </span>
-    </Tooltip>
-  )
-}
-
+/** El estado solo se nombra cuando el recibo no es válido */
 function CeldaMonto({ a }: { a: AbonoConInfo }) {
   const estado = estadoVisibleAbono(a)
   const cfg = ABONO_ESTADO_BADGE[estado]
-  const Icono = cfg.icon
   return (
-    <span className='flex flex-col items-end gap-1'>
+    <span className='flex flex-shrink-0 flex-col items-end gap-1'>
       <span
         className={cn(
           'whitespace-nowrap text-sm font-bold tabular-nums',
-          estado === 'Activo' && 'text-emerald-600 dark:text-emerald-400',
-          estado === 'Anulado' &&
-            'text-slate-400 line-through dark:text-slate-500',
-          estado === 'Renuncia' && 'text-slate-500 dark:text-slate-400'
+          estado === 'Anulado'
+            ? 'text-slate-500 line-through dark:text-slate-400'
+            : 'text-slate-900 dark:text-white'
         )}
       >
         {formatCOP(Number(a.monto))}
       </span>
-      {estado !== 'Activo' && (
-        <span className={cn(styles.badge, cfg.badge)}>
-          <Icono className='h-3 w-3' />
-          {cfg.label}
-        </span>
-      )}
+      {estado !== 'Activo' ? (
+        <InsigniaEstado
+          label={cfg.label}
+          icon={cfg.icon}
+          gradient={cfg.gradient}
+          badge={cfg.badge}
+        />
+      ) : null}
     </span>
   )
 }
@@ -343,7 +280,7 @@ function MenuAcciones({
             aria-label={`Acciones para el recibo ${a.numero_recibo}`}
             className={styles.accionesTrigger}
           >
-            <MoreHorizontal className='h-4 w-4' />
+            <MoreHorizontal className='h-5 w-5' />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-44'>
@@ -388,60 +325,43 @@ export function AbonosTabla({
 
   const columns: ColumnDef<AbonoConInfo>[] = [
     {
+      id: 'fecha',
+      header: 'Fecha',
+      size: 130,
+      accessorFn: row => row.fecha_abono,
+      sortDescFirst: true,
+      cell: ({ row }) => (
+        <span className={cn(styles.dato, 'whitespace-nowrap tabular-nums')}>
+          {formatDateCompact(row.original.fecha_abono)}
+        </span>
+      ),
+    },
+    {
+      id: 'cliente',
+      header: 'Cliente',
+      size: 320,
+      accessorFn: row => `${row.cliente.nombres} ${row.cliente.apellidos}`,
+      cell: ({ row }) => <CeldaCliente a={row.original} />,
+    },
+    {
+      id: 'fuente',
+      header: 'Fuente',
+      size: 280,
+      accessorFn: row => row.fuente_pago.tipo,
+      cell: ({ row }) => <CeldaFuente a={row.original} />,
+    },
+    {
       id: 'recibo',
       header: 'Recibo',
-      size: 130,
+      size: 180,
       accessorFn: row => numeroRecibo(row.numero_recibo),
       sortDescFirst: true,
       cell: ({ row }) => <CeldaRecibo a={row.original} />,
     },
     {
-      id: 'fecha',
-      header: 'Fecha',
-      size: 120,
-      accessorFn: row => row.fecha_abono,
-      sortDescFirst: true,
-      cell: ({ row }) => <CeldaFecha a={row.original} />,
-    },
-    {
-      id: 'cliente',
-      header: 'Cliente',
-      size: 240,
-      accessorFn: row => `${row.cliente.nombres} ${row.cliente.apellidos}`,
-      cell: ({ row }) => <CeldaCliente a={row.original} />,
-    },
-    {
-      id: 'vivienda',
-      header: 'Vivienda',
-      size: 160,
-      accessorFn: row => codigoVivienda(row),
-      sortingFn: (a, b) =>
-        codigoVivienda(a.original).localeCompare(
-          codigoVivienda(b.original),
-          undefined,
-          { numeric: true }
-        ),
-      cell: ({ row }) => <CeldaVivienda a={row.original} />,
-    },
-    {
-      id: 'fuente',
-      header: 'Fuente',
-      size: 220,
-      accessorFn: row => row.fuente_pago.tipo,
-      cell: ({ row }) => <CeldaFuente a={row.original} />,
-    },
-    {
-      id: 'metodo',
-      header: 'Método',
-      size: 80,
-      meta: { align: 'center' },
-      accessorFn: row => row.metodo_pago ?? '',
-      cell: ({ row }) => <CeldaMetodo a={row.original} />,
-    },
-    {
       id: 'monto',
       header: 'Monto',
-      size: 150,
+      size: 160,
       accessorFn: row => Number(row.monto),
       sortDescFirst: true,
       meta: { align: 'right' },
@@ -466,61 +386,55 @@ export function AbonosTabla({
 
   return (
     <>
-      {/* Móvil: tarjetas apiladas */}
-      <ul className='space-y-3 md:hidden'>
+      {/* Móvil y tablet: tarjetas apiladas */}
+      <ul className='space-y-3 lg:hidden'>
         {abonosMovil.map((a, idx) => (
-          <li key={a.id}>
-            {(idx === 0 || claveMes(abonosMovil[idx - 1]) !== claveMes(a)) && (
-              <div className='mb-2 overflow-hidden rounded-xl'>
-                <SeparadorMes clave={claveMes(a)} porMes={porMes} />
-              </div>
-            )}
-            <div
-              role='button'
-              tabIndex={0}
-              onClick={() => onAbonoClick(a)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  onAbonoClick(a)
-                }
-              }}
-              className='rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 active:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/60 dark:active:bg-slate-700/40'
-            >
+          <Fragment key={a.id}>
+            {idx === 0 || claveMes(abonosMovil[idx - 1]) !== claveMes(a) ? (
+              <li className={cn(idx > 0 && 'pt-3')}>
+                <SeparadorMes
+                  clave={claveMes(a)}
+                  porMes={porMes}
+                  className='px-1'
+                />
+              </li>
+            ) : null}
+            <TarjetaLista onAbrir={() => onAbonoClick(a)}>
               <div className='flex items-start justify-between gap-2'>
-                <div className='flex items-center gap-2'>
-                  <CeldaRecibo a={a} />
-                  <span className='text-xs text-slate-500 dark:text-slate-400'>
-                    {formatDateCompact(a.fecha_abono)}
-                  </span>
-                </div>
+                <CeldaCliente a={a} />
                 <MenuAcciones a={a} {...accionesProps} />
               </div>
-              <div className='mt-3 flex items-start justify-between gap-3'>
-                <CeldaCliente a={a} />
+              <div className='flex items-start justify-between gap-3'>
+                <CeldaFuente a={a} />
                 <CeldaMonto a={a} />
               </div>
-              <div className='mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-slate-100 pt-3 dark:border-slate-700/60'>
-                <CeldaFuente a={a} />
-                <CeldaVivienda a={a} />
-              </div>
-            </div>
-          </li>
+              <p className='text-xs tabular-nums text-slate-600 dark:text-slate-400'>
+                Pagado {formatDateCompact(a.fecha_abono)} ·{' '}
+                {formatearNumeroRecibo(a.numero_recibo)}
+              </p>
+            </TarjetaLista>
+          </Fragment>
         ))}
       </ul>
 
       {/* Escritorio: tabla */}
-      <div className='hidden md:block'>
+      <div className='hidden lg:block'>
         <DataTable
           columns={columns}
           data={abonos}
           initialSorting={ORDEN_INICIAL}
           onRowClick={onAbonoClick}
-          variant='clean'
+          variant='marca'
           rowGroups={{
             columnas: ['fecha'],
             clave: claveMes,
-            render: clave => <SeparadorMes clave={clave} porMes={porMes} />,
+            render: clave => (
+              <SeparadorMes
+                clave={clave}
+                porMes={porMes}
+                className='bg-slate-100 px-6 py-2 dark:bg-slate-700/40'
+              />
+            ),
           }}
         />
       </div>

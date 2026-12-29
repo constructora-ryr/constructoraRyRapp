@@ -51,38 +51,37 @@ const CONFETTI_COLORS = [
 // ─────────────────────────────────────────────────────────────────────────────
 const s = {
   overlay:
-    'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4',
+    'fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4',
   container:
-    'relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-900 shadow-2xl border border-gray-200 dark:border-gray-700',
+    'relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700',
   header:
-    'sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 dark:from-red-700 dark:via-rose-700 dark:to-pink-800 text-white rounded-t-2xl',
+    'sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] text-white rounded-t-2xl',
   headerTitle: 'text-lg font-bold flex items-center gap-2',
   closeBtn: 'p-1.5 rounded-lg hover:bg-white/20 transition-colors',
   body: 'px-5 py-4 space-y-4',
   footer:
-    'sticky bottom-0 px-5 py-3 bg-gray-50 dark:bg-gray-800/80 border-t border-gray-200 dark:border-gray-700 rounded-b-2xl flex items-center justify-between',
-  label:
-    'block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1',
+    'sticky bottom-0 px-5 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 rounded-b-2xl flex items-center justify-between',
+  label: 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1',
   input:
-    'w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none transition-all',
+    'w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none transition-all',
   textarea:
-    'w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none transition-all resize-none',
-  charCount: 'text-right text-xs text-gray-400 mt-0.5',
+    'w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none transition-all resize-none',
+  charCount: 'text-right text-xs text-slate-400 mt-0.5',
   errorBox:
     'flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300',
   warningBox:
     'flex items-start gap-2 p-3 rounded-lg bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 text-sm text-yellow-700 dark:text-yellow-300',
   infoRow: 'flex items-center gap-2 py-1.5',
-  infoIcon: 'w-4 h-4 text-gray-400 flex-shrink-0',
-  infoLabel: 'text-xs text-gray-500 dark:text-gray-400 min-w-[80px]',
-  infoValue: 'text-sm font-semibold text-gray-900 dark:text-white',
+  infoIcon: 'w-4 h-4 text-slate-400 flex-shrink-0',
+  infoLabel: 'text-xs text-slate-500 dark:text-slate-400 min-w-[80px]',
+  infoValue: 'text-sm font-semibold text-slate-900 dark:text-white',
   btnPrimary:
-    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 dark:from-red-700 dark:via-rose-700 dark:to-pink-800 text-white text-sm font-semibold hover:from-red-700 hover:via-rose-700 hover:to-pink-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg',
+    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c62828] hover:bg-[#a81f22] text-white text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg',
   btnSecondary:
-    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-all',
+    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-600 transition-all',
   stepIndicator: 'flex items-center gap-2 text-xs text-white/80',
   uploadZone:
-    'flex flex-col items-center justify-center p-4 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-red-400 dark:hover:border-red-500 transition-colors cursor-pointer bg-gray-50 dark:bg-gray-800/50',
+    'flex flex-col items-center justify-center p-4 rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-red-400 dark:hover:border-red-500 transition-colors cursor-pointer bg-slate-50 dark:bg-slate-800/50',
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -271,11 +270,11 @@ export function RegistrarRenunciaModal({
                 >
                   <Loader2 className='h-10 w-10 text-red-500' />
                 </motion.div>
-                <p className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                <p className='text-sm font-medium text-slate-700 dark:text-slate-300'>
                   Se está registrando la renuncia del cliente...
                 </p>
                 <div className='flex flex-col items-center gap-1'>
-                  <p className='text-xs text-gray-500 dark:text-gray-400'>
+                  <p className='text-xs text-slate-500 dark:text-slate-400'>
                     Ejecutando cascada de actualizaciones
                   </p>
                   <div className='mt-1 flex items-center gap-1.5'>
@@ -349,7 +348,7 @@ export function RegistrarRenunciaModal({
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 300, delay: 0.1 }}
                 >
-                  <div className='flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-green-400 to-emerald-600 shadow-xl shadow-green-500/30'>
+                  <div className='flex h-20 w-20 items-center justify-center rounded-full bg-zinc-900 shadow-xl dark:bg-slate-700'>
                     <CheckCircle className='h-10 w-10 text-white' />
                   </div>
                 </motion.div>
@@ -359,10 +358,10 @@ export function RegistrarRenunciaModal({
                   transition={{ delay: 0.3 }}
                   className='mt-6 text-center'
                 >
-                  <h3 className='mb-1 text-xl font-bold text-gray-900 dark:text-white'>
+                  <h3 className='mb-1 text-xl font-bold text-slate-900 dark:text-white'>
                     Renuncia Registrada Exitosamente
                   </h3>
-                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                  <p className='text-sm text-slate-600 dark:text-slate-400'>
                     {montoADevolver > 0
                       ? `Devolución pendiente: ${formatCOP(montoADevolver)}`
                       : 'Sin devolución requerida — renuncia cerrada automáticamente.'}
@@ -372,7 +371,7 @@ export function RegistrarRenunciaModal({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.8 }}
-                  className='mt-5 flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 dark:border-gray-700 dark:bg-gray-800'
+                  className='mt-5 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-4 py-2 dark:border-slate-700 dark:bg-slate-800'
                 >
                   <motion.div
                     animate={{ rotate: 360 }}
@@ -382,9 +381,9 @@ export function RegistrarRenunciaModal({
                       ease: 'linear',
                     }}
                   >
-                    <Loader2 className='h-3.5 w-3.5 text-gray-400' />
+                    <Loader2 className='h-3.5 w-3.5 text-slate-400' />
                   </motion.div>
-                  <span className='text-xs text-gray-500 dark:text-gray-400'>
+                  <span className='text-xs text-slate-500 dark:text-slate-400'>
                     Redirigiendo al módulo de renuncias...
                   </span>
                 </motion.div>
@@ -442,7 +441,7 @@ export function RegistrarRenunciaModal({
                   className={s.body}
                 >
                   {/* Info negociación */}
-                  <div className='space-y-1 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50'>
+                  <div className='space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50'>
                     <div className={s.infoRow}>
                       <User className={s.infoIcon} />
                       <span className={s.infoLabel}>Cliente:</span>
@@ -485,8 +484,8 @@ export function RegistrarRenunciaModal({
                   </div>
 
                   {/* Retención */}
-                  <div className='space-y-3 rounded-lg border-2 border-dashed border-gray-200 p-3 dark:border-gray-700'>
-                    <p className='flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400'>
+                  <div className='space-y-3 rounded-lg border-2 border-dashed border-slate-200 p-3 dark:border-slate-700'>
+                    <p className='flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400'>
                       <Shield className='h-3.5 w-3.5' />
                       Retención (opcional)
                     </p>
@@ -532,7 +531,7 @@ export function RegistrarRenunciaModal({
                   <div>
                     <label className={s.label}>
                       Formulario de renuncia{' '}
-                      <span className='font-normal normal-case text-gray-400'>
+                      <span className='font-normal normal-case text-slate-400'>
                         (opcional)
                       </span>
                     </label>
@@ -573,11 +572,11 @@ export function RegistrarRenunciaModal({
                             fileInputRef.current?.click()
                         }}
                       >
-                        <Upload className='mb-1 h-6 w-6 text-gray-400' />
-                        <p className='text-xs text-gray-500 dark:text-gray-400'>
+                        <Upload className='mb-1 h-6 w-6 text-slate-400' />
+                        <p className='text-xs text-slate-500 dark:text-slate-400'>
                           Adjuntar formulario diligenciado
                         </p>
-                        <p className='mt-0.5 text-[10px] text-gray-400 dark:text-gray-500'>
+                        <p className='mt-0.5 text-xs text-slate-400 dark:text-slate-500'>
                           PDF, PNG, JPG (máx 10 MB)
                         </p>
                       </div>
@@ -587,10 +586,10 @@ export function RegistrarRenunciaModal({
                   {/* Resumen financiero */}
                   <div className='space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950/20'>
                     <div className='flex justify-between text-sm'>
-                      <span className='text-gray-600 dark:text-gray-400'>
+                      <span className='text-slate-600 dark:text-slate-400'>
                         Total Abonado a la fecha:
                       </span>
-                      <span className='font-semibold text-gray-900 dark:text-white'>
+                      <span className='font-semibold text-slate-900 dark:text-white'>
                         {formatCOP(totalAbonado)}
                       </span>
                     </div>
@@ -605,7 +604,7 @@ export function RegistrarRenunciaModal({
                       </div>
                     ) : null}
                     <div className='mt-1 flex justify-between border-t border-red-200 pt-1 text-sm font-bold dark:border-red-800'>
-                      <span className='text-gray-900 dark:text-white'>
+                      <span className='text-slate-900 dark:text-white'>
                         A devolver:
                       </span>
                       <span className='text-red-700 dark:text-red-300'>
@@ -635,11 +634,11 @@ export function RegistrarRenunciaModal({
                   </div>
 
                   {/* Efectos cascada */}
-                  <div className='rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50'>
-                    <p className='mb-2 text-xs font-semibold text-gray-700 dark:text-gray-300'>
+                  <div className='rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50'>
+                    <p className='mb-2 text-xs font-semibold text-slate-700 dark:text-slate-300'>
                       Esta acción ejecutará automáticamente:
                     </p>
-                    <ul className='space-y-1.5 text-xs text-gray-600 dark:text-gray-400'>
+                    <ul className='space-y-1.5 text-xs text-slate-600 dark:text-slate-400'>
                       <li className='flex items-center gap-2'>
                         <span className='h-1.5 w-1.5 rounded-full bg-red-500' />
                         Negociación →{' '}
@@ -655,12 +654,12 @@ export function RegistrarRenunciaModal({
                         </span>
                       </li>
                       <li className='flex items-center gap-2'>
-                        <span className='h-1.5 w-1.5 rounded-full bg-gray-400' />
+                        <span className='h-1.5 w-1.5 rounded-full bg-slate-400' />
                         Fuentes de pago →{' '}
                         <span className='font-semibold'>Inactivas</span>
                       </li>
                       <li className='flex items-center gap-2'>
-                        <span className='h-1.5 w-1.5 rounded-full bg-blue-500' />
+                        <span className='h-1.5 w-1.5 rounded-full bg-[#c62828]' />
                         Snapshots guardados para auditoría
                       </li>
                     </ul>
@@ -668,11 +667,11 @@ export function RegistrarRenunciaModal({
 
                   {/* Resumen */}
                   <div className='space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950/20'>
-                    <p className='mb-2 text-xs font-semibold text-gray-700 dark:text-gray-300'>
+                    <p className='mb-2 text-xs font-semibold text-slate-700 dark:text-slate-300'>
                       Resumen financiero:
                     </p>
                     <div className='flex justify-between text-sm'>
-                      <span className='text-gray-600 dark:text-gray-400'>
+                      <span className='text-slate-600 dark:text-slate-400'>
                         Total Abonado:
                       </span>
                       <span className='font-semibold'>

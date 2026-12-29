@@ -20,22 +20,22 @@ export function BadgeEstadoProceso({
 }: BadgeEstadoProcesoProps) {
   const configs = {
     Completado: {
-      color: 'bg-green-100 text-green-700 border-green-200',
+      color: 'text-emerald-700 dark:text-emerald-400',
       icon: CheckCircle2,
       label: 'Completado',
     },
     'En Proceso': {
-      color: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+      color: 'text-amber-800 dark:text-amber-300',
       icon: Clock,
-      label: 'En Proceso',
+      label: 'En proceso',
     },
     Pendiente: {
-      color: 'bg-gray-100 text-gray-600 border-gray-200',
+      color: 'text-slate-600 dark:text-slate-300',
       icon: Upload,
       label: 'Pendiente',
     },
     Omitido: {
-      color: 'bg-gray-100 text-gray-500 border-gray-200',
+      color: 'text-slate-500 dark:text-slate-400',
       icon: Upload,
       label: 'Omitido',
     },
@@ -46,10 +46,10 @@ export function BadgeEstadoProceso({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${config.color} ${className} `}
+      className={`inline-flex items-center gap-1.5 text-sm font-medium ${config.color} ${className} `}
       title={`Paso ${config.label.toLowerCase()}`}
     >
-      <Icon className='h-3 w-3' />
+      <Icon className='h-4 w-4' />
       {config.label}
     </span>
   )

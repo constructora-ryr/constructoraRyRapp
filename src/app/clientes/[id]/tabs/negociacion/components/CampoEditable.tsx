@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Chip con un valor que se puede editar en línea (lápiz → input → Guardar).
+ * Valor que se puede editar en línea (lápiz → input → Guardar).
  * Maneja su propio estado de edición y guardado: reemplaza los pares
  * editando/valor/guardando que vivían en la pestaña Negociación.
  */
@@ -11,14 +11,10 @@ import { useState, type ReactNode } from 'react'
 import { Check, Loader2, Pencil, X } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { cn } from '@/shared/utils/helpers'
-
 interface CampoEditableProps {
-  /** Contenido del chip en modo lectura */
+  /** Contenido en modo lectura */
   children: ReactNode
-  /** Clases del chip (color) */
-  chipClassName: string
-  /** Si es false, solo se muestra el chip */
+  /** Si es false, solo se muestra el valor */
   editable: boolean
   tipo: 'date' | 'dinero'
   /** Valor con el que arranca el input (YYYY-MM-DD o número en texto) */
@@ -30,7 +26,6 @@ interface CampoEditableProps {
 
 export function CampoEditable({
   children,
-  chipClassName,
   editable,
   tipo,
   valorInicial,
@@ -83,14 +78,14 @@ export function CampoEditable({
             if (e.key === 'Enter') void guardar()
             if (e.key === 'Escape') setEditando(false)
           }}
-          className='h-9 w-40 rounded-lg border-2 border-cyan-400 bg-white px-2 text-sm font-medium tabular-nums text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 dark:border-cyan-600 dark:bg-slate-900 dark:text-slate-100 sm:h-8 sm:text-xs'
+          className='h-10 w-40 rounded-lg border border-slate-400 bg-white px-2.5 text-[15px] font-medium tabular-nums text-slate-900 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/25 dark:border-slate-500 dark:bg-slate-900 dark:text-white'
         />
         <button
           type='button'
           onClick={() => void guardar()}
           disabled={guardando}
           aria-label='Guardar'
-          className='flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-600 text-white hover:bg-cyan-700 disabled:opacity-50 sm:h-8 sm:w-8'
+          className='flex h-10 w-10 items-center justify-center rounded-lg bg-[#c62828] text-white hover:bg-[#a81f22] disabled:opacity-50'
         >
           {guardando ? (
             <Loader2 className='h-4 w-4 animate-spin' />
@@ -103,7 +98,7 @@ export function CampoEditable({
           onClick={() => setEditando(false)}
           disabled={guardando}
           aria-label='Cancelar'
-          className='flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 sm:h-8 sm:w-8'
+          className='flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
         >
           <X className='h-4 w-4' />
         </button>
@@ -113,14 +108,7 @@ export function CampoEditable({
 
   return (
     <span className='inline-flex items-center gap-1'>
-      <span
-        className={cn(
-          'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset',
-          chipClassName
-        )}
-      >
-        {children}
-      </span>
+      <span className='tabular-nums'>{children}</span>
       {editable && (
         <button
           type='button'
@@ -130,7 +118,7 @@ export function CampoEditable({
             setValor(valorInicial)
             setEditando(true)
           }}
-          className='flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-slate-100 hover:text-cyan-600 dark:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-cyan-400 sm:h-7 sm:w-7'
+          className='relative flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition-colors before:absolute before:-inset-2 hover:bg-slate-100 hover:text-[#c62828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white'
         >
           <Pencil className='h-3.5 w-3.5' />
         </button>

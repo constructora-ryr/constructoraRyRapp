@@ -1,18 +1,16 @@
 ﻿'use client'
 
 import { motion } from 'framer-motion'
-import { Home, Plus } from 'lucide-react'
+import { Home } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { useRouter } from 'next/navigation'
 
 import { construirURLVivienda, getShortId } from '@/lib/utils/slug.utils'
 import {
-  BotonPrincipal,
-  EstadoFiltroTabs,
-  ListPageHeader,
+  CabeceraLista,
+  ListaSkeleton,
   ListSearchToolbar,
-  PanelFiltros,
   type EstadoFiltroOpcion,
 } from '@/shared/components/list-page'
 import {
@@ -29,7 +27,6 @@ import type { Vivienda } from '../types'
 
 // EditarViviendaModal deprecated — edición en página propia /viviendas/[slug]/editar
 import { ViviendasEmpty } from './viviendas-empty'
-import { ViviendasSkeleton } from './viviendas-skeleton'
 import { ViviendasTabla } from './ViviendasTabla'
 
 /**
@@ -186,35 +183,22 @@ export function ViviendasPageMain({
         transition={{ duration: 0.15 }}
         className={styles.container.content}
       >
-        <ListPageHeader
-          icon={Home}
-          modulo='/viviendas'
-          title='Viviendas'
-          count={cargando ? null : estadisticas.total}
-          subtitle='Inventario de casas y estado de cada unidad'
-          actions={
-            canCreate ? (
-              <BotonPrincipal
-                modulo='/viviendas'
-                icon={Plus}
-                onClick={() => router.push('/viviendas/nueva')}
-              >
-                Nueva vivienda
-              </BotonPrincipal>
-            ) : undefined
+        <CabeceraLista
+          titulo='Viviendas'
+          subtitulo='Inventario de casas y estado de cada unidad'
+          accion={
+            canCreate
+              ? {
+                  label: 'Nueva vivienda',
+                  onClick: () => router.push('/viviendas/nueva'),
+                }
+              : undefined
           }
-        />
-
-        <PanelFiltros
-          pestanas={
-            <EstadoFiltroTabs
-              ariaLabel='Filtrar viviendas por estado'
-              opciones={opcionesEstado}
-              seleccionado={filtros.estado || 'Todos'}
-              onSeleccionar={v =>
-                actualizarFiltros({ estado: v === 'Todos' ? '' : v })
-              }
-            />
+          ariaLabel='Filtrar viviendas por estado'
+          opciones={opcionesEstado}
+          seleccionado={filtros.estado || 'Todos'}
+          onSeleccionar={v =>
+            actualizarFiltros({ estado: v === 'Todos' ? '' : v })
           }
         >
           <ListSearchToolbar
@@ -233,11 +217,11 @@ export function ViviendasPageMain({
               />
             )}
           </ListSearchToolbar>
-        </PanelFiltros>
+        </CabeceraLista>
 
         {/* Contenido Principal */}
         {cargando ? (
-          <ViviendasSkeleton />
+          <ListaSkeleton />
         ) : viviendasFiltradas.length === 0 ? (
           filtros.search ||
           filtros.estado ||

@@ -51,7 +51,7 @@ export function FechasInputs({
     <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
       <div>
         <label htmlFor='doc-fecha' className={s.etiqueta}>
-          <CalendarDays className='h-3.5 w-3.5 text-blue-500' />
+          <CalendarDays className='h-4 w-4 text-slate-500 dark:text-slate-400' />
           Fecha del documento
         </label>
         <input
@@ -67,7 +67,7 @@ export function FechasInputs({
         />
         {errors.fecha_documento ? (
           <p className={s.error}>
-            <AlertCircle className='h-3 w-3 flex-shrink-0' />
+            <AlertCircle className='h-4 w-4 flex-shrink-0' />
             {errors.fecha_documento.message}
           </p>
         ) : (
@@ -77,7 +77,7 @@ export function FechasInputs({
 
       <div>
         <label htmlFor='doc-vencimiento' className={s.etiqueta}>
-          <CalendarClock className='h-3.5 w-3.5 text-orange-500' />
+          <CalendarClock className='h-4 w-4 text-slate-500 dark:text-slate-400' />
           Vencimiento
         </label>
         <input
@@ -94,7 +94,7 @@ export function FechasInputs({
         />
         {errors.fecha_vencimiento ? (
           <p className={s.error}>
-            <AlertCircle className='h-3 w-3 flex-shrink-0' />
+            <AlertCircle className='h-4 w-4 flex-shrink-0' />
             {errors.fecha_vencimiento.message}
           </p>
         ) : (

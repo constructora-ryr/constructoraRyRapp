@@ -23,7 +23,6 @@ export function ViviendasEmpty({ onCrear }: ViviendasEmptyProps) {
         onClick: onCrear,
         icon: Plus,
       }}
-      moduleName='viviendas'
     />
   )
 }

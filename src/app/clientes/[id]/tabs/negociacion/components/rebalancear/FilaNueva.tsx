@@ -65,20 +65,20 @@ export function FilaNueva({
         {/* Fila principal: nombre + monto + botón eliminar */}
         <div className='flex items-center gap-2'>
           {/* Nombre de la fuente */}
-          <p className='flex-1 text-sm font-semibold leading-snug text-gray-900 dark:text-white'>
+          <p className='flex-1 text-sm font-semibold leading-snug text-slate-900 dark:text-white'>
             {fuente.tipo}
           </p>
 
           {/* Etiqueta de capital (solo crédito) */}
           {esCredito ? (
-            <span className='text-[10px] font-medium text-gray-500 dark:text-gray-400'>
+            <span className='text-xs font-medium text-slate-500 dark:text-slate-400'>
               Capital
             </span>
           ) : null}
 
           {/* Input de monto */}
           <div className='flex flex-shrink-0 items-center gap-1'>
-            <span className='text-xs font-medium text-gray-400 dark:text-gray-500'>
+            <span className='text-xs font-medium text-slate-400 dark:text-slate-500'>
               $
             </span>
             <input
@@ -86,10 +86,10 @@ export function FilaNueva({
               inputMode='numeric'
               value={inputValue}
               onChange={e => handleChange(e.target.value)}
-              className={`w-32 rounded-lg border px-2.5 py-1.5 text-right text-sm font-semibold tabular-nums text-gray-900 focus:outline-none focus:ring-2 dark:text-white ${
+              className={`w-32 rounded-lg border px-2.5 py-1.5 text-right text-sm font-semibold tabular-nums text-slate-900 focus:outline-none focus:ring-2 dark:text-white ${
                 hasError
                   ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-500/20 dark:border-red-600 dark:bg-red-900/20'
-                  : 'border-emerald-200 bg-white focus:border-cyan-500 focus:ring-cyan-500/20 dark:border-emerald-800/60 dark:bg-gray-700/60'
+                  : 'border-emerald-200 bg-white focus:border-[#c62828] focus:ring-[#c62828]/20 dark:border-emerald-800/60 dark:bg-slate-700/60'
               }`}
               placeholder='0'
             />
@@ -107,7 +107,7 @@ export function FilaNueva({
 
         {/* Nota para crédito con plan de cuotas */}
         {esCredito ? (
-          <p className='mt-1.5 flex items-start gap-1.5 text-xs text-blue-600 dark:text-blue-400'>
+          <p className='mt-1.5 flex items-start gap-1.5 text-xs text-slate-700 dark:text-slate-200'>
             <Info className='mt-0.5 h-3 w-3 flex-shrink-0' />
             El plan de cuotas se configura después de guardar
           </p>
@@ -120,10 +120,10 @@ export function FilaNueva({
               <FormSelect
                 value={fuente.entidad}
                 onChange={e => onChange(index, 'entidad', e.target.value)}
-                className={`w-full rounded-lg border px-2.5 py-1.5 text-xs text-gray-700 focus:border-cyan-500 focus:outline-none dark:text-gray-300 ${
+                className={`w-full rounded-lg border px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#c62828] focus:outline-none dark:text-slate-300 ${
                   hasEntidadError
                     ? 'border-red-400 bg-red-50 dark:border-red-600 dark:bg-red-900/20'
-                    : 'border-gray-200 bg-white dark:border-gray-600 dark:bg-gray-700/60'
+                    : 'border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-700/60'
                 }`}
               >
                 <option value=''>Seleccionar entidad financiera... *</option>
@@ -139,7 +139,7 @@ export function FilaNueva({
                 placeholder='Nombre de la entidad (opcional)'
                 value={fuente.entidad}
                 onChange={e => onChange(index, 'entidad', e.target.value)}
-                className='w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-700 placeholder:text-gray-400 focus:border-cyan-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700/60 dark:text-gray-300 dark:placeholder:text-gray-500'
+                className='w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-[#c62828] focus:outline-none dark:border-slate-600 dark:bg-slate-700/60 dark:text-slate-300 dark:placeholder:text-slate-500'
               />
             )}
           </div>

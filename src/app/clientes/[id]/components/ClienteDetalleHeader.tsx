@@ -1,29 +1,35 @@
 'use client'
 
 /**
- * Encabezado del detalle de cliente (EncabezadoDetalle): avatar del estado,
- * nombre con su estado, documento copiable, vivienda y proyecto, cifras de
- * la negociación y acciones.
+ * Encabezado del detalle de cliente (EncabezadoDetalle): nombre con su estado,
+ * documento copiable, vivienda y proyecto, acciones y el estado de cuenta de
+ * la negociación vigente (valor, abonado, saldo y avance).
  */
 
 import type { ReactNode } from 'react'
 
-import { Building2, Copy, Home, Pencil, Trash2 } from 'lucide-react'
+import { Building2, Copy, Home, Pencil, Receipt, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { formatearDocumentoCompleto } from '@/lib/utils/documento.utils'
+import { getShortId } from '@/lib/utils/slug.utils'
 import { formatNombreCompleto } from '@/lib/utils/string.utils'
 import type { Cliente, Negociacion } from '@/modules/clientes/types'
 import {
+  type AvanceDetalle,
   ChipDato,
   type CifraDetalle,
   EncabezadoDetalle,
+  PlacaDetalle,
+} from '@/shared/components/detalle'
+import {
+  BotonIcono,
+  BotonSecundario,
+  formatCOP,
   InsigniaEstado,
-} from '@/shared/components/detalle/EncabezadoDetalle'
-import { BotonIcono, formatCOP } from '@/shared/components/list-page'
+} from '@/shared/components/list-page'
 import { Tooltip } from '@/shared/components/ui/Tooltip'
 import { CLIENTE_ESTADO_BADGE } from '@/shared/config/estados.colors'
-import { cn } from '@/shared/utils/helpers'
 
 import { useResumenNegociacion } from '../tabs/general/hooks/useResumenNegociacion'
 
@@ -33,8 +39,10 @@ interface ClienteDetalleHeaderProps {
   estado: string
   /** Negociación vigente (activa o completada), si hay */
   negociacion: Negociacion | null
-  /** Botones principales (asignar vivienda, reactivar, registrar abono…) */
+  /** Botones principales (asignar vivienda, reactivar) */
   acciones?: ReactNode
+  /** Muestra el acceso a los abonos del cliente */
+  canVerAbonos?: boolean
   onEditar?: () => void
   onEliminar?: () => void
   /** Motivo por el que no se puede eliminar (deshabilita el botón) */
@@ -44,37 +52,58 @@ interface ClienteDetalleHeaderProps {
 const iniciales = (c: Cliente) =>
   `${c.nombres?.trim()[0] ?? ''}${c.apellidos?.trim()[0] ?? ''}`.toUpperCase()
 
-/** Cifras de la negociación (hook aparte: solo se calcula si hay negociación) */
-function useCifrasNegociacion(negociacion: Negociacion): CifraDetalle[] {
+interface EstadoDeCuenta {
+  cifras: CifraDetalle[]
+  avance: AvanceDetalle
+}
+
+/** Los mismos totales que la pestaña Negociación (useResumenNegociacion) */
+function useEstadoDeCuenta(negociacion: Negociacion): EstadoDeCuenta {
   const {
     totalComprometido,
     valorVivienda,
     interesesTotales,
+    totalAbonado,
     saldo,
     pctPagado,
   } = useResumenNegociacion({ negociacion })
-  const total = interesesTotales > 0 ? totalComprometido : valorVivienda
-  return [
-    { label: 'Valor total', valor: formatCOP(total) },
-    saldo <= 0
-      ? { label: 'Estado de pago', valor: 'Pagada', tono: 'ok' }
-      : {
-          label: `Saldo · ${Math.round(pctPagado)}% pagado`,
-          valor: formatCOP(saldo),
-          tono: 'pendiente',
-        },
-  ]
+  const conIntereses = interesesTotales > 0
+  const pagada = pctPagado >= 100 || saldo <= 0
+  // 100 % solo si de verdad no queda saldo
+  const pct = pagada ? 100 : Math.min(Math.round(pctPagado), 99)
+  return {
+    cifras: [
+      {
+        label: conIntereses ? 'Total a pagar' : 'Valor total',
+        valor: formatCOP(conIntereses ? totalComprometido : valorVivienda),
+      },
+      { label: 'Abonado', valor: formatCOP(totalAbonado), tono: 'ok' },
+      {
+        label: 'Saldo',
+        valor: formatCOP(Math.max(0, saldo)),
+        tono: pagada ? 'ok' : 'pendiente',
+        destacada: true,
+      },
+    ],
+    avance: {
+      porcentaje: pct,
+      texto: pagada ? 'Pagada por completo' : `${pct}% pagado`,
+      detalle: conIntereses
+        ? `Vivienda ${formatCOP(valorVivienda)} + intereses`
+        : undefined,
+    },
+  }
 }
 
 /** Puente: el hook solo se monta cuando hay negociación con valores */
-function ConCifras({
+function ConEstadoDeCuenta({
   negociacion,
   children,
 }: {
   negociacion: Negociacion
-  children: (cifras: CifraDetalle[]) => ReactNode
+  children: (cuenta: EstadoDeCuenta) => ReactNode
 }) {
-  return <>{children(useCifrasNegociacion(negociacion))}</>
+  return <>{children(useEstadoDeCuenta(negociacion))}</>
 }
 
 export function ClienteDetalleHeader({
@@ -82,13 +111,13 @@ export function ClienteDetalleHeader({
   estado,
   negociacion,
   acciones,
+  canVerAbonos = false,
   onEditar,
   onEliminar,
   motivoNoEliminar,
 }: ClienteDetalleHeaderProps) {
   const nombre = formatNombreCompleto(cliente.nombre_completo)
   const cfg = CLIENTE_ESTADO_BADGE[estado] ?? CLIENTE_ESTADO_BADGE.Interesado
-  const EstadoIcono = cfg.icon
 
   const vivienda = negociacion?.viviendas
   const codigoVivienda = vivienda
@@ -105,36 +134,18 @@ export function ClienteDetalleHeader({
     }
   }
 
-  const encabezado = (cifras?: CifraDetalle[]) => (
+  const encabezado = (cuenta?: EstadoDeCuenta) => (
     <EncabezadoDetalle
-      modulo='/clientes'
       migas={[{ label: 'Clientes', href: '/clientes' }]}
-      avatar={
-        <span
-          className={cn(
-            'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-lg font-black text-white shadow-sm sm:h-16 sm:w-16 sm:text-xl',
-            cfg.gradient
-          )}
-        >
-          {iniciales(cliente)}
-          <span className='absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700'>
-            <EstadoIcono
-              className={cn(
-                'h-4 w-4',
-                cfg.text,
-                cfg.iconFilled && 'fill-current'
-              )}
-            />
-          </span>
-        </span>
-      }
+      avatar={<PlacaDetalle>{iniciales(cliente)}</PlacaDetalle>}
       titulo={nombre}
       insignia={
         <InsigniaEstado
+          enMarca
           label={cfg.label}
-          icon={EstadoIcono}
-          clase={cfg.badge}
-          iconoRelleno={cfg.iconFilled}
+          icon={cfg.icon}
+          gradient={cfg.gradient}
+          iconFilled={cfg.iconFilled}
         />
       }
       datos={
@@ -160,12 +171,19 @@ export function ClienteDetalleHeader({
       acciones={
         <>
           {acciones}
+          {canVerAbonos && negociacion ? (
+            <BotonSecundario
+              enMarca
+              icon={Receipt}
+              href={`/abonos/${getShortId(cliente.id)}`}
+            >
+              Ver abonos
+            </BotonSecundario>
+          ) : null}
           {onEditar ? (
-            <BotonIcono
-              icon={Pencil}
-              label='Editar cliente'
-              onClick={onEditar}
-            />
+            <BotonSecundario enMarca icon={Pencil} onClick={onEditar}>
+              Editar
+            </BotonSecundario>
           ) : null}
           {onEliminar ? (
             <Tooltip
@@ -175,11 +193,11 @@ export function ClienteDetalleHeader({
               {/* span: los botones deshabilitados no disparan el tooltip */}
               <span className='inline-flex'>
                 <BotonIcono
+                  enMarca
                   icon={Trash2}
                   label='Eliminar cliente'
                   onClick={onEliminar}
                   disabled={!!motivoNoEliminar}
-                  peligro
                   sinTitle
                 />
               </span>
@@ -187,7 +205,7 @@ export function ClienteDetalleHeader({
           ) : null}
         </>
       }
-      cifras={cifras}
+      {...cuenta}
     />
   )
 
@@ -196,7 +214,9 @@ export function ClienteDetalleHeader({
     (negociacion.valor_total_pagar > 0 || negociacion.valor_total > 0)
 
   return conValores ? (
-    <ConCifras negociacion={negociacion}>{encabezado}</ConCifras>
+    <ConEstadoDeCuenta negociacion={negociacion}>
+      {encabezado}
+    </ConEstadoDeCuenta>
   ) : (
     encabezado()
   )

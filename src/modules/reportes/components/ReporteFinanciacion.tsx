@@ -93,7 +93,6 @@ export function ReporteFinanciacion({
         tabs={tabs}
         activa={categoria}
         onCambiar={cambiarCategoria}
-        tema='reportes'
         etiqueta='Créditos o subsidios'
       />
 

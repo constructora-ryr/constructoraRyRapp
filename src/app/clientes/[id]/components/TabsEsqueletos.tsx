@@ -10,106 +10,78 @@ import {
   ZonaEsqueleto,
 } from '@/shared/components/carga'
 
-/** Encabezado de tarjeta: ícono de color + título y subtítulo */
-function EncabezadoTarjeta() {
+/** Filas de una lista: título, detalle y valor a la derecha */
+function Filas({ total }: { total: number }) {
   return (
-    <div className='flex items-center gap-3'>
-      <Hueso className='h-10 w-10 flex-shrink-0 rounded-xl' />
-      <div className='flex-1 space-y-2'>
-        <Hueso className='h-4 w-40' />
-        <Hueso className='h-3 w-56 max-w-full' />
-      </div>
+    <div className='divide-y divide-slate-200 dark:divide-slate-700/60'>
+      {Array.from({ length: total }, (_, i) => (
+        <div key={i} className='flex items-center gap-4 py-4'>
+          <div className='min-w-0 flex-1 space-y-2'>
+            <Hueso className={i % 2 ? 'h-4 w-1/2' : 'h-4 w-2/3'} />
+            <Hueso className='h-3.5 w-1/3' />
+          </div>
+          <Hueso className='h-5 w-24 flex-shrink-0' />
+        </div>
+      ))}
     </div>
   )
 }
 
 export function InteresesEsqueleto() {
   return (
-    <ZonaEsqueleto label='Cargando intereses' className='space-y-4'>
-      <div className='grid grid-cols-3 gap-3'>
-        {[0, 1, 2].map(i => (
-          <Hueso key={i} className='h-20 rounded-2xl' />
-        ))}
+    <ZonaEsqueleto label='Cargando intereses' className='space-y-5'>
+      <div className='flex items-center justify-between gap-3'>
+        <Hueso className='h-10 w-64 max-w-[60%] rounded-lg' />
+        <Hueso className='h-10 w-36 rounded-lg' />
       </div>
-      <div className='flex justify-end'>
-        <Hueso className='h-10 w-44 rounded-xl' />
-      </div>
-      <div className='grid gap-4 lg:grid-cols-2'>
-        {[0, 1].map(i => (
-          <TarjetaEsqueleto key={i} className='space-y-4'>
-            <EncabezadoTarjeta />
-            <div className='grid grid-cols-2 gap-3'>
-              <Hueso className='h-14 rounded-xl' />
-              <Hueso className='h-14 rounded-xl' />
-            </div>
-            <Hueso className='h-9 w-full rounded-xl' />
-          </TarjetaEsqueleto>
-        ))}
-      </div>
+      <TarjetaEsqueleto>
+        <Filas total={3} />
+      </TarjetaEsqueleto>
     </ZonaEsqueleto>
   )
 }
 
 export function NegociacionEsqueleto() {
   return (
-    <ZonaEsqueleto label='Cargando negociación' className='space-y-4'>
-      {/* Resumen: encabezado + KPIs */}
-      <TarjetaEsqueleto className='space-y-5'>
-        <EncabezadoTarjeta />
-        <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
-          {[0, 1, 2, 3].map(i => (
-            <Hueso key={i} className='h-20 rounded-xl' />
-          ))}
-        </div>
-        <Hueso className='h-2.5 w-full rounded-full' />
-      </TarjetaEsqueleto>
-
-      {/* Plan de pagos: fuentes */}
-      <TarjetaEsqueleto className='space-y-4'>
-        <EncabezadoTarjeta />
-        <div className='grid gap-3 md:grid-cols-2 xl:grid-cols-3'>
-          {[0, 1, 2].map(i => (
-            <Hueso key={i} className='h-32 rounded-xl' />
-          ))}
-        </div>
-      </TarjetaEsqueleto>
-
-      {/* Abonos recibidos */}
-      <TarjetaEsqueleto className='space-y-3'>
-        <EncabezadoTarjeta />
-        {[0, 1, 2].map(i => (
-          <div key={i} className='flex items-center gap-3'>
-            <Hueso className='h-9 w-9 rounded-lg' />
-            <Hueso className='h-4 flex-1' />
-            <Hueso className='h-4 w-24' />
+    <ZonaEsqueleto label='Cargando negociación' className='space-y-5'>
+      {/* Condiciones y estado de cuenta */}
+      <TarjetaEsqueleto className='grid gap-8 lg:grid-cols-2'>
+        {[0, 1].map(col => (
+          <div key={col} className='space-y-4'>
+            <Hueso className='h-5 w-40' />
+            {[0, 1, 2, 3].map(i => (
+              <div key={i} className='flex justify-between gap-4'>
+                <Hueso className='h-4 w-32' />
+                <Hueso className='h-4 w-28' />
+              </div>
+            ))}
           </div>
         ))}
       </TarjetaEsqueleto>
+
+      {/* Plan de pagos y abonos recibidos */}
+      {[0, 1].map(i => (
+        <TarjetaEsqueleto key={i}>
+          <Hueso className='mb-2 h-5 w-44' />
+          <Filas total={3} />
+        </TarjetaEsqueleto>
+      ))}
     </ZonaEsqueleto>
   )
 }
 
 export function HistorialEsqueleto() {
   return (
-    <ZonaEsqueleto label='Cargando historial' className='space-y-4 py-4'>
-      <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
-        {[0, 1, 2, 3].map(i => (
-          <Hueso key={i} className='h-20 rounded-2xl' />
-        ))}
-      </div>
-      <Hueso className='h-11 w-full rounded-xl' />
-      <div className='space-y-3'>
-        <Hueso className='h-4 w-32' />
-        {[0, 1, 2, 3].map(i => (
-          <div key={i} className='flex gap-3'>
-            <Hueso className='mt-1 h-9 w-9 flex-shrink-0 rounded-full' />
-            <TarjetaEsqueleto className='flex-1 space-y-2 !p-4'>
-              <Hueso className={i % 2 ? 'h-4 w-1/2' : 'h-4 w-2/3'} />
-              <Hueso className='h-3 w-1/3' />
-            </TarjetaEsqueleto>
-          </div>
-        ))}
-      </div>
+    <ZonaEsqueleto label='Cargando historial' className='space-y-5'>
+      <Hueso className='h-10 w-full rounded-lg' />
+      {[2, 4].map(filas => (
+        <div key={filas} className='grid gap-3 md:grid-cols-[8rem_1fr]'>
+          <Hueso className='h-5 w-24' />
+          <TarjetaEsqueleto className='!py-1'>
+            <Filas total={filas} />
+          </TarjetaEsqueleto>
+        </div>
+      ))}
     </ZonaEsqueleto>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-/** Tarjeta de una categoría en el gestor: ícono de color, nombre y acciones */
+/** Fila de una categoría en el gestor: ícono de color, nombre y acciones */
 
 import { Lock, Pencil, Trash2 } from 'lucide-react'
 
@@ -20,7 +20,7 @@ interface CategoriaCardProps {
 }
 
 const btnAccion =
-  'flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors disabled:opacity-50'
+  'flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors disabled:opacity-50'
 
 export function CategoriaCard({
   categoria,
@@ -31,36 +31,27 @@ export function CategoriaCard({
   const hex = colorCategoria(categoria.color)
 
   return (
-    <div className='group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/60 dark:bg-slate-800/60'>
-      {/* Franja con el color de la categoría */}
-      <span
-        aria-hidden
-        className='absolute inset-y-0 left-0 w-1'
-        style={{ backgroundColor: hex }}
+    <div className='flex h-full items-center gap-4 border-b border-slate-200 py-3 dark:border-slate-700/60'>
+      <CategoriaIcon
+        icono={categoria.icono}
+        color={hex}
+        size={24}
+        className='flex-shrink-0'
       />
 
-      <span
-        className='flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl'
-        style={{ backgroundColor: `${hex}1f` }}
-      >
-        <CategoriaIcon icono={categoria.icono} color={hex} size={22} />
-      </span>
-
       <div className='min-w-0 flex-1'>
-        <div className='flex min-w-0 items-center gap-2'>
-          <p className='truncate text-sm font-semibold text-slate-900 dark:text-white'>
-            {categoria.nombre}
-          </p>
-          {categoria.es_sistema ? (
-            <span className='inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-px text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:bg-slate-700 dark:text-slate-300'>
-              <Lock className='h-2.5 w-2.5' />
-              Sistema
-            </span>
-          ) : null}
-        </div>
-        <p className='line-clamp-2 text-xs text-slate-500 dark:text-slate-400'>
+        <p className='break-words text-[15px] font-semibold text-slate-900 dark:text-white'>
+          {categoria.nombre}
+        </p>
+        <p className='text-sm text-slate-600 dark:text-slate-400'>
           {categoria.descripcion || 'Sin descripción'}
         </p>
+        {categoria.es_sistema ? (
+          <p className='mt-0.5 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400'>
+            <Lock className='h-3.5 w-3.5' />
+            Del sistema
+          </p>
+        ) : null}
       </div>
 
       <div className='flex flex-shrink-0 items-center gap-0.5'>
@@ -69,7 +60,7 @@ export function CategoriaCard({
             type='button'
             onClick={() => onEditar(categoria)}
             aria-label={`Editar ${categoria.nombre}`}
-            className={`${btnAccion} hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-500/10 dark:hover:text-blue-300`}
+            className={`${btnAccion} hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-700 dark:hover:text-white`}
           >
             <Pencil className='h-4 w-4' />
           </button>
@@ -81,7 +72,7 @@ export function CategoriaCard({
               onClick={() => onEliminar(categoria)}
               disabled={eliminando}
               aria-label={`Eliminar ${categoria.nombre}`}
-              className={`${btnAccion} hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-300`}
+              className={`${btnAccion} hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-300`}
             >
               {eliminando ? (
                 <LoadingSpinner size='sm' />

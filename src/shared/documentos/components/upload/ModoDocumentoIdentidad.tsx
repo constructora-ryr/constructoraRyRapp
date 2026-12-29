@@ -9,7 +9,9 @@
  *   ofrece ir al trámite correcto; después, sin aviso.
  */
 
-import { ArrowRight, FolderUp, IdCard } from 'lucide-react'
+import { FolderUp, IdCard } from 'lucide-react'
+
+import { BotonSecundario } from '@/shared/components/list-page/BotonesEncabezado'
 
 export function ModoDocumentoIdentidad({
   esCedula,
@@ -21,18 +23,16 @@ export function ModoDocumentoIdentidad({
 }) {
   if (esCedula) {
     return (
-      <div className='flex items-start gap-3 rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 to-blue-50/60 p-4 dark:border-cyan-500/30 dark:from-cyan-500/10 dark:to-blue-500/5'>
-        <span className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/30'>
-          <IdCard className='h-5 w-5' />
-        </span>
+      <div className='flex items-start gap-3 rounded-xl bg-slate-100 p-4 dark:bg-slate-700/40'>
+        <IdCard className='mt-0.5 h-6 w-6 flex-shrink-0 text-[#c62828] dark:text-red-400' />
         <div className='min-w-0'>
-          <p className='text-sm font-bold text-cyan-950 dark:text-cyan-100'>
+          <p className='text-[15px] font-bold text-slate-900 dark:text-white'>
             Documento de identidad del cliente
           </p>
-          <p className='text-xs leading-relaxed text-cyan-900/80 dark:text-cyan-200/80'>
+          <p className='text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
             Sube la cédula o el pasaporte <strong>del titular</strong>, por
-            ambas caras si es posible. Quedará como su documento oficial y
-            <strong> habilitará la asignación de vivienda</strong>.
+            ambas caras si es posible. Quedará como su documento oficial y{' '}
+            <strong>habilitará la asignación de vivienda</strong>.
           </p>
         </div>
       </div>
@@ -43,28 +43,20 @@ export function ModoDocumentoIdentidad({
   if (!onSubirCedula) return null
 
   return (
-    <div className='flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50 sm:flex-row sm:items-center'>
-      <span className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-500 to-slate-700 text-white shadow-md'>
-        <FolderUp className='h-5 w-5' />
-      </span>
+    <div className='flex flex-col gap-3 rounded-xl bg-slate-100 p-4 dark:bg-slate-700/40 sm:flex-row sm:items-center'>
+      <FolderUp className='h-6 w-6 flex-shrink-0 text-slate-500 dark:text-slate-400' />
       <div className='min-w-0 flex-1'>
-        <p className='text-sm font-bold text-slate-900 dark:text-white'>
+        <p className='text-[15px] font-bold text-slate-900 dark:text-white'>
           Otros documentos del cliente
         </p>
-        <p className='text-xs leading-relaxed text-slate-600 dark:text-slate-300'>
+        <p className='text-sm leading-relaxed text-slate-700 dark:text-slate-300'>
           Para documentos de su pareja, soportes, cartas o cualquier otro
           archivo. Lo que subas aquí no cuenta como la cédula del cliente.
         </p>
       </div>
-      <button
-        type='button'
-        onClick={onSubirCedula}
-        className='inline-flex flex-shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-md transition-all hover:-translate-y-0.5'
-      >
-        <IdCard className='h-4 w-4' />
+      <BotonSecundario icon={IdCard} onClick={onSubirCedula}>
         Subir la cédula del cliente
-        <ArrowRight className='h-3.5 w-3.5' />
-      </button>
+      </BotonSecundario>
     </div>
   )
 }

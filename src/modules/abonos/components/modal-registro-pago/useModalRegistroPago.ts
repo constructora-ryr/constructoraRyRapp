@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { formatDateCompact, getTodayDateString } from '@/lib/utils/date.utils'
-import { useTiposFuentePagoConfig } from '@/modules/fuentes-pago/hooks'
 import { getCreditoByFuente } from '@/modules/fuentes-pago/services/creditos-constructora.service'
 import { esCreditoConstructora } from '@/shared/constants/fuentes-pago.constants'
 
@@ -19,8 +18,6 @@ import {
   type FuentePagoConAbonos,
   type MetodoPago,
 } from '../../types'
-
-import { getColorSchemeByToken } from './ModalRegistroPago.styles'
 
 type FaseLoading = 'idle' | 'subiendo' | 'guardando'
 
@@ -63,8 +60,6 @@ export function useModalRegistroPago({
   onSuccess,
   onClose,
 }: UseModalRegistroPagoProps) {
-  const { getTipoConfig } = useTiposFuentePagoConfig()
-
   const modo = getModoRegistro(fuente)
   const esDesembolso = modo === 'desembolso'
   const montoAprobado = fuente.monto_aprobado ?? 0
@@ -135,7 +130,6 @@ export function useModalRegistroPago({
   }, [fuente.id, fuente.tipo])
 
   // ── Derivados ───────────────────────────────────────────────────────────
-  const colorScheme = getColorSchemeByToken(getTipoConfig(fuente.tipo).color)
   const montoNum = esDesembolso ? montoAprobado : soloDigitos(monto)
   const excedente = !esDesembolso ? Math.max(montoNum - saldoPendiente, 0) : 0
   const saldoDespues = Math.max(saldoPendiente - montoNum, 0)
@@ -281,7 +275,6 @@ export function useModalRegistroPago({
     setComprobante,
     modo,
     esDesembolso,
-    colorScheme,
     metodosDisponibles,
     saldoPendiente,
     montoNum,

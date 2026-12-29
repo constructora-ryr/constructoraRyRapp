@@ -90,7 +90,7 @@ export function HistorialNegociacionModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className='fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm'
+            className='fixed inset-0 z-[9999] bg-black/50'
             onClick={onClose}
           />
           <motion.div
@@ -98,27 +98,27 @@ export function HistorialNegociacionModal({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 32 }}
             transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-            className='fixed right-0 top-0 z-[9999] flex h-full w-full max-w-md flex-col bg-white shadow-2xl dark:bg-gray-900'
+            className='fixed right-0 top-0 z-[9999] flex h-full w-full max-w-md flex-col bg-white shadow-2xl dark:bg-slate-900'
             onClick={e => e.stopPropagation()}
           >
             {/* Header */}
-            <div className='flex flex-shrink-0 items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700'>
+            <div className='flex flex-shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700'>
               <div className='flex items-center gap-2.5'>
-                <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-900/30'>
-                  <History className='h-4 w-4 text-violet-600 dark:text-violet-400' />
+                <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700/40'>
+                  <History className='h-4 w-4 text-slate-500 dark:text-slate-400' />
                 </div>
                 <div>
-                  <h2 className='text-sm font-bold text-gray-900 dark:text-white'>
+                  <h2 className='text-sm font-bold text-slate-900 dark:text-white'>
                     Historial de cambios
                   </h2>
-                  <p className='text-xs text-gray-400 dark:text-gray-500'>
+                  <p className='text-xs text-slate-400 dark:text-slate-500'>
                     Cambios registrados en esta negociación
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className='flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300'
+                className='flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300'
               >
                 <X className='h-4 w-4' />
               </button>
@@ -134,26 +134,26 @@ export function HistorialNegociacionModal({
                 />
               ) : eventos.length === 0 ? (
                 <div className='flex flex-col items-center justify-center px-6 py-16 text-center'>
-                  <div className='mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 dark:bg-gray-800'>
-                    <History className='h-7 w-7 text-gray-300 dark:text-gray-600' />
+                  <div className='mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800'>
+                    <History className='h-7 w-7 text-slate-300 dark:text-slate-600' />
                   </div>
-                  <p className='text-sm font-semibold text-gray-600 dark:text-gray-400'>
+                  <p className='text-sm font-semibold text-slate-600 dark:text-slate-400'>
                     Sin cambios registrados
                   </p>
-                  <p className='mt-1 text-xs text-gray-400 dark:text-gray-500'>
+                  <p className='mt-1 text-xs text-slate-400 dark:text-slate-500'>
                     Los cambios a esta negociación aparecerán aquí
                   </p>
                 </div>
               ) : (
-                <div className='divide-y divide-gray-100 dark:divide-gray-800'>
+                <div className='divide-y divide-slate-100 dark:divide-slate-800'>
                   {eventos.map(evento => (
                     <div key={evento.id} className='py-1'>
                       <div className='flex items-center gap-4 px-5 pb-1 pt-3'>
-                        <span className='flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500'>
+                        <span className='flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500'>
                           <Calendar className='h-3 w-3' />
                           {formatDateForDisplay(evento.fecha)}
                         </span>
-                        <span className='flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400'>
+                        <span className='flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400'>
                           <User className='h-3 w-3' />
                           {evento.usuario.nombres ?? evento.usuario.email}
                         </span>

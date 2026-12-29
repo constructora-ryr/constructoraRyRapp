@@ -1,14 +1,16 @@
 'use client'
 
 /**
- * Un día de la línea de tiempo: encabezado fijo al hacer scroll ("Hoy",
- * "12 de junio de 2026") y sus eventos, con las ráfagas agrupadas.
+ * Un día del historial: la fecha a un lado (fija al bajar) y sus eventos como
+ * renglones de una sola hoja, con las ráfagas agrupadas.
  */
 
 import { useMemo } from 'react'
 
 import type { GrupoEventosPorFecha } from '@/modules/clientes/types/historial.types'
 import { agruparRafagas } from '@/modules/clientes/utils/historial-timeline.utils'
+import { SUPERFICIE, TITULO_TARJETA } from '@/shared/components/detalle'
+import { cn } from '@/shared/utils/helpers'
 
 import { EventoCard, type AccionesEvento } from './EventoCard'
 import { RafagaCard } from './RafagaCard'
@@ -23,18 +25,25 @@ export function DiaTimeline({
   const items = useMemo(() => agruparRafagas(grupo.eventos), [grupo.eventos])
 
   return (
-    <section aria-label={grupo.fechaFormateada} className='space-y-3'>
-      <header className='sticky top-0 z-10 -mx-1 flex items-center gap-2 bg-slate-50/90 px-1 py-2 backdrop-blur-sm dark:bg-slate-950/90'>
-        <span className='rounded-full bg-gradient-to-r from-cyan-600 to-blue-600 px-3 py-1 text-xs font-bold text-white shadow-sm shadow-cyan-500/25'>
+    <section
+      aria-label={grupo.fechaFormateada}
+      className='grid gap-x-6 gap-y-2 lg:grid-cols-[11rem_minmax(0,1fr)]'
+    >
+      <header className='sticky top-0 z-10 flex items-baseline gap-3 self-start bg-slate-50 py-2 dark:bg-slate-900 lg:block lg:bg-transparent lg:py-3 dark:lg:bg-transparent'>
+        <h3 className={cn(TITULO_TARJETA, 'text-sm')}>
           {grupo.fechaFormateada}
-        </span>
-        <span className='text-xs font-medium text-slate-500 dark:text-slate-400'>
+        </h3>
+        <p className='text-[13px] text-slate-600 dark:text-slate-400 lg:mt-1'>
           {grupo.total} {grupo.total === 1 ? 'evento' : 'eventos'}
-        </span>
+        </p>
       </header>
 
-      {/* Línea vertical: pasa por el centro de las fichas (36px → 17px) */}
-      <ol className='relative space-y-3 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-0.5 before:rounded-full before:bg-gradient-to-b before:from-cyan-300 before:to-slate-200 dark:before:from-cyan-700 dark:before:to-slate-700'>
+      <ol
+        className={cn(
+          SUPERFICIE,
+          'divide-y divide-slate-200 overflow-hidden dark:divide-slate-700/60'
+        )}
+      >
         {items.map(item =>
           item.tipo === 'rafaga' ? (
             <RafagaCard

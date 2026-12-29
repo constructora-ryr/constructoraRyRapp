@@ -29,7 +29,6 @@ export function ClientesEmpty({ onNuevoCliente, mensaje }: ClientesEmptyProps) {
             }
           : undefined
       }
-      moduleName='clientes'
     />
   )
 }

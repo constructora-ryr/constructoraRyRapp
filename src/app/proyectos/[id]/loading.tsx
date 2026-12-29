@@ -1,13 +1,5 @@
-import { Building2 } from 'lucide-react'
-
-import { PantallaCarga } from '@/shared/components/carga'
+import { DetalleCargando } from '@/shared/components/detalle'
 
 export default function Loading() {
-  return (
-    <PantallaCarga
-      modulo='proyectos'
-      icon={Building2}
-      label='Cargando proyecto'
-    />
-  )
+  return <DetalleCargando label='Cargando proyecto' />
 }

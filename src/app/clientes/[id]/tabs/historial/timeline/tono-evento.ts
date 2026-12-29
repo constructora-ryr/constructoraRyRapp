@@ -1,61 +1,20 @@
 /**
- * Colores de la línea de tiempo por color de evento: ficha del ícono
- * (degradado) e insignia suave (fondo claro + texto oscuro legible).
+ * Colores, etiquetas y textos de los eventos del historial.
  */
 
 import type { ColorEvento } from '@/modules/clientes/types/historial.types'
 
-interface TonoEvento {
-  ficha: string
-  insignia: string
-}
-
-export const TONO_EVENTO: Record<ColorEvento, TonoEvento> = {
-  blue: {
-    ficha: 'from-blue-500 to-indigo-500 shadow-blue-500/25',
-    insignia:
-      'bg-blue-50 text-blue-700 ring-blue-600/15 dark:bg-blue-500/10 dark:text-blue-300',
-  },
-  green: {
-    ficha: 'from-emerald-500 to-teal-500 shadow-emerald-500/25',
-    insignia:
-      'bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300',
-  },
-  yellow: {
-    ficha: 'from-amber-400 to-yellow-500 shadow-amber-500/25',
-    insignia:
-      'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300',
-  },
-  red: {
-    ficha: 'from-rose-500 to-red-600 shadow-rose-500/25',
-    insignia:
-      'bg-rose-50 text-rose-700 ring-rose-600/15 dark:bg-rose-500/10 dark:text-rose-300',
-  },
-  purple: {
-    ficha: 'from-violet-500 to-fuchsia-500 shadow-violet-500/25',
-    insignia:
-      'bg-violet-50 text-violet-700 ring-violet-600/15 dark:bg-violet-500/10 dark:text-violet-300',
-  },
-  amber: {
-    ficha: 'from-amber-500 to-orange-500 shadow-amber-500/25',
-    insignia:
-      'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300',
-  },
-  cyan: {
-    ficha: 'from-cyan-500 to-blue-500 shadow-cyan-500/25',
-    insignia:
-      'bg-cyan-50 text-cyan-700 ring-cyan-600/15 dark:bg-cyan-500/10 dark:text-cyan-300',
-  },
-  orange: {
-    ficha: 'from-orange-500 to-amber-500 shadow-orange-500/25',
-    insignia:
-      'bg-orange-50 text-orange-700 ring-orange-600/15 dark:bg-orange-500/10 dark:text-orange-300',
-  },
-  gray: {
-    ficha: 'from-slate-500 to-slate-600 shadow-slate-500/25',
-    insignia:
-      'bg-slate-100 text-slate-700 ring-slate-600/15 dark:bg-slate-700/60 dark:text-slate-300',
-  },
+/** Fondo de la ficha del ícono */
+const TONO_EVENTO: Record<ColorEvento, string> = {
+  blue: 'bg-blue-600',
+  green: 'bg-emerald-600',
+  yellow: 'bg-amber-500',
+  red: 'bg-[#c62828]',
+  purple: 'bg-zinc-800 dark:bg-slate-600',
+  amber: 'bg-amber-500',
+  cyan: 'bg-sky-600',
+  orange: 'bg-orange-600',
+  gray: 'bg-slate-500',
 }
 
 export const tonoEvento = (color: ColorEvento | undefined) =>
@@ -75,6 +34,23 @@ export function etiquetaAccion(
     ANULAR: 'Anulación',
   }
   return etiquetas[accion] ?? accion
+}
+
+/** Color de la insignia de la acción */
+export function colorAccion(
+  accion: string,
+  esNota: boolean,
+  esImportante: boolean
+): string {
+  if (esNota)
+    return esImportante
+      ? 'bg-amber-200 text-amber-950 dark:bg-amber-500/30 dark:text-amber-100'
+      : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
+  if (accion === 'CREATE')
+    return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200'
+  if (accion === 'UPDATE')
+    return 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200'
+  return 'bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-200'
 }
 
 /** "08:17 a. m." */

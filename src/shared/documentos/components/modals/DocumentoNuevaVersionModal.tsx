@@ -18,7 +18,7 @@ import {
   Calendar,
   FileText,
   Loader2,
-  Upload,
+  UploadCloud,
   X,
 } from 'lucide-react'
 import { createPortal } from 'react-dom'
@@ -207,25 +207,22 @@ export function DocumentoNuevaVersionModal({
   const modalContent = (
     <AnimatePresence>
       <div
-        className='fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm'
+        className='fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4'
         onClick={e => e.stopPropagation()}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className='relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl dark:bg-gray-800'
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16 }}
+          className='relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl dark:bg-slate-800'
         >
-          {/* Header - Verde/Esmeralda (tema Proyectos) */}
-          <div className='sticky top-0 z-10 rounded-t-2xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 px-6 py-4 dark:from-cyan-700 dark:via-blue-700 dark:to-indigo-800'>
+          <div className='sticky top-0 z-10 rounded-t-2xl bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] px-6 py-4'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-3'>
-                <div className='flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm'>
-                  <Upload className='h-5 w-5 text-white' />
-                </div>
+                <UploadCloud className='h-5 w-5 flex-shrink-0 text-white' />
                 <div>
-                  <h2 className='text-xl font-bold text-white'>
-                    Subir Nueva Versión
+                  <h2 className='font-[family-name:var(--font-jakarta)] text-lg font-bold text-white'>
+                    Subir nueva versión
                   </h2>
                   <p className='mt-0.5 text-sm text-white/90'>
                     {documento.titulo}
@@ -236,7 +233,7 @@ export function DocumentoNuevaVersionModal({
                 type='button'
                 onClick={handleClose}
                 disabled={subiendo}
-                className='rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50'
+                className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-white/90 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50'
               >
                 <X className='h-5 w-5' />
               </button>
@@ -250,31 +247,29 @@ export function DocumentoNuevaVersionModal({
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className='rounded-lg border-2 border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400'
+                className='rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400'
               >
-                ⚠️ {error}
+                {error}
               </motion.div>
             )}
 
             {/* Archivo */}
             <div>
-              <label className='mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300'>
+              <label className='mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300'>
                 Nuevo archivo *
               </label>
               {!archivo ? (
                 <label
                   htmlFor='file-upload-version'
-                  className='group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-cyan-300 bg-cyan-50 p-6 transition-all hover:border-cyan-500 hover:bg-cyan-100 dark:border-cyan-700 dark:bg-cyan-950/30 dark:hover:border-cyan-600'
+                  className='group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 transition-all hover:border-[#c62828] dark:border-slate-700 dark:bg-slate-700/40 dark:hover:border-slate-500'
                 >
-                  <div className='rounded-full bg-cyan-100 p-3 group-hover:bg-cyan-200 dark:bg-cyan-900/30'>
-                    <Upload className='h-6 w-6 text-cyan-600 dark:text-cyan-400' />
-                  </div>
+                  <UploadCloud className='h-10 w-10 text-[#c62828] dark:text-red-400' />
                   <div className='text-center'>
-                    <p className='text-sm font-semibold text-gray-700 dark:text-gray-300'>
+                    <p className='text-sm font-semibold text-slate-700 dark:text-slate-300'>
                       Seleccionar archivo
                     </p>
-                    <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
-                      PDF, Imágenes, Word, Excel • Máx. 50MB
+                    <p className='mt-1 text-sm text-slate-600 dark:text-slate-400'>
+                      PDF, imágenes, Word o Excel. Máximo 50 MB.
                     </p>
                   </div>
                   <input
@@ -287,15 +282,15 @@ export function DocumentoNuevaVersionModal({
                   />
                 </label>
               ) : (
-                <div className='flex items-center gap-3 rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 dark:border-cyan-800 dark:bg-cyan-950/30'>
-                  <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-600 text-white'>
+                <div className='flex items-center gap-3 rounded-xl border border-slate-300 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-700/40'>
+                  <div className='flex h-12 w-10 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-slate-600'>
                     <FileText className='h-5 w-5' />
                   </div>
                   <div className='min-w-0 flex-1'>
-                    <p className='truncate text-sm font-semibold text-gray-900 dark:text-white'>
+                    <p className='break-all text-[15px] font-semibold text-slate-900 dark:text-white'>
                       {archivo.name}
                     </p>
-                    <p className='text-xs text-gray-500 dark:text-gray-400'>
+                    <p className='text-sm text-slate-600 dark:text-slate-400'>
                       {(archivo.size / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
@@ -305,10 +300,10 @@ export function DocumentoNuevaVersionModal({
                       setArchivo(null)
                       setTitulo(documento.titulo) // Restaurar título original
                     }}
-                    className='rounded-lg p-1 transition-colors hover:bg-red-100 dark:hover:bg-red-900/30'
+                    className='flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700'
                     disabled={subiendo}
                   >
-                    <X className='h-4 w-4 text-red-600 dark:text-red-400' />
+                    <X className='h-4 w-4' />
                   </button>
                 </div>
               )}
@@ -320,7 +315,7 @@ export function DocumentoNuevaVersionModal({
                 <div>
                   <label
                     htmlFor='titulo'
-                    className='mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300'
+                    className='mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300'
                   >
                     Título del documento *
                   </label>
@@ -330,12 +325,12 @@ export function DocumentoNuevaVersionModal({
                     value={titulo}
                     onChange={e => setTitulo(e.target.value)}
                     placeholder='Ej: Certificado de Tradición Actualizado'
-                    className='w-full rounded-lg border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900/50 dark:text-white dark:focus:border-cyan-600'
+                    className='w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-white'
                     disabled={subiendo}
                     required
                   />
-                  <p className='mt-1.5 text-xs text-gray-500 dark:text-gray-400'>
-                    💡 Puedes editar el título para hacerlo más descriptivo
+                  <p className='mt-1.5 text-sm text-slate-600 dark:text-slate-400'>
+                    Puedes editar el título para hacerlo más descriptivo
                   </p>
                 </div>
 
@@ -345,7 +340,7 @@ export function DocumentoNuevaVersionModal({
                   <div>
                     <label
                       htmlFor='fecha-documento'
-                      className='mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300'
+                      className='mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300'
                     >
                       <Calendar className='mr-1 inline h-3.5 w-3.5' />
                       Fecha del documento
@@ -355,7 +350,7 @@ export function DocumentoNuevaVersionModal({
                       type='date'
                       value={fechaDocumento}
                       onChange={e => setFechaDocumento(e.target.value)}
-                      className='w-full rounded-lg border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900/50 dark:text-white dark:focus:border-cyan-600'
+                      className='w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-white'
                       disabled={subiendo}
                     />
                   </div>
@@ -364,7 +359,7 @@ export function DocumentoNuevaVersionModal({
                   <div>
                     <label
                       htmlFor='fecha-vencimiento'
-                      className='mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300'
+                      className='mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300'
                     >
                       <Calendar className='mr-1 inline h-3.5 w-3.5' />
                       Fecha de vencimiento (opcional)
@@ -374,7 +369,7 @@ export function DocumentoNuevaVersionModal({
                       type='date'
                       value={fechaVencimiento}
                       onChange={e => setFechaVencimiento(e.target.value)}
-                      className='w-full rounded-lg border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900/50 dark:text-white dark:focus:border-cyan-600'
+                      className='w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-white'
                       disabled={subiendo}
                     />
                   </div>
@@ -385,11 +380,11 @@ export function DocumentoNuevaVersionModal({
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className='rounded-lg border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-800 dark:bg-yellow-900/20'
+                    className='rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/30'
                   >
                     <div className='flex items-center gap-2'>
-                      <AlertTriangle className='h-4 w-4 text-yellow-600 dark:text-yellow-500' />
-                      <p className='text-xs text-yellow-700 dark:text-yellow-300'>
+                      <AlertTriangle className='h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400' />
+                      <p className='text-sm text-slate-700 dark:text-slate-200'>
                         <strong>Advertencia:</strong> La fecha del nuevo
                         documento es anterior a la versión actual. ¿Estás seguro
                         de continuar?
@@ -407,7 +402,7 @@ export function DocumentoNuevaVersionModal({
                   >
                     <div className='flex items-center gap-2'>
                       <AlertTriangle className='h-4 w-4 text-red-600 dark:text-red-500' />
-                      <p className='text-xs text-red-700 dark:text-red-300'>
+                      <p className='text-sm text-red-700 dark:text-red-300'>
                         <strong>Error:</strong> La fecha de vencimiento no puede
                         ser anterior a la fecha del documento.
                       </p>
@@ -419,7 +414,7 @@ export function DocumentoNuevaVersionModal({
                 <div>
                   <label
                     htmlFor='cambios'
-                    className='mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300'
+                    className='mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300'
                   >
                     Descripción de cambios (opcional)
                   </label>
@@ -429,10 +424,10 @@ export function DocumentoNuevaVersionModal({
                     onChange={e => setCambios(e.target.value)}
                     placeholder='Ej: Actualización con información más reciente del cliente'
                     rows={3}
-                    className='w-full rounded-lg border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900/50 dark:text-white dark:focus:border-cyan-600'
+                    className='w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-white'
                     disabled={subiendo}
                   />
-                  <p className='mt-1.5 text-xs text-gray-500 dark:text-gray-400'>
+                  <p className='mt-1.5 text-sm text-slate-600 dark:text-slate-400'>
                     Explica brevemente qué cambió en esta versión
                   </p>
                 </div>
@@ -440,12 +435,12 @@ export function DocumentoNuevaVersionModal({
             )}
 
             {/* Botones */}
-            <div className='flex gap-3 border-t border-gray-200 pt-4 dark:border-gray-700'>
+            <div className='flex gap-3 border-t border-slate-200 pt-4 dark:border-slate-700'>
               <button
                 type='button'
                 onClick={handleClose}
                 disabled={subiendo}
-                className='flex-1 rounded-lg border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                className='flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               >
                 Cancelar
               </button>
@@ -457,7 +452,7 @@ export function DocumentoNuevaVersionModal({
                   subiendo ||
                   !!fechaVencimientoInvalida
                 }
-                className='flex-1 rounded-lg bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-cyan-500/20 transition-all hover:from-cyan-700 hover:via-blue-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 dark:from-cyan-700 dark:via-blue-700 dark:to-indigo-800'
+                className='flex-1 rounded-lg bg-[#c62828] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#a81f22] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 {subiendo ? (
                   <div className='flex items-center justify-center gap-2'>
@@ -465,7 +460,7 @@ export function DocumentoNuevaVersionModal({
                     <span>Subiendo...</span>
                   </div>
                 ) : (
-                  'Subir Nueva Versión'
+                  'Subir nueva versión'
                 )}
               </button>
             </div>

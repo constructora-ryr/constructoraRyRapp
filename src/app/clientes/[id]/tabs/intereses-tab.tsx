@@ -7,12 +7,13 @@
  * - InteresCard / InteresesVacio en ./intereses
  */
 
-import { Heart, Plus } from 'lucide-react'
+import { Heart, Plus, TrendingUp } from 'lucide-react'
 
 import { ModalDescartarInteres } from '@/modules/clientes/components/modals/modal-descartar-interes'
 import { useInteresesTab } from '@/modules/clientes/hooks'
 import type { Cliente } from '@/modules/clientes/types'
 import { usePermisosQuery } from '@/modules/usuarios/hooks'
+import { FichaIcono, VacioDetalle } from '@/shared/components/detalle'
 import {
   BotonPrincipal,
   EstadoFiltroTabs,
@@ -104,10 +105,9 @@ export function InteresesTab({
       label: 'Todos',
       count: stats.total,
       icon: Heart,
-      gradient: 'from-cyan-500 to-blue-600',
-      text: 'text-cyan-700 dark:text-cyan-400',
-      selected:
-        'border-cyan-400 bg-cyan-50/80 ring-2 ring-cyan-400/40 dark:border-cyan-500/60 dark:bg-cyan-500/10',
+      gradient: 'from-[#d42f2f] to-[#8e1620]',
+      text: 'text-[#c62828] dark:text-red-400',
+      selected: '',
     },
     {
       value: 'Activo',
@@ -145,20 +145,19 @@ export function InteresesTab({
           }
         >
           <div className='flex flex-wrap items-center justify-between gap-3'>
-            <p className='text-sm text-slate-500 dark:text-slate-400'>
-              <span className='font-bold text-emerald-600 dark:text-emerald-400'>
-                {conversion}% de conversión
-              </span>{' '}
-              · {stats.convertidos} de {stats.total}{' '}
-              {stats.total === 1 ? 'interés pasó' : 'intereses pasaron'} a
-              negociación
-            </p>
+            <div className='flex items-center gap-3'>
+              <FichaIcono icon={TrendingUp} tono='verde' />
+              <p className='text-[13px] leading-snug text-slate-600 dark:text-slate-300'>
+                <span className='block text-sm font-bold text-emerald-700 dark:text-emerald-400'>
+                  {conversion}% de conversión
+                </span>
+                {stats.convertidos} de {stats.total}{' '}
+                {stats.total === 1 ? 'interés pasó' : 'intereses pasaron'} a
+                negociación
+              </p>
+            </div>
             {registrar && (
-              <BotonPrincipal
-                modulo='/clientes'
-                icon={Plus}
-                onClick={registrar}
-              >
+              <BotonPrincipal variante='marca' icon={Plus} onClick={registrar}>
                 Registrar interés
               </BotonPrincipal>
             )}
@@ -166,11 +165,11 @@ export function InteresesTab({
         </PanelFiltros>
 
         {intereses.length === 0 ? (
-          <div className='rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400'>
-            No hay intereses con este estado
-          </div>
+          <VacioDetalle icon={Heart} titulo='No hay intereses con este estado'>
+            Elige otro estado para ver los demás.
+          </VacioDetalle>
         ) : (
-          <div className='grid gap-4 lg:grid-cols-2'>
+          <div className='grid gap-4 lg:grid-cols-2 lg:gap-5'>
             {intereses.map(interes => (
               <InteresCard
                 key={interes.id}

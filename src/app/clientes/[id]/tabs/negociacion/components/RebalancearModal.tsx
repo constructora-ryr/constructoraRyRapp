@@ -149,7 +149,7 @@ export function AjusteCierreFinancieroModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className='fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm'
+            className='fixed inset-0 z-[9999] bg-black/60'
             onClick={onClose}
           />
 
@@ -162,9 +162,9 @@ export function AjusteCierreFinancieroModal({
             className='fixed inset-0 z-[9999] flex items-end justify-center p-0 sm:items-center sm:p-4'
             onClick={e => e.stopPropagation()}
           >
-            <div className='relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl dark:bg-gray-900 sm:max-w-2xl sm:rounded-2xl'>
+            <div className='relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl dark:bg-slate-900 sm:max-w-2xl sm:rounded-2xl'>
               {/* ── Header ─────────────────────────────────── */}
-              <div className='flex flex-shrink-0 items-center justify-between bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 px-5 py-4 dark:from-cyan-700 dark:via-blue-700 dark:to-indigo-800'>
+              <div className='flex flex-shrink-0 items-center justify-between bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] px-5 py-4'>
                 <div className='flex items-center gap-2.5'>
                   <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-white/20'>
                     <Lock className='h-4 w-4 text-white' />
@@ -173,7 +173,7 @@ export function AjusteCierreFinancieroModal({
                     <h2 className='text-base font-bold leading-tight text-white'>
                       Ajustar Cierre Financiero
                     </h2>
-                    <p className='mt-0.5 text-xs text-cyan-100'>
+                    <p className='mt-0.5 text-xs text-red-100'>
                       Solo Administrador
                     </p>
                   </div>
@@ -188,23 +188,23 @@ export function AjusteCierreFinancieroModal({
               </div>
 
               {/* ── Subheader: valor objetivo + suma de fuentes ── */}
-              <div className='flex-shrink-0 border-b border-gray-200 bg-gray-50/80 px-5 py-3.5 dark:border-gray-700 dark:bg-gray-800/60'>
+              <div className='flex-shrink-0 border-b border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/60'>
                 <div className='flex items-center justify-between gap-4'>
                   <div className='flex items-center gap-3'>
-                    <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-100 dark:bg-cyan-900/30'>
-                      <Home className='h-4 w-4 text-cyan-600 dark:text-cyan-400' />
+                    <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700/40'>
+                      <Home className='h-4 w-4 text-slate-500 dark:text-slate-400' />
                     </div>
                     <div>
-                      <p className='text-xs text-gray-500 dark:text-gray-400'>
+                      <p className='text-xs text-slate-500 dark:text-slate-400'>
                         Valor de la vivienda
                       </p>
-                      <p className='text-xl font-bold tabular-nums text-gray-900 dark:text-white'>
+                      <p className='text-xl font-bold tabular-nums text-slate-900 dark:text-white'>
                         {formatCurrency(valorVivienda)}
                       </p>
                     </div>
                   </div>
                   <div className='text-right'>
-                    <p className='text-xs text-gray-400 dark:text-gray-500'>
+                    <p className='text-xs text-slate-400 dark:text-slate-500'>
                       Suma de fuentes
                     </p>
                     <p
@@ -221,12 +221,12 @@ export function AjusteCierreFinancieroModal({
               </div>
 
               {/* ── Body scrollable ─────────────────────────── */}
-              <div className='flex-1 space-y-3 overflow-y-auto bg-white px-5 py-4 dark:bg-gray-900'>
+              <div className='flex-1 space-y-3 overflow-y-auto bg-white px-5 py-4 dark:bg-slate-900'>
                 {/* Fuentes existentes */}
                 <div className='space-y-2'>
                   <div className='flex items-center gap-1.5'>
-                    <CreditCard className='h-3.5 w-3.5 text-gray-400 dark:text-gray-500' />
-                    <p className='text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500'>
+                    <CreditCard className='h-3.5 w-3.5 text-slate-400 dark:text-slate-500' />
+                    <p className='text-xs font-semibold text-slate-400 dark:text-slate-500'>
                       Fuentes configuradas
                     </p>
                   </div>
@@ -261,7 +261,7 @@ export function AjusteCierreFinancieroModal({
                   <div className='space-y-2'>
                     <div className='flex items-center gap-1.5'>
                       <Sparkles className='h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400' />
-                      <p className='text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400'>
+                      <p className='text-xs font-semibold text-emerald-600 dark:text-emerald-400'>
                         Nuevas fuentes
                       </p>
                     </div>
@@ -305,7 +305,7 @@ export function AjusteCierreFinancieroModal({
               </div>
 
               {/* ── Footer fijo ─────────────────────────────── */}
-              <div className='flex-shrink-0 space-y-3 border-t border-gray-200 bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-900'>
+              <div className='flex-shrink-0 space-y-3 border-t border-slate-200 bg-white px-5 py-4 dark:border-slate-700 dark:bg-slate-900'>
                 {/* Advertencia de documentos que se invalidarán */}
                 <AdvertenciaDocumentos
                   visible={mostrandoAdvertencia}
@@ -333,13 +333,13 @@ export function AjusteCierreFinancieroModal({
 
                 {/* Auto-sugerencia */}
                 {!estaBalanceado && sugerenciaAjuste && (
-                  <div className='flex items-start gap-2.5 rounded-xl border border-cyan-200 bg-cyan-50 px-3.5 py-2.5 dark:border-cyan-700/50 dark:bg-cyan-900/20'>
-                    <Wand2 className='mt-0.5 h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400' />
+                  <div className='flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-700/40'>
+                    <Wand2 className='mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400' />
                     <div className='min-w-0 flex-1'>
-                      <p className='text-xs font-semibold text-cyan-700 dark:text-cyan-300'>
+                      <p className='text-xs font-semibold text-slate-700 dark:text-slate-200'>
                         Ajuste sugerido
                       </p>
-                      <p className='mt-0.5 text-xs text-cyan-600 dark:text-cyan-400'>
+                      <p className='mt-0.5 text-xs text-slate-700 dark:text-slate-200'>
                         Reducir <strong>{sugerenciaAjuste.tipo}</strong> en{' '}
                         <strong>{formatCurrency(Math.abs(diferencia))}</strong>{' '}
                         cuadra el cierre financiero.
@@ -348,7 +348,7 @@ export function AjusteCierreFinancieroModal({
                     <button
                       type='button'
                       onClick={handleAplicarSugerencia}
-                      className='shrink-0 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-cyan-700 dark:bg-cyan-700 dark:hover:bg-cyan-600'
+                      className='shrink-0 rounded-lg bg-[#c62828] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#a81f22]'
                     >
                       Aplicar
                     </button>
@@ -387,7 +387,7 @@ export function AjusteCierreFinancieroModal({
                             ? `Déficit: ${formatCurrency(Math.abs(diferencia))}`
                             : `Excedente: ${formatCurrency(Math.abs(diferencia))}`}
                         </span>
-                        <span className='text-xs tabular-nums text-gray-400'>
+                        <span className='text-xs tabular-nums text-slate-400'>
                           {formatCurrency(subtotal)} /{' '}
                           {formatCurrency(valorVivienda)}
                         </span>
@@ -410,7 +410,7 @@ export function AjusteCierreFinancieroModal({
                     type='button'
                     onClick={onClose}
                     disabled={isGuardando}
-                    className='flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700/40'
+                    className='flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-700/40'
                   >
                     Cancelar
                   </button>
@@ -420,8 +420,8 @@ export function AjusteCierreFinancieroModal({
                     disabled={!puedeGuardar}
                     className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all ${
                       puedeGuardar
-                        ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-700 hover:to-blue-700'
-                        : 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-700/40 dark:text-gray-500'
+                        ? 'bg-[#c62828] text-white shadow-lg hover:bg-[#a81f22]'
+                        : 'cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-slate-700/40 dark:text-slate-500'
                     }`}
                   >
                     {isGuardando

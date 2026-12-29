@@ -10,7 +10,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { motion } from 'framer-motion'
 import {
   FileText,
   Heart,
@@ -37,18 +36,17 @@ import { useEliminarClienteMutation } from '@/modules/clientes/hooks/useClientes
 import { useReactivarCliente } from '@/modules/clientes/hooks/useReactivarCliente'
 import type { Cliente } from '@/modules/clientes/types'
 import {
+  DetalleAviso,
+  DetalleCargando,
   DetalleTabs,
+  PaginaDetalle,
   type TabDetalle,
-} from '@/shared/components/detalle/DetalleTabs'
+} from '@/shared/components/detalle'
 import { BotonPrincipal } from '@/shared/components/list-page'
 import { useModal } from '@/shared/components/modals'
 import { Tooltip } from '@/shared/components/ui'
 import { DocumentosListaEsqueleto } from '@/shared/documentos/components/lista/DocumentosListaEsqueleto'
 
-import {
-  ClienteDetalleCargando,
-  ClienteNoEncontrado,
-} from './components/ClienteDetalleEstados'
 import { ClienteDetalleHeader } from './components/ClienteDetalleHeader'
 import {
   HistorialEsqueleto,
@@ -77,7 +75,7 @@ const DocumentosTab = dynamic(
   () =>
     import('./tabs/documentos-tab').then(m => ({ default: m.DocumentosTab })),
   {
-    loading: () => <DocumentosListaEsqueleto moduleName='clientes' />,
+    loading: () => <DocumentosListaEsqueleto />,
   }
 )
 const HistorialTab = dynamic(
@@ -205,8 +203,16 @@ export default function ClienteDetalleClient({
     irADocumentos,
   })
 
-  if (!clienteUUID || loading) return <ClienteDetalleCargando />
-  if (!cliente) return <ClienteNoEncontrado />
+  if (!clienteUUID || loading)
+    return <DetalleCargando label='Cargando cliente' />
+  if (!cliente)
+    return (
+      <DetalleAviso
+        titulo='No encontramos al cliente'
+        mensaje='El cliente que buscas no existe o fue eliminado.'
+        volver={{ label: 'Volver a clientes', href: '/clientes' }}
+      />
+    )
 
   // Activo con negociación completada o saldo 0 se muestra como Propietario
   const esPropietario =
@@ -245,7 +251,7 @@ export default function ClienteDetalleClient({
         <Tooltip content={mensajeValidacion} side='bottom'>
           <span className='inline-flex'>
             <BotonPrincipal
-              modulo='/clientes'
+              variante='enMarca'
               icon={puedeAsignar && !cargandoAsignacion ? Home : Lock}
               onClick={handleIniciarAsignacion}
               disabled={!puedeAsignar || cargandoAsignacion}
@@ -258,7 +264,7 @@ export default function ClienteDetalleClient({
 
       {cliente.estado === 'Renunció' && (
         <BotonPrincipal
-          modulo='/clientes'
+          variante='enMarca'
           icon={RefreshCw}
           onClick={handleReactivarCliente}
           cargando={verificandoRenuncia}
@@ -309,18 +315,14 @@ export default function ClienteDetalleClient({
   ]
 
   return (
-    <div className='min-h-screen bg-gradient-to-br from-slate-50 via-cyan-50/60 to-blue-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950'>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.15 }}
-        className='mx-auto max-w-[1400px] space-y-5 px-4 py-6 sm:px-6 lg:py-8'
-      >
+    <>
+      <PaginaDetalle>
         <ClienteDetalleHeader
           cliente={cliente}
           estado={estadoDisplay}
           negociacion={negociacion}
           acciones={acciones}
+          canVerAbonos={permisos.canVerAbonos}
           onEditar={
             permisos.canEdit
               ? () => router.push(`/clientes/${getShortId(clienteId)}/editar`)
@@ -331,7 +333,6 @@ export default function ClienteDetalleClient({
         />
 
         <DetalleTabs
-          tema='clientes'
           etiqueta='Secciones del cliente'
           tabs={tabs}
           activa={activeTab as TabId}
@@ -347,7 +348,6 @@ export default function ClienteDetalleClient({
           >
             <GeneralTab
               cliente={cliente}
-              negociacion={negociacion}
               canMostrarBannerDocumentos={
                 permisos.canVerDocumentos && permisos.canSubirDocumentos
               }
@@ -410,7 +410,7 @@ export default function ClienteDetalleClient({
             </div>
           )}
         </div>
-      </motion.div>
+      </PaginaDetalle>
 
       <ModalRegistrarInteres
         isOpen={modalInteresAbierto}
@@ -428,6 +428,6 @@ export default function ClienteDetalleClient({
         onClose={cerrarModalReactivar}
         onConfirm={handleConfirmarReactivacion}
       />
-    </div>
+    </>
   )
 }

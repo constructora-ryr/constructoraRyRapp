@@ -11,23 +11,17 @@ import { useEffect, useRef } from 'react'
 import { Pin, Search, X } from 'lucide-react'
 
 import { FilterDropdown } from '@/shared/components/ui/filter-dropdown'
-import { type ModuleName } from '@/shared/config/module-themes'
 import { cn } from '@/shared/utils/helpers'
 
-import { temaDocumentos } from '../../config/documentos-tema'
+import { TEMA_DOCUMENTOS as tema } from '../../config/documentos-tema'
 import { useDocumentosStore } from '../../store/documentos.store'
 import type { CategoriaDocumento } from '../../types'
 
 interface DocumentosFiltrosProps {
   categorias: CategoriaDocumento[]
-  moduleName?: ModuleName
 }
 
-export function DocumentosFiltros({
-  categorias = [],
-  moduleName = 'proyectos',
-}: DocumentosFiltrosProps) {
-  const tema = temaDocumentos(moduleName)
+export function DocumentosFiltros({ categorias = [] }: DocumentosFiltrosProps) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const {
@@ -74,7 +68,7 @@ export function DocumentosFiltros({
           onChange={e => setBusqueda(e.target.value)}
           placeholder='Buscar por título, nombre de archivo o descripción…'
           className={cn(
-            'h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-16 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white',
+            'h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white',
             tema.foco
           )}
         />
@@ -100,9 +94,9 @@ export function DocumentosFiltros({
           onClick={toggleSoloImportantes}
           aria-pressed={soloImportantes}
           className={cn(
-            'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-sm font-medium transition-colors',
+            'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm font-medium transition-colors',
             soloImportantes
-              ? cn('border-transparent ring-1 ring-inset', tema.suave)
+              ? tema.activo
               : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-700'
           )}
         >
@@ -115,10 +109,7 @@ export function DocumentosFiltros({
             value={categoriaFiltro || ''}
             placeholder='Todas las categorías'
             allValue=''
-            activeClassName={cn(
-              'border-transparent ring-1 ring-inset',
-              tema.suave
-            )}
+            activeClassName={tema.activo}
             options={[
               { value: '', label: 'Todas las categorías' },
               ...categorias.map(c => ({ value: c.id, label: c.nombre })),

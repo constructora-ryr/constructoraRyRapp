@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Mi perfil: encabezado con el color del rol y cinco secciones (la activa
+ * Mi perfil: encabezado y cinco secciones (la activa
  * queda en la URL: ?tab=seguridad).
  */
 
@@ -59,7 +59,6 @@ export function PerfilPageMain() {
           tabs={TABS}
           activa={seccion}
           onCambiar={setSeccion}
-          tema='perfil'
           etiqueta='Secciones de mi perfil'
         />
 

@@ -46,8 +46,8 @@ export function ListSearchToolbar({
   }, [])
 
   return (
-    <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
-      <div className='relative flex-1'>
+    <div className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center'>
+      <div className='relative flex-1 sm:min-w-[16rem]'>
         <label htmlFor='list-search' className='sr-only'>
           {placeholder}
         </label>

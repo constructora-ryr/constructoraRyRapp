@@ -1,67 +1,100 @@
 /**
- * Valores de la vivienda: desglose comercial (base + notariales + recargo) y,
- * si está negociada, precio pactado con el avance de pagos.
+ * De dónde sale el valor de la vivienda: base + notariales + recargo = total
+ * y, si está negociada, el precio pactado. El avance del pago va en el
+ * encabezado.
  */
 
 'use client'
 
-import { DollarSign } from 'lucide-react'
+import {
+  Banknote,
+  FileSignature,
+  Handshake,
+  House,
+  Signpost,
+  type LucideIcon,
+} from 'lucide-react'
 
 import type { Vivienda } from '@/modules/viviendas/types'
 import { formatCurrency } from '@/modules/viviendas/utils'
+import {
+  FichaIcono,
+  TarjetaDetalle,
+  type Tono,
+} from '@/shared/components/detalle'
 
-import { ResumenValores } from '../../formulario/ResumenValores'
-import { TarjetaDetalle } from '../piezas'
+function Renglon({
+  icon,
+  tono,
+  label,
+  valor,
+}: {
+  icon: LucideIcon
+  tono: Tono
+  label: string
+  valor: string
+}) {
+  return (
+    <div className='flex min-h-12 flex-1 items-center gap-3 py-2'>
+      <FichaIcono icon={icon} tono={tono} />
+      <div className='flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4'>
+        <dt className='text-sm text-slate-600 dark:text-slate-300'>{label}</dt>
+        <dd className='ml-auto whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900 dark:text-white'>
+          {valor}
+        </dd>
+      </div>
+    </div>
+  )
+}
 
 export function TarjetaValores({ vivienda }: { vivienda: Vivienda }) {
   const recargo = vivienda.es_esquinera ? vivienda.recargo_esquinera || 0 : 0
   const pactado = vivienda.valor_negociado
-  const pct = Math.min(vivienda.porcentaje_pagado ?? 0, 100)
 
   return (
-    <TarjetaDetalle titulo='Valores' icon={DollarSign}>
-      <ResumenValores
-        resumen={{
-          valor_base: vivienda.valor_base || 0,
-          gastos_notariales: vivienda.gastos_notariales || 0,
-          recargo_esquinera: recargo,
-          valor_total: vivienda.valor_total || 0,
-        }}
-      />
-
-      {pactado ? (
-        <div className='mt-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700'>
-          <div className='flex items-baseline justify-between gap-2'>
-            <p className='text-xs font-semibold text-slate-600 dark:text-slate-300'>
-              Precio pactado en la negociación
-            </p>
-            <p className='text-sm font-bold tabular-nums text-slate-900 dark:text-white'>
-              {formatCurrency(pactado)}
-            </p>
-          </div>
-          <div className='mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700'>
-            <div
-              className='h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-500 transition-all duration-700'
-              style={{ width: `${pct}%` }}
+    <TarjetaDetalle icon={Banknote} tono='verde' titulo='Valores'>
+      <dl className='-my-2 flex flex-1 flex-col'>
+        <div className='flex flex-[3] flex-col divide-y divide-slate-200 dark:divide-slate-700/60'>
+          <Renglon
+            icon={House}
+            tono='azul'
+            label='Valor base'
+            valor={formatCurrency(vivienda.valor_base || 0)}
+          />
+          <Renglon
+            icon={FileSignature}
+            tono='violeta'
+            label='Gastos notariales'
+            valor={`+ ${formatCurrency(vivienda.gastos_notariales || 0)}`}
+          />
+          {recargo > 0 ? (
+            <Renglon
+              icon={Signpost}
+              tono='ambar'
+              label='Recargo por esquinera'
+              valor={`+ ${formatCurrency(recargo)}`}
+            />
+          ) : null}
+        </div>
+        <div className='-mx-4 flex flex-wrap items-center justify-between gap-x-4 border-y border-emerald-200 bg-emerald-50 px-4 py-2.5 dark:border-emerald-500/30 dark:bg-emerald-500/10 sm:-mx-5 sm:px-5'>
+          <dt className='text-sm font-semibold text-slate-900 dark:text-white'>
+            Valor total
+          </dt>
+          <dd className='ml-auto whitespace-nowrap font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums tracking-tight text-emerald-700 dark:text-emerald-400'>
+            {formatCurrency(vivienda.valor_total || 0)}
+          </dd>
+        </div>
+        {pactado ? (
+          <div className='flex flex-1 flex-col'>
+            <Renglon
+              icon={Handshake}
+              tono='marca'
+              label='Precio pactado en la negociación'
+              valor={formatCurrency(pactado)}
             />
           </div>
-          <div className='mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-slate-500 dark:text-slate-400'>
-            <span>
-              Abonado{' '}
-              <strong className='text-emerald-600 dark:text-emerald-400'>
-                {formatCurrency(vivienda.total_abonado || 0)}
-              </strong>{' '}
-              · {pct}%
-            </span>
-            <span>
-              Saldo{' '}
-              <strong className='text-slate-800 dark:text-slate-200'>
-                {formatCurrency(vivienda.saldo_pendiente || 0)}
-              </strong>
-            </span>
-          </div>
-        </div>
-      ) : null}
+        ) : null}
+      </dl>
     </TarjetaDetalle>
   )
 }

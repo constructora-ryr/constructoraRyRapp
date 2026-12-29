@@ -11,7 +11,6 @@ import {
   ChevronUp,
   FileText,
   FileX,
-  Folder,
   FolderCog,
   FolderPlus,
   Pin,
@@ -20,6 +19,11 @@ import {
 
 import { usePermisosQuery } from '@/modules/usuarios/hooks'
 import type { Modulo } from '@/modules/usuarios/types'
+import { SUPERFICIE } from '@/shared/components/detalle/TarjetaDetalle'
+import {
+  BotonPrincipal,
+  BotonSecundario,
+} from '@/shared/components/list-page/BotonesEncabezado'
 import { ConfirmacionModal } from '@/shared/components/modals/ConfirmacionModal'
 import { EmptyState } from '@/shared/components/ui/EmptyState'
 import { type ModuleName } from '@/shared/config/module-themes'
@@ -27,7 +31,6 @@ import type { CarpetaConConteo } from '@/shared/documentos/types/carpeta.types'
 import type { DocumentoProyecto } from '@/shared/documentos/types/documento.types'
 import { cn } from '@/shared/utils/helpers'
 
-import { temaDocumentos } from '../../config/documentos-tema'
 import { useDocumentosLista, type SortCol } from '../../hooks'
 import { useDocumentosStore } from '../../store/documentos.store'
 import { obtenerConfiguracionEntidad, type TipoEntidad } from '../../types'
@@ -143,33 +146,27 @@ export function DocumentosLista({
   const [carpetaParaEliminar, setCarpetaParaEliminar] =
     useState<CarpetaConConteo | null>(null)
 
-  // renderSortBtn: función UI pura que consume sortCol/sortDir/toggleSort del hook
   const renderSortBtn = (col: SortCol, label: string) => {
     const active = sortCol === col
+    const Icono = !active
+      ? ArrowUpDown
+      : sortDir === 'asc'
+        ? ChevronUp
+        : ChevronDown
     return (
       <button
         type='button'
         onClick={() => toggleSort(col)}
-        className={`flex items-center gap-0.5 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
-          active ? 'text-white' : 'text-white/75 hover:text-white'
-        }`}
+        className={cn(
+          'flex items-center gap-1 transition-colors hover:text-white',
+          active && 'text-white'
+        )}
       >
         {label}
-        {active ? (
-          sortDir === 'asc' ? (
-            <ChevronUp className='h-3 w-3' />
-          ) : (
-            <ChevronDown className='h-3 w-3' />
-          )
-        ) : (
-          <ArrowUpDown className='h-3 w-3 opacity-40' />
-        )}
+        <Icono className={cn('h-3.5 w-3.5', !active && 'opacity-50')} />
       </button>
     )
   }
-
-  const encabezado =
-    'text-[11px] font-semibold uppercase tracking-wider text-white/75'
 
   // 🆕 Wrapper para refrescar (compatible con tipo void)
   const handleRefresh = async () => {
@@ -177,10 +174,9 @@ export function DocumentosLista({
   }
 
   if (cargandoDocumentos) {
-    return <DocumentosListaEsqueleto moduleName={themeModuleName} />
+    return <DocumentosListaEsqueleto />
   }
 
-  const tema = temaDocumentos(themeModuleName)
   const ancladosCount = documentosMostrar.filter(d => d.es_importante).length
   const porVencerCount = documentosMostrar.filter(d => {
     if (!d.fecha_vencimiento) return false
@@ -197,13 +193,13 @@ export function DocumentosLista({
   ]
 
   return (
-    <div className='space-y-4'>
-      {/* Encabezado: pestañas + acciones */}
+    <div className='space-y-5'>
+      {/* Activos / archivados + acciones */}
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div
           role='tablist'
           aria-label='Estado de los documentos'
-          className='inline-flex gap-1 self-start rounded-2xl border border-slate-200/80 bg-white p-1 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60'
+          className='inline-flex gap-1 self-start rounded-lg bg-slate-200/70 p-1 dark:bg-slate-800'
         >
           {tabs.map(t => {
             const Icon = t.icon
@@ -216,14 +212,10 @@ export function DocumentosLista({
                 aria-selected={activo}
                 onClick={() => setVistaActual(t.id)}
                 className={cn(
-                  'flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-150',
+                  'flex min-h-9 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828]',
                   activo
-                    ? cn(
-                        'bg-gradient-to-r text-white shadow-md',
-                        tema.gradient,
-                        tema.sombra
-                      )
-                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-slate-200'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-600 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 )}
               >
                 <Icon className='h-4 w-4' />
@@ -233,31 +225,32 @@ export function DocumentosLista({
           })}
         </div>
 
-        {canCreate && (onCategoriasClick || onUploadClick) ? (
+        {canCreate ? (
           <div className='flex flex-wrap items-center gap-2'>
             {onCategoriasClick ? (
-              <button
-                type='button'
-                onClick={onCategoriasClick}
-                className='group inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-700'
-              >
-                <FolderCog className='h-4 w-4 transition-transform group-hover:rotate-12' />
+              <BotonSecundario icon={FolderCog} onClick={onCategoriasClick}>
                 Categorías
-              </button>
+              </BotonSecundario>
+            ) : null}
+            {vistaActual === 'activos' ? (
+              <BotonSecundario
+                icon={FolderPlus}
+                onClick={() => {
+                  setCarpetaParaEditar(null)
+                  setModalCarpetaAbierto(true)
+                }}
+              >
+                Nueva carpeta
+              </BotonSecundario>
             ) : null}
             {onUploadClick ? (
-              <button
-                type='button'
+              <BotonPrincipal
+                variante='marca'
+                icon={Upload}
                 onClick={() => onUploadClick(carpetaActualId)}
-                className={cn(
-                  'inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r px-4 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg',
-                  tema.gradient,
-                  tema.sombra
-                )}
               >
-                <Upload className='h-4 w-4' />
                 Subir documento
-              </button>
+              </BotonPrincipal>
             ) : null}
           </div>
         ) : null}
@@ -268,96 +261,48 @@ export function DocumentosLista({
         <CarpetaBreadcrumbs
           breadcrumbs={breadcrumbs}
           onNavigate={navegarACarpeta}
-          moduleName={themeModuleName}
         />
       ) : null}
 
       {/* Carpetas (solo activos) */}
-      {vistaActual === 'activos' ? (
-        <section className='rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60'>
-          <div className='mb-3 flex items-center justify-between gap-2'>
-            <h3 className='flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white'>
-              <span
-                className={cn(
-                  'flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm',
-                  tema.gradient
-                )}
-              >
-                <Folder className='h-4 w-4' />
-              </span>
-              Carpetas
-              {carpetas.length > 0 && (
-                <span className='rounded-full bg-slate-100 px-2 py-px text-[11px] font-semibold text-slate-500 dark:bg-slate-700 dark:text-slate-300'>
-                  {carpetas.length}
-                </span>
-              )}
-            </h3>
-            {canCreate ? (
-              <button
-                type='button'
-                onClick={() => {
-                  setCarpetaParaEditar(null)
-                  setModalCarpetaAbierto(true)
-                }}
-                className={cn(
-                  'inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors hover:bg-slate-100 dark:hover:bg-slate-700',
-                  tema.texto
-                )}
-              >
-                <FolderPlus className='h-4 w-4' />
-                Nueva carpeta
-              </button>
-            ) : null}
-          </div>
-          {carpetas.length > 0 ? (
-            <div className='grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4'>
-              {carpetas.map(carpeta => (
-                <CarpetaCard
-                  key={carpeta.id}
-                  carpeta={carpeta}
-                  moduleName={themeModuleName}
-                  onOpen={navegarACarpeta}
-                  onRename={c => {
-                    setCarpetaParaEditar(c)
-                    setModalCarpetaAbierto(true)
-                  }}
-                  onDelete={c => {
-                    setCarpetaParaEliminar(c)
-                  }}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className='rounded-xl border border-dashed border-slate-200 px-3 py-3 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400'>
-              Sin carpetas: crea una para organizar los documentos
-            </p>
-          )}
+      {vistaActual === 'activos' && carpetas.length > 0 ? (
+        <section
+          aria-label='Carpetas'
+          className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'
+        >
+          {carpetas.map(carpeta => (
+            <CarpetaCard
+              key={carpeta.id}
+              carpeta={carpeta}
+              onOpen={navegarACarpeta}
+              onRename={c => {
+                setCarpetaParaEditar(c)
+                setModalCarpetaAbierto(true)
+              }}
+              onDelete={setCarpetaParaEliminar}
+            />
+          ))}
         </section>
       ) : null}
 
       {/* Barra de filtros + contadores */}
       <div className='space-y-2'>
-        <DocumentosFiltros
-          categorias={categorias}
-          moduleName={themeModuleName}
-        />
+        <DocumentosFiltros categorias={categorias} />
         {documentosMostrar.length > 0 ? (
-          <p className='flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-slate-500 dark:text-slate-400'>
+          <p className='flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-400'>
             <span className='font-semibold text-slate-700 dark:text-slate-200'>
               {documentosMostrar.length}{' '}
               {documentosMostrar.length === 1 ? 'documento' : 'documentos'}
             </span>
             {ancladosCount > 0 ? (
-              <span
-                className={cn('inline-flex items-center gap-1', tema.texto)}
-              >
-                <Pin className='h-3 w-3 fill-current' />
+              <span className='inline-flex items-center gap-1.5'>
+                <Pin className='h-3.5 w-3.5 fill-current text-[#c62828] dark:text-red-400' />
                 {ancladosCount} {ancladosCount === 1 ? 'anclado' : 'anclados'}
               </span>
             ) : null}
             {porVencerCount > 0 ? (
-              <span className='inline-flex items-center gap-1 font-medium text-orange-700 dark:text-orange-400'>
-                <Calendar className='h-3 w-3' />
+              <span className='inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300'>
+                <Calendar className='h-3.5 w-3.5' />
                 {porVencerCount} por vencer
               </span>
             ) : null}
@@ -380,8 +325,6 @@ export function DocumentosLista({
                   }
                 : undefined
             }
-            moduleName={themeModuleName}
-            className='py-8'
           />
         ) : (
           <EmptyState
@@ -409,34 +352,23 @@ export function DocumentosLista({
                   }
                 : undefined
             }
-            moduleName={themeModuleName}
           />
         )
       ) : (
-        <div className='overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60'>
-          {/* Encabezado con el degradado del módulo (solo escritorio) */}
-          <div
-            className={cn(
-              'hidden items-center gap-3 bg-gradient-to-r px-4 py-2.5 md:flex',
-              tema.gradient
-            )}
-          >
-            <div className='flex min-w-0 flex-1 items-center pl-[52px]'>
+        <div className={cn(SUPERFICIE, 'overflow-hidden')}>
+          <div className='hidden min-h-11 items-center gap-4 bg-zinc-900 px-4 text-sm font-semibold text-white/75 md:flex'>
+            <div className='flex min-w-0 flex-1 items-center'>
               {renderSortBtn('titulo', 'Nombre')}
             </div>
-            <div className='w-44 flex-shrink-0'>
-              <span className={encabezado}>Categoría</span>
-            </div>
-            <div className='hidden w-[160px] flex-shrink-0 lg:block'>
-              <span className={encabezado}>Subido por</span>
-            </div>
-            <div className='hidden w-[100px] flex-shrink-0 lg:block'>
+            <div className='w-48 flex-shrink-0'>Categoría</div>
+            <div className='hidden w-44 flex-shrink-0 xl:block'>Subido por</div>
+            <div className='hidden w-28 flex-shrink-0 lg:block'>
               {renderSortBtn('fecha_documento', 'Emisión')}
             </div>
-            <div className='hidden w-[76px] flex-shrink-0 justify-end lg:flex'>
+            <div className='hidden w-20 flex-shrink-0 justify-end lg:flex'>
               {renderSortBtn('tamano_bytes', 'Tamaño')}
             </div>
-            <div className='w-[76px] flex-shrink-0' />
+            <div className='w-20 flex-shrink-0' />
           </div>
           <AnimatePresence mode='popLayout'>
             <motion.div
@@ -444,7 +376,7 @@ export function DocumentosLista({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className='divide-y divide-slate-100 dark:divide-slate-700/50'
+              className='divide-y divide-slate-200 dark:divide-slate-700/60'
             >
               {documentosOrdenados.map((documento, index) => {
                 const categoria = getCategoriaByDocumento(documento)
@@ -562,7 +494,6 @@ export function DocumentosLista({
           setCarpetaParaEditar(null)
         }}
         carpeta={carpetaParaEditar}
-        moduleName={themeModuleName}
         cargando={crearCarpetaCargando}
       />
 
@@ -582,7 +513,6 @@ export function DocumentosLista({
         }}
         entidadId={entidadId}
         tipoEntidad={tipoEntidad}
-        moduleName={themeModuleName}
         carpetaActualId={
           documentoParaMover
             ? (((documentoParaMover as unknown as Record<string, unknown>)

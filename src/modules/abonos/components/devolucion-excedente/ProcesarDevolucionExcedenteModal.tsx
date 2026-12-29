@@ -36,24 +36,23 @@ interface ProcesarDevolucionExcedenteModalProps {
 
 const s = {
   overlay:
-    'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4',
+    'fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4',
   container:
-    'relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-900 shadow-2xl border border-gray-200 dark:border-gray-700',
+    'relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700',
   header:
-    'sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-t-2xl',
+    'sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] text-white rounded-t-2xl',
   body: 'px-5 py-4 space-y-4',
   footer:
-    'sticky bottom-0 px-5 py-3 bg-gray-50 dark:bg-gray-800/80 border-t border-gray-200 dark:border-gray-700 rounded-b-2xl flex items-center justify-between',
-  label:
-    'block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1',
+    'sticky bottom-0 px-5 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 rounded-b-2xl flex items-center justify-between',
+  label: 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1',
   input:
-    'w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition-all',
+    'w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:border-[#c62828] focus:ring-2 focus:ring-[#c62828]/20 outline-none transition-all',
   uploadZone:
-    'flex flex-col items-center justify-center p-4 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-amber-500 dark:hover:border-amber-500 transition-colors cursor-pointer bg-gray-50 dark:bg-gray-800/50',
+    'flex flex-col items-center justify-center p-4 rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-amber-500 dark:hover:border-amber-500 transition-colors cursor-pointer bg-slate-50 dark:bg-slate-800/50',
   btnPrimary:
-    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-semibold hover:from-amber-600 hover:to-orange-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg',
+    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c62828] hover:bg-[#a81f22] text-white text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg',
   btnSecondary:
-    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-all',
+    'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-600 transition-all',
   errorBox:
     'flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300',
 }
@@ -147,7 +146,7 @@ export function ProcesarDevolucionExcedenteModal({
             >
               <Loader2 className='h-10 w-10 text-amber-500' />
             </motion.div>
-            <p className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+            <p className='text-sm font-medium text-slate-700 dark:text-slate-300'>
               Registrando devolución...
             </p>
           </div>
@@ -179,7 +178,7 @@ export function ProcesarDevolucionExcedenteModal({
               animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 0.1 }}
             >
-              <div className='flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-xl shadow-amber-500/30'>
+              <div className='flex h-20 w-20 items-center justify-center rounded-full bg-zinc-900 shadow-xl dark:bg-slate-700'>
                 <CheckCircle className='h-10 w-10 text-white' />
               </div>
             </motion.div>
@@ -189,10 +188,10 @@ export function ProcesarDevolucionExcedenteModal({
               transition={{ delay: 0.3 }}
               className='text-center'
             >
-              <h3 className='mb-1 text-xl font-bold text-gray-900 dark:text-white'>
+              <h3 className='mb-1 text-xl font-bold text-slate-900 dark:text-white'>
                 Devolución Registrada
               </h3>
-              <p className='text-sm text-gray-600 dark:text-gray-400'>
+              <p className='text-sm text-slate-600 dark:text-slate-400'>
                 {formatCurrency(montoExcedente)} devueltos a {nombreCliente}
               </p>
             </motion.div>
@@ -240,7 +239,7 @@ export function ProcesarDevolucionExcedenteModal({
           <div className='rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-800/50 dark:bg-amber-950/20'>
             <div className='mb-1 flex items-center gap-2'>
               <DollarSign className='h-4 w-4 text-amber-600 dark:text-amber-400' />
-              <p className='text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400'>
+              <p className='text-xs font-semibold text-amber-700 dark:text-amber-400'>
                 Monto a devolver
               </p>
             </div>
@@ -258,7 +257,7 @@ export function ProcesarDevolucionExcedenteModal({
               Fecha de devolución <span className='text-red-500'>*</span>
             </label>
             <div className='relative'>
-              <Calendar className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+              <Calendar className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400' />
               <input
                 type='date'
                 className={`${s.input} pl-9 ${fechaError ? 'border-red-400 focus:border-red-500' : ''}`}
@@ -298,12 +297,12 @@ export function ProcesarDevolucionExcedenteModal({
           <div>
             <label className={s.label}>
               Número de comprobante{' '}
-              <span className='font-normal normal-case text-gray-400'>
+              <span className='font-normal normal-case text-slate-400'>
                 (opcional)
               </span>
             </label>
             <div className='relative'>
-              <Receipt className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+              <Receipt className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400' />
               <input
                 type='text'
                 className={`${s.input} pl-9`}
@@ -372,14 +371,14 @@ export function ProcesarDevolucionExcedenteModal({
                 }}
               >
                 <Upload
-                  className={`mb-1 h-6 w-6 ${isDragging ? 'text-amber-500' : 'text-gray-400'}`}
+                  className={`mb-1 h-6 w-6 ${isDragging ? 'text-amber-500' : 'text-slate-400'}`}
                 />
-                <p className='text-xs font-medium text-gray-600 dark:text-gray-300'>
+                <p className='text-xs font-medium text-slate-600 dark:text-slate-300'>
                   {isDragging
                     ? 'Suelta el archivo aquí'
                     : 'Clic o arrastra el comprobante'}
                 </p>
-                <p className='text-xs text-gray-400'>
+                <p className='text-xs text-slate-400'>
                   PDF, PNG, JPG (máx 10 MB)
                 </p>
               </div>
@@ -390,7 +389,7 @@ export function ProcesarDevolucionExcedenteModal({
           <div>
             <label className={s.label}>
               Observaciones{' '}
-              <span className='font-normal normal-case text-gray-400'>
+              <span className='font-normal normal-case text-slate-400'>
                 (opcional)
               </span>
             </label>

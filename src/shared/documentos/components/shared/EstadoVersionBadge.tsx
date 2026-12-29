@@ -30,36 +30,31 @@ export function EstadoVersionBadge({
         return {
           label: 'Válida',
           icon: CheckCircle,
-          className:
-            'bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700',
+          className: 'text-emerald-700 dark:text-emerald-400',
         }
       case 'erronea':
         return {
           label: 'Errónea',
           icon: XCircle,
-          className:
-            'bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-400 dark:border-red-700',
+          className: 'text-[#c62828] dark:text-red-400',
         }
       case 'obsoleta':
         return {
           label: 'Obsoleta',
           icon: Package,
-          className:
-            'bg-gray-100 text-gray-700 border-gray-300 dark:bg-gray-900/30 dark:text-gray-400 dark:border-gray-700',
+          className: 'text-slate-600 dark:text-slate-300',
         }
       case 'supersedida':
         return {
           label: 'Supersedida',
           icon: AlertTriangle,
-          className:
-            'bg-yellow-100 text-yellow-700 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-700',
+          className: 'text-amber-800 dark:text-amber-300',
         }
       default:
         return {
           label: 'Desconocido',
           icon: AlertTriangle,
-          className:
-            'bg-gray-100 text-gray-700 border-gray-300 dark:bg-gray-900/30 dark:text-gray-400 dark:border-gray-700',
+          className: 'text-slate-600 dark:text-slate-300',
         }
     }
   }
@@ -68,9 +63,9 @@ export function EstadoVersionBadge({
   const Icon = config.icon
 
   const sizeClasses = {
-    sm: 'px-2 py-0.5 text-xs gap-1',
-    md: 'px-2.5 py-1 text-xs gap-1.5',
-    lg: 'px-3 py-1.5 text-sm gap-2',
+    sm: 'text-sm gap-1',
+    md: 'text-sm gap-1.5',
+    lg: 'text-base gap-2',
   }
 
   const iconSizes = {
@@ -81,7 +76,7 @@ export function EstadoVersionBadge({
 
   return (
     <span
-      className={`inline-flex items-center ${sizeClasses[size]} rounded-full border-2 font-bold ${config.className}`}
+      className={`inline-flex items-center ${sizeClasses[size]} font-semibold ${config.className}`}
     >
       {showIcon && <Icon size={iconSizes[size]} />}
       {config.label}
@@ -113,7 +108,7 @@ export function EstadoVersionAlert({
     switch (estado) {
       case 'erronea':
         return {
-          title: '⚠️ Versión Errónea',
+          title: 'Versión errónea',
           description:
             'Esta versión contiene información incorrecta y no debe ser utilizada.',
           icon: XCircle,
@@ -124,24 +119,24 @@ export function EstadoVersionAlert({
         }
       case 'obsoleta':
         return {
-          title: '📦 Versión Obsoleta',
+          title: 'Versión obsoleta',
           description: 'Esta versión ya no es relevante y ha sido reemplazada.',
           icon: Package,
           className:
-            'bg-gray-50 border-gray-200 dark:bg-gray-900/20 dark:border-gray-800',
-          iconColor: 'text-gray-600 dark:text-gray-500',
-          textColor: 'text-gray-900 dark:text-gray-100',
+            'bg-slate-50 border-slate-200 dark:bg-slate-900/20 dark:border-slate-800',
+          iconColor: 'text-slate-600 dark:text-slate-500',
+          textColor: 'text-slate-900 dark:text-slate-100',
         }
       case 'supersedida':
         return {
-          title: '🔄 Versión Supersedida',
+          title: 'Versión supersedida',
           description:
             'Esta versión ha sido reemplazada por una versión más reciente.',
           icon: AlertTriangle,
           className:
-            'bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800',
-          iconColor: 'text-yellow-600 dark:text-yellow-500',
-          textColor: 'text-yellow-900 dark:text-yellow-100',
+            'bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800',
+          iconColor: 'text-amber-600 dark:text-amber-500',
+          textColor: 'text-amber-900 dark:text-amber-100',
         }
       default:
         return null
@@ -154,21 +149,21 @@ export function EstadoVersionAlert({
   const Icon = config.icon
 
   return (
-    <div className={`rounded-lg border-2 p-4 ${config.className}`}>
+    <div className={`rounded-xl border p-4 ${config.className}`}>
       <div className='flex gap-3'>
         <Icon className={`h-5 w-5 ${config.iconColor} mt-0.5 flex-shrink-0`} />
         <div className='flex-1'>
           <h4 className={`text-sm font-semibold ${config.textColor}`}>
             {config.title}
           </h4>
-          <p className={`text-xs ${config.textColor} mt-1 opacity-90`}>
+          <p className={`text-sm ${config.textColor} mt-1 opacity-90`}>
             {config.description}
           </p>
 
           {/* Motivo */}
           {motivo && (
-            <div className='mt-2 border-t border-current pt-2 opacity-20'>
-              <p className={`text-xs ${config.textColor} opacity-80`}>
+            <div className='mt-2'>
+              <p className={`text-sm ${config.textColor} opacity-80`}>
                 <strong>Motivo:</strong> {motivo}
               </p>
             </div>
@@ -178,7 +173,7 @@ export function EstadoVersionAlert({
           {versionCorrectaId && onVerVersionCorrecta && (
             <button
               onClick={onVerVersionCorrecta}
-              className='mt-3 inline-flex items-center gap-1.5 rounded-lg border-2 border-current bg-white px-3 py-1.5 text-xs font-medium opacity-60 transition-opacity hover:opacity-100 dark:bg-gray-800'
+              className='mt-3 inline-flex items-center gap-1.5 rounded-lg border border-current bg-white px-3 py-1.5 text-sm font-medium opacity-60 transition-opacity hover:opacity-100 dark:bg-slate-800'
             >
               <CheckCircle size={14} />
               Ver versión correcta

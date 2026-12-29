@@ -8,14 +8,12 @@ import { useEffect, useState } from 'react'
 import { Folder, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 
-import type { ModuleName } from '@/shared/config/module-themes'
 import type { CarpetaDocumentoRow } from '@/shared/documentos/types/carpeta.types'
 
 interface CarpetaFormModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (nombre: string, descripcion?: string) => void
-  moduleName?: ModuleName
   /** Si se pasa, es modo edición */
   carpeta?: CarpetaDocumentoRow | null
   cargando?: boolean
@@ -25,7 +23,6 @@ export function CarpetaFormModal({
   isOpen,
   onClose,
   onSubmit,
-  moduleName: _moduleName = 'proyectos',
   carpeta,
   cargando = false,
 }: CarpetaFormModalProps) {
@@ -54,27 +51,24 @@ export function CarpetaFormModal({
   }
 
   return createPortal(
-    <div className='fixed inset-0 z-50 flex items-center justify-center'>
+    <div className='fixed inset-0 z-50 flex items-center justify-center p-4'>
       {/* Backdrop */}
-      <div
-        className='absolute inset-0 bg-black/50 backdrop-blur-sm'
-        onClick={onClose}
-      />
+      <div className='absolute inset-0 bg-slate-950/70' onClick={onClose} />
 
       {/* Modal */}
-      <div className='relative w-full max-w-md rounded-xl border border-gray-200 bg-white p-0 shadow-2xl dark:border-gray-700 dark:bg-gray-800'>
+      <div className='relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800'>
         {/* Header */}
-        <div className='flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700'>
+        <div className='flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700'>
           <div className='flex items-center gap-2'>
-            <Folder className='h-5 w-5 text-gray-600 dark:text-gray-400' />
-            <h3 className='text-lg font-semibold text-gray-900 dark:text-white'>
+            <Folder className='h-5 w-5 text-slate-600 dark:text-slate-400' />
+            <h3 className='font-[family-name:var(--font-jakarta)] text-lg font-bold text-slate-900 dark:text-white'>
               {esEdicion ? 'Renombrar carpeta' : 'Nueva carpeta'}
             </h3>
           </div>
           <button
             type='button'
             onClick={onClose}
-            className='rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300'
+            className='flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300'
           >
             <X className='h-5 w-5' />
           </button>
@@ -85,7 +79,7 @@ export function CarpetaFormModal({
           <div>
             <label
               htmlFor='carpeta-nombre'
-              className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
+              className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'
             >
               Nombre de la carpeta
             </label>
@@ -95,7 +89,7 @@ export function CarpetaFormModal({
               value={nombre}
               onChange={e => setNombre(e.target.value)}
               placeholder='Ej: Fotos vivienda, Licencias, Contratos...'
-              className='w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-600 dark:bg-gray-900/50 dark:text-white dark:placeholder:text-gray-500'
+              className='w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-600 dark:bg-slate-900/50 dark:text-white dark:placeholder:text-slate-500'
               maxLength={100}
               autoFocus
               required
@@ -105,9 +99,9 @@ export function CarpetaFormModal({
           <div>
             <label
               htmlFor='carpeta-descripcion'
-              className='mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
+              className='mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300'
             >
-              Descripción <span className='text-gray-400'>(opcional)</span>
+              Descripción <span className='text-slate-400'>(opcional)</span>
             </label>
             <input
               id='carpeta-descripcion'
@@ -115,7 +109,7 @@ export function CarpetaFormModal({
               value={descripcion}
               onChange={e => setDescripcion(e.target.value)}
               placeholder='Breve descripción del contenido...'
-              className='w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-600 dark:bg-gray-900/50 dark:text-white dark:placeholder:text-gray-500'
+              className='w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-600 dark:bg-slate-900/50 dark:text-white dark:placeholder:text-slate-500'
               maxLength={200}
             />
           </div>
@@ -125,14 +119,14 @@ export function CarpetaFormModal({
             <button
               type='button'
               onClick={onClose}
-              className='rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'
+              className='rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'
             >
               Cancelar
             </button>
             <button
               type='submit'
               disabled={!nombre.trim() || cargando}
-              className='rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50'
+              className='rounded-lg bg-[#c62828] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#a81f22] disabled:cursor-not-allowed disabled:opacity-50'
             >
               {cargando
                 ? 'Guardando...'

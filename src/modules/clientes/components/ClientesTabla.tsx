@@ -1,7 +1,7 @@
 /**
  * ClientesTabla - Vista de tabla para clientes
  * ✅ COMPONENTE PRESENTACIONAL PURO
- * ✅ DataTable variant='clean' con encabezado neutro y fijo
+ * ✅ DataTable variant='marca' con encabezado carbón y fijo
  * ✅ Colores de estado desde @/shared/config/estados.colors
  *
  * Columnas: Cliente (con documento) · Estado · Vivienda (con proyecto) ·
@@ -15,17 +15,15 @@
 import { useMemo } from 'react'
 
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
-import {
-  Building2,
-  Home,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-  User,
-} from 'lucide-react'
+import { Home, MoreHorizontal, Pencil, Trash2, User } from 'lucide-react'
 
 import { formatNombreCompleto, toTitleCase } from '@/lib/utils/string.utils'
-import { PagoProgreso } from '@/shared/components/list-page'
+import {
+  InsigniaEstado,
+  PagoLista,
+  PlacaCasa,
+  TarjetaLista,
+} from '@/shared/components/list-page'
 import { DataTable } from '@/shared/components/table/DataTable'
 import {
   DropdownMenu,
@@ -52,17 +50,14 @@ interface ClientesTablaProps {
 // ── Estilos del módulo ───────────────────────────────────────────────────────
 const styles = {
   avatar:
-    'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm',
-  nombre: 'block truncate text-sm font-semibold text-slate-900 dark:text-white',
+    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br font-[family-name:var(--font-jakarta)] text-sm font-bold',
+  nombre:
+    'block text-sm font-semibold leading-snug text-slate-900 dark:text-white',
   secundario:
-    'block truncate text-xs tabular-nums text-slate-500 dark:text-slate-400',
-  badge:
-    'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset',
-  chipVivienda:
-    'inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-bold ring-1 ring-inset',
-  vacio: 'text-xs text-slate-300 dark:text-slate-600',
+    'block truncate text-xs tabular-nums text-slate-600 dark:text-slate-400',
+  vacio: 'text-sm text-slate-500 dark:text-slate-400',
   accionesTrigger:
-    'rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 data-[state=open]:bg-slate-100 data-[state=open]:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200 dark:data-[state=open]:bg-slate-700',
+    'flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 data-[state=open]:bg-slate-100 data-[state=open]:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200 dark:data-[state=open]:bg-slate-700',
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -70,6 +65,15 @@ const styles = {
 /** "14890678" → "14.890.678" (solo si es numérico) */
 const formatDocumento = (n: string | null | undefined) =>
   n && /^\d+$/.test(n) ? Number(n).toLocaleString('es-CO') : (n ?? '')
+
+/** "Persona Uno De Prueba" → "PU" */
+const iniciales = (nombre: string) =>
+  nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(parte => parte[0].toUpperCase())
+    .join('')
 
 /** Activo con saldo 0 se muestra como Propietario (misma regla de siempre) */
 function estadoVisible(c: ClienteResumen): string {
@@ -124,11 +128,18 @@ function configEstado(estado: string) {
 function CeldaCliente({ c }: { c: ClienteResumen }) {
   const nombre = formatNombreCompleto(c.nombre_completo)
   const cfg = configEstado(estadoVisible(c))
-  const Icono = cfg.icon
   return (
     <div className='flex min-w-0 items-center gap-3'>
-      <span aria-hidden className={cn(styles.avatar, cfg.gradient)}>
-        <Icono className={cn('h-4 w-4', cfg.iconFilled && 'fill-white')} />
+      <span
+        aria-hidden
+        className={cn(
+          styles.avatar,
+          cfg.gradient,
+          // Sobre el dorado, las letras blancas no se leen
+          cfg.iconFilled ? 'text-zinc-900' : 'text-white'
+        )}
+      >
+        {iniciales(nombre)}
       </span>
       <span className='min-w-0'>
         <span className={styles.nombre} title={nombre}>
@@ -144,12 +155,14 @@ function CeldaCliente({ c }: { c: ClienteResumen }) {
 
 function CeldaEstado({ c }: { c: ClienteResumen }) {
   const cfg = configEstado(estadoVisible(c))
-  const Icono = cfg.icon
   return (
-    <span className={cn(styles.badge, cfg.badge)}>
-      <Icono className={cn('h-3.5 w-3.5', cfg.iconFilled && 'fill-current')} />
-      {cfg.label}
-    </span>
+    <InsigniaEstado
+      label={cfg.label}
+      icon={cfg.icon}
+      gradient={cfg.gradient}
+      badge={cfg.badge}
+      iconFilled={cfg.iconFilled}
+    />
   )
 }
 
@@ -164,26 +177,23 @@ function CeldaVivienda({ c }: { c: ClienteResumen }) {
 
   if (!codigo && !proyecto) return <span className={styles.vacio}>—</span>
 
-  const cfg = configEstado(estadoVisible(c))
   return (
-    <span className='flex min-w-0 flex-col items-start gap-1'>
-      {codigo ? (
-        <span className={cn(styles.chipVivienda, cfg.badge)}>
-          <Home className='h-3.5 w-3.5' />
-          {codigo}
-          {esInteres && (
-            <span className='font-medium opacity-75'>· interés</span>
-          )}
-        </span>
-      ) : (
-        <span className={styles.vacio}>—</span>
-      )}
-      {proyecto && (
-        <span className='flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400'>
-          <Building2 className='h-3 w-3 text-green-600 dark:text-green-400' />
-          {toTitleCase(proyecto)}
-        </span>
-      )}
+    <span className='flex min-w-0 items-center gap-2.5'>
+      <PlacaCasa>
+        {codigo || <Home className='h-5 w-5' aria-hidden />}
+      </PlacaCasa>
+      <span className='min-w-0 text-sm'>
+        {proyecto ? (
+          <span className='block font-medium text-slate-800 dark:text-slate-200'>
+            {toTitleCase(proyecto)}
+          </span>
+        ) : null}
+        {esInteres ? (
+          <span className='block text-xs text-slate-600 dark:text-slate-400'>
+            De interés
+          </span>
+        ) : null}
+      </span>
     </span>
   )
 }
@@ -192,7 +202,7 @@ function CeldaPago({ c }: { c: ClienteResumen }) {
   const p = datosPago(c)
   if (!p) return <span className={styles.vacio}>—</span>
   return (
-    <PagoProgreso
+    <PagoLista
       valorTotal={p.valorTotal}
       saldo={p.saldo}
       porcentaje={p.porcentaje}
@@ -240,7 +250,7 @@ function MenuAcciones({
             aria-label={`Acciones para ${c.nombre_completo}`}
             className={styles.accionesTrigger}
           >
-            <MoreHorizontal className='h-4 w-4' />
+            <MoreHorizontal className='h-5 w-5' />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-44'>
@@ -344,38 +354,20 @@ export function ClientesTabla({
         {clientesMovil.map(c => {
           const pago = datosPago(c)
           return (
-            <li key={c.id}>
-              <div
-                role={onView ? 'button' : undefined}
-                tabIndex={onView ? 0 : undefined}
-                onClick={onView ? () => onView(c) : undefined}
-                onKeyDown={
-                  onView
-                    ? e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          onView(c)
-                        }
-                      }
-                    : undefined
-                }
-                className='rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 active:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/60 dark:active:bg-slate-700/40'
-              >
-                <div className='flex items-start justify-between gap-2'>
-                  <CeldaCliente c={c} />
-                  <MenuAcciones c={c} {...accionesProps} />
-                </div>
-                <div className='mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2'>
-                  <CeldaEstado c={c} />
-                  <CeldaVivienda c={c} />
-                </div>
-                {pago && (
-                  <div className='mt-3 border-t border-slate-100 pt-3 dark:border-slate-700/60'>
-                    <CeldaPago c={c} />
-                  </div>
-                )}
+            <TarjetaLista
+              key={c.id}
+              onAbrir={onView ? () => onView(c) : undefined}
+            >
+              <div className='flex items-start justify-between gap-2'>
+                <CeldaCliente c={c} />
+                <MenuAcciones c={c} {...accionesProps} />
               </div>
-            </li>
+              <div className='flex flex-wrap items-center justify-between gap-2'>
+                <CeldaVivienda c={c} />
+                <CeldaEstado c={c} />
+              </div>
+              {pago ? <CeldaPago c={c} /> : null}
+            </TarjetaLista>
           )
         })}
       </ul>
@@ -387,7 +379,7 @@ export function ClientesTabla({
           data={clientes}
           initialSorting={initialSorting}
           onRowClick={onView}
-          variant='clean'
+          variant='marca'
         />
       </div>
     </>

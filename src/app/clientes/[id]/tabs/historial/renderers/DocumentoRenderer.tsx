@@ -93,7 +93,7 @@ function BotonVer({
       className={cn(
         'inline-flex flex-shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60',
         destacado
-          ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300'
+          ? 'border-slate-200 bg-slate-50 text-[#c62828] hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-700/40 dark:text-red-400'
           : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
       )}
     >
@@ -129,11 +129,11 @@ function FilaArchivo({
       <FileText
         className={cn(
           'h-4 w-4 flex-shrink-0',
-          anterior ? 'text-slate-400' : 'text-blue-500'
+          anterior ? 'text-slate-400' : 'text-slate-700'
         )}
       />
       <div className='min-w-0 flex-1'>
-        <p className='text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400'>
+        <p className='text-xs font-semibold text-slate-500 dark:text-slate-400'>
           {etiqueta}
         </p>
         <p

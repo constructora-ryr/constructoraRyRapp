@@ -21,7 +21,6 @@ export function DescuadreFinancieroAlert({
     <AvisoNegociacion
       tono='rojo'
       icon={AlertTriangle}
-      urgente
       titulo='Descuadre en el cierre financiero'
       texto={
         <>
