@@ -1,83 +1,54 @@
 /**
- * Marco de las pantallas de acceso (login, restablecer contraseña):
- * escritorio en dos columnas (panel de marca | formulario); en celular,
- * el panel de marca queda como franja arriba y el formulario debajo.
+ * Marco de las pantallas de acceso (login, restablecer contraseña, sesión
+ * cerrada): panel rojo de marca con el monograma gigante y corte diagonal,
+ * como la barra del logo, junto a un formulario despejado. En celular el
+ * panel queda como franja arriba.
  */
 
 import type { ReactNode } from 'react'
 
 import Image from 'next/image'
 
+import { MonogramaRyR } from '@/components/marca/MonogramaRyR'
+
 export function PantallaAuth({ children }: { children: ReactNode }) {
   return (
-    <div className='grid min-h-dvh w-full bg-white dark:bg-[#0c0c0f] lg:grid-cols-[1.15fr_1fr]'>
+    <div className='grid min-h-dvh w-full grid-rows-[auto_1fr] bg-white dark:bg-[#0e0e11] lg:grid-cols-[1.2fr_1fr] lg:grid-rows-1'>
       {/* Panel de marca */}
-      <aside className='relative h-56 overflow-hidden bg-[#0a0a0d] sm:h-64 lg:h-auto lg:min-h-dvh'>
-        {/* Fondo de marca (sin foto): brillos rojos, retícula de plano y
-            líneas diagonales como la barra de la "R" del logo */}
-        <div
-          aria-hidden
-          className='absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-red-600/40 blur-[110px] motion-safe:animate-pulse-slow'
-        />
-        <div
-          aria-hidden
-          className='absolute -bottom-40 -right-24 h-[30rem] w-[30rem] rounded-full bg-rose-700/30 blur-[120px]'
-        />
-        <div
-          aria-hidden
-          className='absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500/15 blur-[90px]'
-        />
-        <div
-          aria-hidden
-          className='absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.07)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]'
-        />
-        <div
-          aria-hidden
-          className='absolute inset-0 hidden overflow-hidden lg:block'
-        >
-          <span className='absolute -right-24 top-[-10%] h-[130%] w-px rotate-[24deg] bg-gradient-to-b from-transparent via-red-500/60 to-transparent' />
-          <span className='absolute -right-10 top-[-10%] h-[130%] w-px rotate-[24deg] bg-gradient-to-b from-transparent via-white/20 to-transparent' />
-          <span className='absolute -left-16 top-[-10%] h-[130%] w-px rotate-[24deg] bg-gradient-to-b from-transparent via-red-500/30 to-transparent' />
-        </div>
+      <aside className='relative h-44 sm:h-60 lg:h-auto lg:min-h-dvh'>
+        <div className='absolute inset-0 overflow-hidden bg-gradient-to-br from-[#d42f2f] via-[#c62828] to-[#8e1620] [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_3.5rem),0_calc(100%_-_0.75rem))] lg:[clip-path:polygon(0_0,calc(100%_-_1.5rem)_0,calc(100%_-_11.5rem)_100%,0_100%)]'>
+          <MonogramaRyR className='absolute -right-6 -top-10 h-[150%] text-[#7d0f18]/35 lg:-top-[8%] lg:right-[2%] lg:h-[92%]' />
 
-        <div className='absolute inset-0 flex flex-col items-center justify-end p-6 text-center text-white sm:p-8 lg:justify-center lg:p-12'>
-          <div className='relative h-14 w-64 sm:h-16 sm:w-80 lg:h-28 lg:w-[30rem] xl:h-32 xl:w-[34rem]'>
+          <div className='absolute inset-x-0 top-0 p-6 sm:p-10 lg:bottom-0 lg:top-auto lg:p-14 2xl:p-20'>
+            {/* Logo en blanco: su rojo original se perdería sobre el panel */}
             <Image
               src='/images/logo1-dark.png'
               alt='Constructora RyR Ltda.'
-              fill
+              width={7655}
+              height={1747}
               priority
-              sizes='(min-width: 1280px) 544px, (min-width: 1024px) 480px, 320px'
-              className='object-contain drop-shadow-2xl'
+              sizes='(min-width: 1536px) 512px, (min-width: 1024px) 416px, 288px'
+              className='h-auto w-60 brightness-0 invert sm:w-72 lg:w-[min(26rem,66%)] 2xl:w-[32rem]'
             />
+            <p className='mt-3 text-sm font-medium text-white sm:text-lg lg:mt-6 xl:text-xl 2xl:text-2xl'>
+              Sistema de gestión administrativa
+            </p>
           </div>
-          <p className='mt-3 text-base font-semibold text-white/90 sm:text-lg lg:mt-8 lg:text-2xl'>
-            Sistema de gestión administrativa
-          </p>
         </div>
 
-        {/* Acento con el rojo de la marca */}
+        {/* Barra paralela al corte: la segunda "R" del logo */}
         <span
           aria-hidden
-          className='absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-red-600 via-rose-500 to-red-600 lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-1 lg:bg-gradient-to-b'
+          className='absolute inset-0 bg-zinc-900 [clip-path:polygon(0_calc(100%_-_0.375rem),100%_calc(100%_-_3.125rem),100%_calc(100%_-_2.75rem),0_100%)] dark:bg-white lg:[clip-path:polygon(calc(100%_-_0.75rem)_0,100%_0,calc(100%_-_10rem)_100%,calc(100%_-_10.75rem)_100%)]'
         />
       </aside>
 
       {/* Formulario */}
-      <main className='relative flex flex-col overflow-hidden px-5 sm:px-8'>
-        {/* Brillo suave de la marca para que el panel no se sienta vacío */}
-        <div
-          aria-hidden
-          className='pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-red-500/10 blur-3xl dark:bg-red-600/15'
-        />
-        <div
-          aria-hidden
-          className='pointer-events-none absolute -bottom-40 -left-24 h-80 w-80 rounded-full bg-rose-400/10 blur-3xl dark:bg-rose-500/10'
-        />
-        <div className='relative flex flex-1 items-start justify-center py-8 sm:py-12 lg:items-center'>
-          <div className='w-full max-w-sm xl:max-w-md'>{children}</div>
+      <main className='flex flex-col px-5 sm:px-10'>
+        <div className='flex flex-1 items-start justify-center py-6 sm:py-12 lg:items-center'>
+          <div className='w-full max-w-md 2xl:max-w-lg'>{children}</div>
         </div>
-        <footer className='relative pb-6 text-center text-xs text-slate-400 dark:text-zinc-500'>
+        <footer className='pb-6 text-center text-xs text-zinc-500 dark:text-zinc-400'>
           © {new Date().getFullYear()} Constructora RyR Ltda.
         </footer>
       </main>
@@ -94,32 +65,27 @@ export function EncabezadoAuth({
   subtitulo: string
 }) {
   return (
-    <header className='mb-7 text-center'>
-      <div className='relative mx-auto mb-5 h-20 w-20'>
-        {/* Halo rojo de la marca detrás del ícono */}
-        <div
-          aria-hidden
-          className='absolute inset-0 scale-125 rounded-full bg-red-500/20 blur-2xl dark:bg-red-600/25'
-        />
+    <header className='mb-6 grid grid-cols-[auto_1fr] items-center gap-x-3 sm:mb-8 sm:block'>
+      <div className='relative h-12 w-12 sm:mb-5 sm:h-14 sm:w-14 lg:mb-7 lg:h-16 lg:w-16'>
         <Image
           src='/images/logo2.png'
           alt=''
           fill
-          sizes='80px'
-          className='object-contain dark:hidden'
+          sizes='64px'
+          className='object-contain object-left dark:hidden'
         />
         <Image
           src='/images/logo2-dark.png'
           alt=''
           fill
-          sizes='80px'
+          sizes='64px'
           className='hidden object-contain dark:block'
         />
       </div>
-      <h1 className='text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl'>
+      <h1 className='text-balance font-[family-name:var(--font-jakarta)] text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl lg:text-4xl 2xl:text-5xl'>
         {titulo}
       </h1>
-      <p className='mt-1.5 text-sm text-slate-500 dark:text-slate-400'>
+      <p className='col-span-2 mt-3 text-sm text-zinc-600 dark:text-zinc-400 sm:mt-2 sm:text-[15px] 2xl:text-base'>
         {subtitulo}
       </p>
     </header>

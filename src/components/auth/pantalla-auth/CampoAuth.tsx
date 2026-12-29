@@ -29,27 +29,27 @@ export const CampoAuth = forwardRef<HTMLInputElement, CampoAuthProps>(
       <div>
         <label
           htmlFor={id}
-          className='mb-1.5 block text-sm font-semibold text-slate-700 dark:text-zinc-200'
+          className='mb-2 block text-sm font-semibold text-zinc-800 dark:text-zinc-200'
         >
           {label}
         </label>
-        <div className='relative'>
+        <div className='group relative'>
           <Icon
             aria-hidden
-            className='pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400'
+            className='pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-500 transition-colors group-focus-within:text-[#c62828] dark:text-zinc-400 dark:group-focus-within:text-red-400'
           />
           <input
             ref={ref}
             id={id}
             className={cn(
-              'h-12 w-full rounded-xl border border-slate-200 bg-white pl-10 text-[15px] text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:border-red-400 focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-white dark:placeholder:text-zinc-500 dark:focus:ring-red-500/20 dark:disabled:bg-zinc-900',
-              accion ? 'pr-12' : 'pr-3.5',
+              'h-14 w-full rounded-lg border border-zinc-300 bg-zinc-50 pl-12 text-base text-zinc-900 transition-colors placeholder:text-zinc-500 hover:border-zinc-400 focus:border-[#c62828] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#c62828] disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 dark:hover:border-zinc-600 dark:focus:border-red-500 dark:focus:bg-zinc-900 dark:focus:ring-red-500',
+              accion ? 'pr-14' : 'pr-4',
               className
             )}
             {...input}
           />
           {accion ? (
-            <div className='absolute right-1.5 top-1/2 -translate-y-1/2'>
+            <div className='absolute right-2 top-1/2 -translate-y-1/2'>
               {accion}
             </div>
           ) : null}
@@ -69,7 +69,7 @@ export function BotonAuth({
   return (
     <button
       className={cn(
-        'inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-4 text-[15px] font-semibold text-white shadow-lg shadow-red-500/25 transition-all hover:shadow-xl hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-200 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none dark:focus-visible:ring-red-500/30',
+        'group inline-flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-[#c62828] px-4 text-base font-semibold text-white transition-[background-color,transform] hover:bg-[#a81f22] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#0e0e11]',
         className
       )}
       {...boton}
@@ -93,7 +93,7 @@ export function AvisoAuth({
     <div
       role={tono === 'exito' ? 'status' : 'alert'}
       className={cn(
-        'flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm',
+        'flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm',
         tono === 'error' &&
           'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200',
         tono === 'aviso' &&

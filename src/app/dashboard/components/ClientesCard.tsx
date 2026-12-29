@@ -7,7 +7,11 @@ import { ArrowRight } from 'lucide-react'
 
 import Link from 'next/link'
 
-import { CLIENTE_ESTADO_COLORS } from '@/shared/config/estados.colors'
+import { MonogramaRyR } from '@/components/marca/MonogramaRyR'
+import {
+  CLIENTE_ESTADO_BADGE,
+  CLIENTE_ESTADO_COLORS,
+} from '@/shared/config/estados.colors'
 
 import type { DashboardStatsData } from '../hooks/useDashboardStats'
 
@@ -20,101 +24,114 @@ const itemVariants = {
   },
 }
 
+const ESTADOS = [
+  { key: 'activos', badge: 'Activo' },
+  { key: 'interesados', badge: 'Interesado' },
+  { key: 'propietarios', badge: 'Propietario' },
+  { key: 'inactivos', badge: 'Inactivo' },
+  { key: 'renunciaron', badge: 'Renunció' },
+] as const
+
 interface ClientesCardProps {
   loading: boolean
   clientes: DashboardStatsData['clientes']
   canNavigate: boolean
 }
 
+/** Panel carbón (el negro del logo) con los clientes por estado */
 function ClientesCardComponent({
   loading,
   clientes,
   canNavigate,
 }: ClientesCardProps) {
-  const total = clientes.total || 1
-  const segments = (
-    [
-      'activos',
-      'interesados',
-      'propietarios',
-      'inactivos',
-      'renunciaron',
-    ] as const
-  ).map(key => ({
+  const segmentos = ESTADOS.map(({ key, badge }) => ({
     key,
     label: CLIENTE_ESTADO_COLORS[key].label,
     color: CLIENTE_ESTADO_COLORS[key].bg,
+    icon: CLIENTE_ESTADO_BADGE[badge].icon,
+    relleno: CLIENTE_ESTADO_BADGE[badge].iconFilled,
     count: clientes[key],
-    pct: (clientes[key] / total) * 100,
   }))
 
   return (
-    <motion.div
+    <motion.section
       variants={itemVariants}
-      className='group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60 dark:shadow-none'
+      aria-labelledby='clientes-title'
+      className='relative isolate overflow-hidden rounded-2xl bg-zinc-900 p-5 text-white shadow-sm dark:bg-zinc-950 dark:ring-1 dark:ring-inset dark:ring-white/10 sm:p-8'
     >
-      <div className='relative z-10 mb-6 flex items-start justify-between'>
+      <MonogramaRyR className='absolute -right-6 -top-8 -z-10 h-[150%] text-white/[0.045]' />
+
+      <div className='flex items-start justify-between gap-4'>
         <div>
-          <h2 className='text-lg font-medium text-slate-900 dark:text-white'>
-            Seguimiento Comercial
+          <h2
+            id='clientes-title'
+            className='font-[family-name:var(--font-jakarta)] text-xl font-bold tracking-tight'
+          >
+            Seguimiento comercial
           </h2>
-          <p className='mt-1 text-sm text-slate-500 dark:text-slate-400'>
-            {clientes.total.toLocaleString('es-CO')} clientes registrados
+          <p className='mt-1 text-sm text-zinc-300'>
+            {loading
+              ? 'Clientes por estado'
+              : `${clientes.total.toLocaleString('es-CO')} clientes registrados`}
           </p>
         </div>
         {canNavigate && (
           <Link
             href='/clientes'
-            className='flex items-center gap-1.5 text-sm font-medium text-red-600 transition-colors hover:text-red-700 dark:text-red-400 dark:hover:text-red-300'
+            className='flex items-center gap-1 text-sm font-semibold text-white underline-offset-4 hover:underline'
           >
-            Ir a Comercial <ArrowRight className='h-4 w-4' />
+            Clientes <ArrowRight className='h-4 w-4' />
           </Link>
         )}
       </div>
 
       {loading ? (
-        <div className='relative z-10 space-y-4'>
-          <div className='h-3 w-full animate-pulse rounded-full bg-slate-200 dark:bg-slate-700' />
-          <div className='flex gap-4'>
-            <div className='h-3 w-16 animate-pulse rounded bg-slate-200 dark:bg-slate-700' />
-            <div className='h-3 w-16 animate-pulse rounded bg-slate-200 dark:bg-slate-700' />
-          </div>
-        </div>
+        <div className='mt-6 h-32 animate-pulse rounded-lg bg-white/10' />
       ) : (
-        <div className='relative z-10 mt-auto pt-4'>
-          <div className='flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700/60'>
-            {segments
-              .filter(seg => seg.count > 0)
-              .map(seg => (
-                <motion.div
-                  key={seg.key}
-                  className={`h-full ${seg.color}`}
-                  initial={{ width: '0%' }}
-                  animate={{ width: `${seg.pct}%` }}
-                  transition={{
-                    duration: 1.2,
-                    delay: 0.1,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                />
-              ))}
-          </div>
-          <div className='mt-5 flex flex-wrap gap-x-8 gap-y-3'>
-            {segments.map(seg => (
-              <div key={seg.key} className='flex items-center gap-2.5'>
-                <div className={`h-2.5 w-2.5 rounded-full ${seg.color}`} />
-                <span className='text-xs font-medium text-slate-500 dark:text-slate-400'>
-                  {seg.label}
-                </span>
-                <span className='text-sm font-semibold tabular-nums text-slate-900 dark:text-white'>
+        <>
+          <ul className='mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-5'>
+            {segmentos.map(seg => (
+              <li key={seg.key} className={seg.count === 0 ? 'opacity-60' : ''}>
+                <p className='font-[family-name:var(--font-jakarta)] text-4xl font-bold tabular-nums leading-none tracking-tight'>
                   {seg.count}
-                </span>
-              </div>
+                </p>
+                <p className='mt-2.5 flex items-center gap-2 text-sm text-zinc-200'>
+                  <span
+                    aria-hidden
+                    className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-zinc-950 ${seg.color}`}
+                  >
+                    <seg.icon
+                      className={`h-3.5 w-3.5 ${seg.relleno ? 'fill-current' : ''}`}
+                    />
+                  </span>
+                  {seg.label}
+                </p>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+
+          {clientes.total > 0 ? (
+            <div
+              aria-hidden
+              className='mt-6 flex h-3 w-full gap-[2px] overflow-hidden rounded-[4px]'
+            >
+              {segmentos
+                .filter(seg => seg.count > 0)
+                .map(seg => (
+                  <motion.div
+                    key={seg.key}
+                    className={`h-full ${seg.color}`}
+                    style={{ flexBasis: 0, minWidth: 4 }}
+                    initial={{ flexGrow: 0 }}
+                    animate={{ flexGrow: seg.count }}
+                    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                ))}
+            </div>
+          ) : null}
+        </>
       )}
-    </motion.div>
+    </motion.section>
   )
 }
 

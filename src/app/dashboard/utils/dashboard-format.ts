@@ -118,7 +118,7 @@ export function formatFechaCorta(fecha: string): string {
     .replace('.', '')
 }
 
-/** ISO → "16 oct, 12:55 p. m." en hora Colombia */
+/** ISO → "16 de oct, 12:55 pm" en hora Colombia */
 export function formatFechaHora(iso: string): string {
   return new Intl.DateTimeFormat('es-CO', {
     day: 'numeric',
@@ -128,7 +128,7 @@ export function formatFechaHora(iso: string): string {
     timeZone: TIME_ZONE,
   })
     .format(new Date(iso))
-    .replace('.', '')
+    .replace(/([ap])\.\s?m\./, '$1m')
 }
 
 /** Días entre el pago ('YYYY-MM-DD') y su registro (ISO), en hora Colombia */

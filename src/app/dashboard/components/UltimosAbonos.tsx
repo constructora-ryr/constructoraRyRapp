@@ -3,13 +3,7 @@
 import { memo } from 'react'
 
 import { motion } from 'framer-motion'
-import {
-  ArrowRight,
-  CalendarCheck,
-  ChevronRight,
-  Clock,
-  Wallet,
-} from 'lucide-react'
+import { ArrowRight, Wallet } from 'lucide-react'
 
 import Link from 'next/link'
 
@@ -36,13 +30,6 @@ const itemVariants = {
 /** Desde cuántos días de diferencia se resalta un registro tardío */
 const UMBRAL_REGISTRO_TARDIO = 7
 
-/** "A17 - Pablo Barrios" */
-function etiquetaAbono(a: UltimoAbono): string {
-  const vivienda = `${a.manzana ?? ''}${a.casa ?? ''}`
-  const cliente = a.cliente ?? 'Cliente'
-  return vivienda ? `${vivienda} - ${cliente}` : cliente
-}
-
 interface UltimosAbonosProps {
   loading: boolean
   abonos: UltimoAbono[]
@@ -58,13 +45,13 @@ function UltimosAbonosComponent({
     <motion.section
       variants={itemVariants}
       aria-labelledby='ultimos-abonos-title'
-      className='flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60 dark:shadow-none'
+      className='flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60 dark:shadow-none sm:px-6 sm:py-8'
     >
       <div className='mb-5 flex items-start justify-between gap-3'>
         <div>
           <h2
             id='ultimos-abonos-title'
-            className='text-lg font-medium text-slate-900 dark:text-white'
+            className='font-[family-name:var(--font-jakarta)] text-xl font-bold tracking-tight text-slate-900 dark:text-white'
           >
             Últimos abonos
           </h2>
@@ -75,7 +62,7 @@ function UltimosAbonosComponent({
         {canNavigate && (
           <Link
             href='/abonos'
-            className='flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300'
+            className='flex items-center gap-1 text-sm font-semibold text-[#c62828] underline-offset-4 hover:underline dark:text-red-400'
           >
             Abonos <ArrowRight className='h-4 w-4' />
           </Link>
@@ -106,6 +93,7 @@ function UltimosAbonosComponent({
         <ul className='custom-scrollbar -mx-2 flex min-h-0 flex-1 flex-col divide-y divide-slate-100 overflow-y-auto pr-1 dark:divide-slate-700/50'>
           {abonos.map(a => {
             const dias = diasEntre(a.fechaPago, a.fechaRegistro)
+            const casa = `${a.manzana ?? ''}${a.casa ?? ''}`
             const tardio = dias >= UMBRAL_REGISTRO_TARDIO
             const detalle = [
               a.fuente,
@@ -117,60 +105,50 @@ function UltimosAbonosComponent({
 
             const body = (
               <>
+                {/* Placa de la casa, como la nomenclatura en la puerta */}
+                <span className='flex h-12 min-w-12 shrink-0 items-center justify-center rounded-lg bg-zinc-900 px-1.5 font-[family-name:var(--font-jakarta)] text-base font-bold text-white transition-colors group-hover:bg-[#c62828] dark:bg-white dark:text-zinc-900 dark:group-hover:bg-red-500 dark:group-hover:text-white'>
+                  {casa || <Wallet className='h-5 w-5' aria-hidden />}
+                </span>
+
                 <div className='min-w-0 flex-1'>
                   <div className='flex items-baseline justify-between gap-3'>
-                    <span className='truncate text-sm font-medium text-slate-900 dark:text-white'>
-                      {etiquetaAbono(a)}
+                    <span className='line-clamp-2 text-sm font-semibold text-slate-900 dark:text-white'>
+                      {a.cliente ?? 'Cliente'}
                     </span>
-                    <span className='shrink-0 text-sm font-semibold text-slate-900 dark:text-white'>
+                    <span className='shrink-0 text-base font-bold text-slate-900 dark:text-white'>
                       <Monto value={a.monto} focusable={!canNavigate} />
                     </span>
                   </div>
 
-                  <div className='mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 dark:text-slate-300'>
-                    <span className='inline-flex items-center gap-1'>
-                      <CalendarCheck
-                        className='h-3.5 w-3.5 text-emerald-500'
-                        aria-hidden
-                      />
-                      <span className='text-slate-500 dark:text-slate-400'>
-                        Pago
-                      </span>
-                      {formatFechaCorta(a.fechaPago)}
-                    </span>
-                    <span className='inline-flex items-center gap-1'>
-                      <Clock
-                        className='h-3.5 w-3.5 text-slate-500 dark:text-slate-400'
-                        aria-hidden
-                      />
-                      <span className='text-slate-500 dark:text-slate-400'>
-                        Registro
-                      </span>
+                  <dl className='mt-1.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs text-slate-800 dark:text-slate-200'>
+                    <dt className='text-slate-600 dark:text-slate-400'>Pago</dt>
+                    <dd>{formatFechaCorta(a.fechaPago)}</dd>
+                    <dt className='text-slate-600 dark:text-slate-400'>
+                      Registro
+                    </dt>
+                    <dd>
                       {formatFechaHora(a.fechaRegistro)}
-                    </span>
-                    {tardio && (
-                      <span
-                        title={`Registrado ${dias} días después del pago`}
-                        className='rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
-                      >
-                        +{dias} días
-                      </span>
-                    )}
-                  </div>
+                      {tardio && (
+                        <span
+                          title={`Registrado ${dias} días después del pago`}
+                          className='ml-1.5 whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/15 dark:text-amber-300'
+                        >
+                          +{dias} días
+                        </span>
+                      )}
+                    </dd>
+                  </dl>
 
                   {detalle && (
-                    <p className='mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400'>
+                    <p className='mt-1 text-xs text-slate-600 dark:text-slate-400'>
                       {detalle}
                     </p>
                   )}
                 </div>
-                {canNavigate && (
-                  <ChevronRight className='h-4 w-4 shrink-0 self-center text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300' />
-                )}
               </>
             )
 
-            const cls = 'group flex items-start gap-2 rounded-xl px-2 py-3'
+            const cls = 'group flex items-start gap-3 rounded-xl px-2 py-4'
             return (
               <li key={a.id}>
                 {canNavigate ? (

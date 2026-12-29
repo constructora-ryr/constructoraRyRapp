@@ -64,7 +64,7 @@ export function FormularioRecuperar({
           </p>
         </AvisoAuth>
       ) : (
-        <form onSubmit={enviar} className='space-y-4'>
+        <form onSubmit={enviar} className='space-y-5'>
           <CampoAuth
             id='recuperar-email'
             label='Correo electrónico'
@@ -100,7 +100,7 @@ export function FormularioRecuperar({
       <button
         type='button'
         onClick={onVolver}
-        className='mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+        className='mt-6 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'
       >
         <ArrowLeft className='h-4 w-4' />
         Volver a iniciar sesión

@@ -94,7 +94,7 @@ export function FormularioLogin({
         </div>
       ) : null}
 
-      <form onSubmit={l.enviar} className='space-y-4'>
+      <form onSubmit={l.enviar} className='space-y-5'>
         <CampoAuth
           ref={emailRef}
           id='login-email'
@@ -133,7 +133,7 @@ export function FormularioLogin({
                 verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'
               }
               aria-pressed={verContrasena}
-              className='flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800 dark:hover:text-slate-200'
+              className='flex h-10 w-10 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'
             >
               {verContrasena ? (
                 <EyeOff className='h-4 w-4' />
@@ -151,20 +151,20 @@ export function FormularioLogin({
           }
         />
 
-        <div className='flex items-center justify-between gap-3'>
-          <label className='flex cursor-pointer items-center gap-2 text-sm text-slate-600 dark:text-slate-300'>
+        <div className='flex flex-wrap items-center justify-between gap-x-2'>
+          <label className='flex min-h-10 cursor-pointer items-center gap-2 text-[13px] text-zinc-700 dark:text-zinc-300 sm:text-sm'>
             <input
               type='checkbox'
               checked={l.recordar}
               onChange={e => l.setRecordar(e.target.checked)}
-              className='h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500 dark:border-zinc-600 dark:bg-zinc-900'
+              className='h-[18px] w-[18px] rounded border-zinc-400 text-[#c62828] accent-[#c62828] focus:ring-[#c62828] dark:border-zinc-600 dark:bg-zinc-900'
             />
             Recordar mi correo
           </label>
           <button
             type='button'
             onClick={() => onOlvideContrasena(l.email)}
-            className='text-sm font-semibold text-red-700 underline-offset-4 hover:underline dark:text-red-400'
+            className='min-h-10 text-[13px] font-semibold text-[#c62828] underline-offset-4 hover:underline dark:text-red-400 sm:text-sm'
           >
             ¿Olvidaste tu contraseña?
           </button>
@@ -198,13 +198,13 @@ export function FormularioLogin({
           ) : (
             <>
               Ingresar
-              <ArrowRight className='h-4 w-4' />
+              <ArrowRight className='h-[18px] w-[18px] transition-transform group-hover:translate-x-1' />
             </>
           )}
         </BotonAuth>
       </form>
 
-      <p className='mt-8 text-center text-xs text-slate-500 dark:text-zinc-400'>
+      <p className='mt-8 text-sm text-zinc-600 dark:text-zinc-400'>
         ¿No tienes cuenta? Pídela al administrador del sistema.
       </p>
     </>

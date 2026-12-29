@@ -65,7 +65,7 @@ export default function RestablecerContrasenaPage() {
       onClick={() => setVer(v => !v)}
       aria-label={ver ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
       aria-pressed={ver}
-      className='flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800'
+      className='flex h-10 w-10 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'
     >
       {ver ? <EyeOff className='h-4 w-4' /> : <Eye className='h-4 w-4' />}
     </button>
@@ -99,7 +99,7 @@ export default function RestablecerContrasenaPage() {
           <p className='mt-0.5'>Te llevamos al inicio de sesión…</p>
         </AvisoAuth>
       ) : (
-        <form onSubmit={r.guardar} className='space-y-4'>
+        <form onSubmit={r.guardar} className='space-y-5'>
           <CampoAuth
             id='nueva-password'
             label='Nueva contraseña'

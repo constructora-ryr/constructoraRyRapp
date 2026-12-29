@@ -3,10 +3,18 @@
 import { memo, useState } from 'react'
 
 import { motion } from 'framer-motion'
-import { ArrowRight, BarChart3, Table2 } from 'lucide-react'
+import {
+  ArrowRight,
+  BarChart3,
+  Minus,
+  Table2,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react'
 
 import Link from 'next/link'
 
+import { AnimatedCounter } from '@/shared/components/ui/AnimatedCounter'
 import { formatCurrency } from '@/shared/utils/format'
 
 import type { DashboardStatsData } from '../hooks/useDashboardStats'
@@ -17,15 +25,33 @@ import {
   niceScale,
 } from '../utils/dashboard-format'
 
+import type { KpiDelta } from './KpiCard'
 import { Monto } from './Monto'
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 15 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 100, damping: 20 },
+const DELTA = {
+  up: {
+    icon: TrendingUp,
+    clase:
+      'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300',
   },
+  down: {
+    icon: TrendingDown,
+    clase: 'bg-rose-50 text-rose-800 dark:bg-rose-500/10 dark:text-rose-300',
+  },
+  flat: {
+    icon: Minus,
+    clase: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
+  },
+}
+
+/** Recaudo del mes en curso: la cifra principal sobre la gráfica */
+export interface RecaudoMes {
+  mes: string
+  valor: number
+  abonos: number
+  delta?: KpiDelta
+  /** Referencia cuando el mes va en cero */
+  anterior: { mes: string; valor: number }
 }
 
 const SKELETON_HEIGHTS = [40, 25, 55, 60, 80, 45, 95, 40, 35, 15, 20, 30]
@@ -33,12 +59,15 @@ const SKELETON_HEIGHTS = [40, 25, 55, 60, 80, 45, 95, 40, 35, 15, 20, 30]
 interface RecaudoChartProps {
   loading: boolean
   data: DashboardStatsData['recaudoMensual']
+  actual: RecaudoMes
   canNavigate: boolean
 }
 
+/** Contenido derecho de la cabecera: recaudo del mes y últimos 12 meses */
 function RecaudoChartComponent({
   loading,
   data,
+  actual,
   canNavigate,
 }: RecaudoChartProps) {
   const [hovered, setHovered] = useState<number | null>(null)
@@ -54,27 +83,64 @@ function RecaudoChartComponent({
   // El mejor mes lleva su valor a la vista, aunque el actual esté en cero
   const iMax = maxVal > 0 ? data.findIndex(d => d.total === maxVal) : -1
 
+  const enCero = actual.valor === 0
+  const DeltaIcon = actual.delta ? DELTA[actual.delta.direction].icon : null
+
   return (
-    <motion.section
-      variants={itemVariants}
+    <section
       aria-labelledby='recaudo-title'
-      className='flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60 dark:shadow-none'
+      className='flex min-w-0 flex-col p-4 pt-5 sm:p-8 lg:pl-4'
     >
       <div className='mb-6 flex flex-wrap items-start justify-between gap-3'>
-        <div>
+        <div className='min-w-0'>
           <h2
             id='recaudo-title'
-            className='text-lg font-medium text-slate-900 dark:text-white'
+            className='text-sm font-medium text-slate-600 dark:text-slate-300'
           >
-            Recaudo mensual
+            Recaudo de {actual.mes}
           </h2>
-          <p className='mt-1 text-sm text-slate-500 dark:text-slate-400'>
+          {loading ? (
+            <div className='mt-2 h-10 w-44 animate-pulse rounded-md bg-slate-200 dark:bg-slate-700' />
+          ) : enCero ? (
+            // Un "$0" gigante no informa: se dice en palabras
+            <p className='mt-1 font-[family-name:var(--font-jakarta)] text-2xl font-bold tracking-tight text-slate-900 dark:text-white'>
+              Aún sin abonos este mes
+            </p>
+          ) : (
+            <div className='mt-1 flex flex-wrap items-center gap-x-3 gap-y-1'>
+              <Monto value={actual.valor}>
+                <AnimatedCounter
+                  value={actual.valor}
+                  format={formatCOPCompact}
+                  className='font-[family-name:var(--font-jakarta)] text-4xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-white 2xl:text-5xl'
+                />
+              </Monto>
+              {actual.delta && DeltaIcon ? (
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold ${DELTA[actual.delta.direction].clase}`}
+                >
+                  <DeltaIcon className='h-3.5 w-3.5' />
+                  {actual.delta.label}
+                </span>
+              ) : null}
+            </div>
+          )}
+          <p className='mt-2 text-sm text-slate-600 dark:text-slate-400'>
             {loading ? (
               'Últimos 12 meses'
             ) : (
               <>
-                Últimos 12 meses · <Monto value={total12m} /> en total ·
-                promedio <Monto value={promedio} />
+                {enCero && actual.anterior.valor > 0 ? (
+                  <>
+                    En {actual.anterior.mes}:{' '}
+                    <Monto value={actual.anterior.valor} /> ·{' '}
+                  </>
+                ) : null}
+                {!enCero
+                  ? `${actual.abonos} ${actual.abonos === 1 ? 'abono' : 'abonos'} · `
+                  : null}
+                12 meses: <Monto value={total12m} /> · promedio{' '}
+                <Monto value={promedio} />
                 /mes
               </>
             )}
@@ -99,7 +165,7 @@ function RecaudoChartComponent({
                 aria-pressed={vista === opt.id}
                 aria-label={opt.label}
                 title={opt.label}
-                className={`rounded-md p-1.5 transition-colors ${
+                className={`rounded-md p-2.5 transition-colors sm:p-2 ${
                   vista === opt.id
                     ? 'bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'
                     : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
@@ -112,7 +178,7 @@ function RecaudoChartComponent({
           {canNavigate && (
             <Link
               href='/abonos'
-              className='flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300'
+              className='flex items-center gap-1 text-sm font-semibold text-[#c62828] underline-offset-4 hover:underline dark:text-red-400'
             >
               Abonos <ArrowRight className='h-4 w-4' />
             </Link>
@@ -121,9 +187,12 @@ function RecaudoChartComponent({
       </div>
 
       {loading ? (
-        <div className='flex h-56 items-end gap-2 pl-16'>
+        <div className='flex h-56 items-end gap-2 pl-16 2xl:h-64'>
           {SKELETON_HEIGHTS.map((h, i) => (
-            <div key={i} className='flex flex-1 justify-center'>
+            <div
+              key={i}
+              className='flex h-full flex-1 items-end justify-center'
+            >
               <div
                 className='w-full max-w-[24px] animate-pulse rounded-t bg-slate-100 dark:bg-slate-700/60'
                 style={{ height: `${h}%` }}
@@ -167,7 +236,7 @@ function RecaudoChartComponent({
           </table>
         </div>
       ) : (
-        <div className='flex h-56'>
+        <div className='flex h-56 2xl:h-64'>
           {/* Eje Y */}
           <div className='relative w-16 shrink-0'>
             <div className='absolute inset-x-0 bottom-6 top-0'>
@@ -218,14 +287,8 @@ function RecaudoChartComponent({
                     className='relative flex h-full flex-1 cursor-default items-end justify-center outline-none focus-visible:rounded focus-visible:bg-slate-50 dark:focus-visible:bg-slate-700/30'
                   >
                     <motion.div
-                      className={`relative w-[70%] max-w-[24px] rounded-t-[4px] transition-colors ${
-                        esActual
-                          ? 'bg-gradient-to-t from-red-600 to-rose-500 shadow-[0_-4px_16px_-4px_rgba(220,38,38,0.45)]'
-                          : activo
-                            ? 'bg-slate-800 dark:bg-slate-200'
-                            : i === iMax
-                              ? 'bg-slate-700 dark:bg-slate-300'
-                              : 'bg-slate-500 dark:bg-slate-500'
+                      className={`relative w-[70%] max-w-[24px] rounded-t-[4px] bg-[#c62828] transition-opacity dark:bg-red-500 ${
+                        hovered !== null && !activo ? 'opacity-40' : ''
                       }`}
                       initial={{ height: 0 }}
                       animate={{ height: `${pct}%` }}
@@ -277,7 +340,7 @@ function RecaudoChartComponent({
                     i === ultimo
                       ? 'font-semibold text-slate-700 dark:text-slate-200'
                       : 'text-slate-500 dark:text-slate-400'
-                  }`}
+                  } ${(ultimo - i) % 2 === 1 ? 'invisible sm:visible' : ''}`}
                 >
                   {(() => {
                     // En pantallas angostas el año ("ene 26") no cabe
@@ -297,7 +360,7 @@ function RecaudoChartComponent({
           </div>
         </div>
       )}
-    </motion.section>
+    </section>
   )
 }
 
