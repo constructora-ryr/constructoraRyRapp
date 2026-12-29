@@ -115,27 +115,50 @@ export function formatFechaCorta(fecha: string): string {
       month: 'short',
       year: 'numeric',
     })
-    .replace('.', '')
+    .replace(/\./g, '')
+    .replace(/ de /g, ' ')
 }
 
-/** ISO → "16 de oct, 12:55 pm" en hora Colombia */
-export function formatFechaHora(iso: string): string {
+/** ISO → "12:55 pm" en hora Colombia */
+export function formatHora(iso: string): string {
   return new Intl.DateTimeFormat('es-CO', {
-    day: 'numeric',
-    month: 'short',
     hour: 'numeric',
     minute: '2-digit',
+    hour12: true,
     timeZone: TIME_ZONE,
   })
     .format(new Date(iso))
     .replace(/([ap])\.\s?m\./, '$1m')
 }
 
+/** Fecha → 'YYYY-MM-DD' del día en Colombia */
+export function diaColombia(fecha: Date | string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(
+    new Date(fecha)
+  )
+}
+
+/**
+ * 'YYYY-MM-DD' → "Hoy", "Ayer" o "27 de noviembre" (con año si no es el
+ * actual)
+ */
+export function formatDiaRelativo(dia: string, now: Date = new Date()): string {
+  const hoy = diaColombia(now)
+  // Colombia no cambia de hora: restar 24 h siempre da el día anterior
+  const ayer = diaColombia(new Date(now.getTime() - 86_400_000))
+  if (dia === hoy) return 'Hoy'
+  if (dia === ayer) return 'Ayer'
+  const [y, m, d] = dia.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('es-CO', {
+    day: 'numeric',
+    month: 'long',
+    ...(dia.slice(0, 4) !== hoy.slice(0, 4) && { year: 'numeric' }),
+  })
+}
+
 /** Días entre el pago ('YYYY-MM-DD') y su registro (ISO), en hora Colombia */
 export function diasEntre(fechaPago: string, registroIso: string): number {
-  const registroDia = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIME_ZONE,
-  }).format(new Date(registroIso)) // 'YYYY-MM-DD'
+  const registroDia = diaColombia(registroIso)
   const aUTC = (ymd: string) => {
     const [y, m, d] = ymd.slice(0, 10).split('-').map(Number)
     return Date.UTC(y, m - 1, d)

@@ -1,13 +1,14 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 
 import { motion } from 'framer-motion'
-import { ChevronRight, FileX } from 'lucide-react'
+import { ChevronRight, FileX, UserRound } from 'lucide-react'
 
 import Link from 'next/link'
 
 import { construirURLCliente } from '@/lib/utils/slug.utils'
+import { PlacaCasa } from '@/shared/components/list-page'
 import { conPestana } from '@/shared/hooks/usePestanaUrl'
 
 import type { DashboardStatsData } from '../hooks/useDashboardStats'
@@ -30,10 +31,56 @@ const ORIGEN_LABEL = {
 
 const plural = (n: number, s: string, p = `${s}s`) => (n === 1 ? s : p)
 
-function iniciales(nombre: string | null): string {
-  if (!nombre) return '?'
-  const partes = nombre.trim().split(/\s+/)
-  return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? '')).toUpperCase()
+interface FilaDevolucionProps {
+  /** Casa ("B22") o ícono */
+  placa: ReactNode
+  titulo: string
+  motivo: string
+  monto: number
+  href?: string
+}
+
+/** Caso por devolver: el motivo va en su columna y, si no cabe, bajo el nombre */
+function FilaDevolucion({
+  placa,
+  titulo,
+  motivo,
+  monto,
+  href,
+}: FilaDevolucionProps) {
+  const body = (
+    <>
+      <PlacaCasa className='w-11'>{placa}</PlacaCasa>
+      <span className='min-w-0 flex-1 xl:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:items-center xl:gap-6'>
+        <span className='block break-words text-sm font-semibold text-slate-900 dark:text-white'>
+          {titulo}
+        </span>
+        <span className='mt-0.5 block text-[13px] text-slate-600 dark:text-slate-300 xl:mt-0'>
+          {motivo}
+        </span>
+      </span>
+      {monto > 0 ? (
+        <span className='shrink-0 text-right text-sm font-bold text-slate-900 dark:text-white xl:w-20'>
+          <Monto value={monto} focusable={!href} />
+        </span>
+      ) : null}
+      {href ? (
+        <ChevronRight className='h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300' />
+      ) : null}
+    </>
+  )
+
+  const cls = 'group flex items-center gap-3 rounded-xl px-2 py-3.5'
+  return href ? (
+    <Link
+      href={href}
+      className={`${cls} transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-400 dark:hover:bg-slate-700/40`}
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  )
 }
 
 export interface DevolucionesPermisos {
@@ -72,144 +119,71 @@ function DevolucionesPanelComponent({
       aria-labelledby='devoluciones-title'
       className='flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/60 dark:shadow-none sm:p-8'
     >
-      <div className='mb-5 flex items-start justify-between gap-3'>
-        <div>
-          <h2
-            id='devoluciones-title'
-            className='font-[family-name:var(--font-jakarta)] text-xl font-bold tracking-tight text-slate-900 dark:text-white'
-          >
-            Devoluciones a clientes
-          </h2>
-          <p className='mt-1 text-sm text-slate-500 dark:text-slate-400'>
-            {`${totalCasos} ${plural(totalCasos, 'pendiente')} por devolver`}
-          </p>
-        </div>
-        {totalCasos > 0 && (
-          <div className='text-right'>
-            <p className='text-xl font-semibold text-slate-900 dark:text-white'>
-              <Monto value={totalMonto} />
-            </p>
-            <p className='text-xs text-slate-500 dark:text-slate-400'>
-              en total
-            </p>
-          </div>
-        )}
-      </div>
+      <h2
+        id='devoluciones-title'
+        className='font-[family-name:var(--font-jakarta)] text-xl font-bold tracking-tight text-slate-900 dark:text-white'
+      >
+        Devoluciones a clientes
+      </h2>
+      <p className='mt-1 text-sm text-slate-500 dark:text-slate-400'>
+        {totalCasos} {plural(totalCasos, 'pendiente')}
+        {totalMonto > 0 ? (
+          <>
+            {' · '}
+            <Monto
+              value={totalMonto}
+              className='font-semibold text-slate-900 dark:text-white'
+            />{' '}
+            en total
+          </>
+        ) : null}
+      </p>
 
-      <ul className='-mx-2 flex flex-col gap-0.5'>
-        {devoluciones.items.map(d => {
-          // La ficha abre en Negociación, donde se registra la devolución
-          const href = permisos.clientes
-            ? conPestana(
-                construirURLCliente({
-                  id: d.clienteId,
-                  nombre_completo: d.cliente ?? undefined,
-                }),
-                'negociacion'
-              )
-            : undefined
-          const subtitulo = [
-            d.vivienda && `Casa ${d.vivienda}`,
-            ORIGEN_LABEL[d.origen],
-          ]
-            .filter(Boolean)
-            .join(' · ')
-          const body = (
-            <>
-              <span
-                aria-hidden
-                className='flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-xs font-semibold text-amber-700 ring-1 ring-amber-200/70 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/20'
-              >
-                {iniciales(d.cliente)}
-              </span>
-              <span className='min-w-0 flex-1'>
-                <span className='block truncate text-sm font-medium text-slate-900 dark:text-white'>
-                  {d.cliente ?? 'Cliente'}
-                </span>
-                <span className='block truncate text-xs text-slate-500 dark:text-slate-400'>
-                  {subtitulo}
-                </span>
-              </span>
-              <span className='shrink-0 text-sm font-semibold text-slate-900 dark:text-white'>
-                <Monto value={d.monto} focusable={!href} />
-              </span>
-              {href && (
-                <ChevronRight className='h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300' />
-              )}
-            </>
-          )
-          const cls =
-            'group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors'
-          return (
-            <li key={d.refId}>
-              {href ? (
-                <Link
-                  href={href}
-                  className={`${cls} hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:hover:bg-slate-700/40`}
-                >
-                  {body}
-                </Link>
-              ) : (
-                <div className={cls}>{body}</div>
-              )}
-            </li>
-          )
-        })}
-
-        {renuncias.total > 0 && (
-          <li>
-            {(() => {
-              const body = (
-                <>
-                  <span
-                    aria-hidden
-                    className='flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600 ring-1 ring-rose-200/70 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/20'
-                  >
-                    <FileX className='h-4 w-4' />
-                  </span>
-                  <span className='min-w-0 flex-1'>
-                    <span className='block truncate text-sm font-medium text-slate-900 dark:text-white'>
-                      {renuncias.total} {plural(renuncias.total, 'renuncia')}{' '}
-                      por devolver
-                    </span>
-                    <span className='block truncate text-xs text-slate-500 dark:text-slate-400'>
-                      Devolución de abonos tras la renuncia
-                    </span>
-                  </span>
-                  {renuncias.monto > 0 && (
-                    <span className='shrink-0 text-sm font-semibold text-slate-900 dark:text-white'>
-                      <Monto
-                        value={renuncias.monto}
-                        focusable={!permisos.renuncias}
-                      />
-                    </span>
-                  )}
-                  {permisos.renuncias && (
-                    <ChevronRight className='h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300' />
-                  )}
-                </>
-              )
-              const cls =
-                'group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors'
-              return permisos.renuncias ? (
-                <Link
-                  href='/renuncias'
-                  className={`${cls} hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:hover:bg-slate-700/40`}
-                >
-                  {body}
-                </Link>
-              ) : (
-                <div className={cls}>{body}</div>
-              )
-            })()}
+      <ul className='-mx-2 mt-4 divide-y divide-slate-100 border-t border-slate-200 dark:divide-slate-700/50 dark:border-slate-700'>
+        {devoluciones.items.map(d => (
+          <li key={d.refId}>
+            <FilaDevolucion
+              placa={
+                d.vivienda?.replace(/\s+/g, '') || (
+                  <UserRound className='h-4 w-4' aria-hidden />
+                )
+              }
+              titulo={d.cliente ?? 'Cliente'}
+              motivo={ORIGEN_LABEL[d.origen]}
+              monto={d.monto}
+              // La ficha abre en Negociación, donde se registra la devolución
+              href={
+                permisos.clientes
+                  ? conPestana(
+                      construirURLCliente({
+                        id: d.clienteId,
+                        nombre_completo: d.cliente ?? undefined,
+                      }),
+                      'negociacion'
+                    )
+                  : undefined
+              }
+            />
           </li>
-        )}
+        ))}
 
-        {ocultos > 0 && (
-          <li className='px-2 pt-2 text-xs text-slate-500 dark:text-slate-400'>
+        {renuncias.total > 0 ? (
+          <li>
+            <FilaDevolucion
+              placa={<FileX className='h-4 w-4' aria-hidden />}
+              titulo={`${renuncias.total} ${plural(renuncias.total, 'renuncia')} por devolver`}
+              motivo='Devolución de abonos tras la renuncia'
+              monto={renuncias.monto}
+              href={permisos.renuncias ? '/renuncias' : undefined}
+            />
+          </li>
+        ) : null}
+
+        {ocultos > 0 ? (
+          <li className='px-2 pt-3 text-[13px] text-slate-600 dark:text-slate-400'>
             y {ocultos} {plural(ocultos, 'cliente')} más
           </li>
-        )}
+        ) : null}
       </ul>
     </motion.section>
   )

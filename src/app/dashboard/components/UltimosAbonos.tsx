@@ -1,6 +1,6 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 
 import { motion } from 'framer-motion'
 import { ArrowRight, Wallet } from 'lucide-react'
@@ -8,12 +8,15 @@ import { ArrowRight, Wallet } from 'lucide-react'
 import Link from 'next/link'
 
 import { getShortId } from '@/lib/utils/slug.utils'
+import { PlacaCasa } from '@/shared/components/list-page'
 
 import type { UltimoAbono } from '../hooks/useDashboardStats'
 import {
+  diaColombia,
   diasEntre,
+  formatDiaRelativo,
   formatFechaCorta,
-  formatFechaHora,
+  formatHora,
 } from '../utils/dashboard-format'
 
 import { Monto } from './Monto'
@@ -36,11 +39,94 @@ interface UltimosAbonosProps {
   canNavigate: boolean
 }
 
+/** Agrupa por día de registro, conservando el orden en que llegan */
+function agruparPorDia(abonos: UltimoAbono[]) {
+  const grupos: { dia: string; abonos: UltimoAbono[] }[] = []
+  for (const abono of abonos) {
+    const dia = diaColombia(abono.fechaRegistro)
+    const ultimo = grupos.at(-1)
+    if (ultimo?.dia === dia) ultimo.abonos.push(abono)
+    else grupos.push({ dia, abonos: [abono] })
+  }
+  return grupos
+}
+
+function FilaAbono({
+  abono: a,
+  canNavigate,
+}: {
+  abono: UltimoAbono
+  canNavigate: boolean
+}) {
+  const dias = diasEntre(a.fechaPago, a.fechaRegistro)
+  const casa = `${a.manzana ?? ''}${a.casa ?? ''}`
+  const registro = [a.recibo, a.registradoPor, formatHora(a.fechaRegistro)]
+    .filter(Boolean)
+    .join(' · ')
+
+  const body = (
+    <>
+      <PlacaCasa className='w-11'>
+        {casa || <Wallet className='h-4 w-4' aria-hidden />}
+      </PlacaCasa>
+
+      <div className='min-w-0 flex-1'>
+        <div className='flex items-baseline justify-between gap-4'>
+          <span className='min-w-0 break-words text-sm font-semibold text-slate-900 dark:text-white'>
+            {a.cliente ?? 'Cliente'}
+          </span>
+          <span className='shrink-0 text-sm font-bold text-slate-900 dark:text-white'>
+            <Monto value={a.monto} focusable={!canNavigate} />
+          </span>
+        </div>
+
+        {a.fuente ? (
+          <p className='mt-0.5 text-[13px] text-slate-600 dark:text-slate-300'>
+            {a.fuente}
+          </p>
+        ) : null}
+
+        <p className='mt-2 text-[13px] text-slate-600 dark:text-slate-300'>
+          <span className='whitespace-nowrap'>
+            Pagó el {formatFechaCorta(a.fechaPago)}
+          </span>
+          {dias >= UMBRAL_REGISTRO_TARDIO ? (
+            <span
+              title={`Se registró ${dias} días después del pago`}
+              className='whitespace-nowrap font-medium text-amber-800 dark:text-amber-300'
+            >
+              {' · '}
+              {dias} días antes
+            </span>
+          ) : null}
+        </p>
+        <p className='mt-0.5 text-xs text-slate-500 dark:text-slate-400'>
+          {registro}
+        </p>
+      </div>
+    </>
+  )
+
+  const cls = 'group flex items-start gap-3 rounded-xl px-2 py-4'
+  return canNavigate ? (
+    <Link
+      href={`/abonos/${getShortId(a.clienteId)}`}
+      className={`${cls} transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-400 dark:hover:bg-slate-700/40`}
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  )
+}
+
 function UltimosAbonosComponent({
   loading,
   abonos,
   canNavigate,
 }: UltimosAbonosProps) {
+  const grupos = useMemo(() => agruparPorDia(abonos), [abonos])
+
   return (
     <motion.section
       variants={itemVariants}
@@ -56,7 +142,7 @@ function UltimosAbonosComponent({
             Últimos abonos
           </h2>
           <p className='mt-1 text-sm text-slate-500 dark:text-slate-400'>
-            Registrados más recientemente
+            Según el día en que se registraron
           </p>
         </div>
         {canNavigate && (
@@ -74,7 +160,7 @@ function UltimosAbonosComponent({
           {[1, 2, 3, 4].map(i => (
             <div
               key={i}
-              className='h-[68px] animate-pulse rounded-xl bg-slate-100 dark:bg-slate-700/50'
+              className='h-24 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-700/50'
             />
           ))}
         </div>
@@ -90,81 +176,22 @@ function UltimosAbonosComponent({
       ) : (
         // En escritorio la tarjeta toma la altura de la columna vecina y la
         // lista hace scroll interno; en móvil se muestra completa
-        <ul className='custom-scrollbar -mx-2 flex min-h-0 flex-1 flex-col divide-y divide-slate-100 overflow-y-auto pr-1 dark:divide-slate-700/50'>
-          {abonos.map(a => {
-            const dias = diasEntre(a.fechaPago, a.fechaRegistro)
-            const casa = `${a.manzana ?? ''}${a.casa ?? ''}`
-            const tardio = dias >= UMBRAL_REGISTRO_TARDIO
-            const detalle = [
-              a.fuente,
-              a.recibo,
-              a.registradoPor && `por ${a.registradoPor}`,
-            ]
-              .filter(Boolean)
-              .join(' · ')
-
-            const body = (
-              <>
-                {/* Placa de la casa, como la nomenclatura en la puerta */}
-                <span className='flex h-12 min-w-12 shrink-0 items-center justify-center rounded-lg bg-zinc-900 px-1.5 font-[family-name:var(--font-jakarta)] text-base font-bold text-white transition-colors group-hover:bg-[#c62828] dark:bg-white dark:text-zinc-900 dark:group-hover:bg-red-500 dark:group-hover:text-white'>
-                  {casa || <Wallet className='h-5 w-5' aria-hidden />}
-                </span>
-
-                <div className='min-w-0 flex-1'>
-                  <div className='flex items-baseline justify-between gap-3'>
-                    <span className='line-clamp-2 text-sm font-semibold text-slate-900 dark:text-white'>
-                      {a.cliente ?? 'Cliente'}
-                    </span>
-                    <span className='shrink-0 text-base font-bold text-slate-900 dark:text-white'>
-                      <Monto value={a.monto} focusable={!canNavigate} />
-                    </span>
-                  </div>
-
-                  <dl className='mt-1.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs text-slate-800 dark:text-slate-200'>
-                    <dt className='text-slate-600 dark:text-slate-400'>Pago</dt>
-                    <dd>{formatFechaCorta(a.fechaPago)}</dd>
-                    <dt className='text-slate-600 dark:text-slate-400'>
-                      Registro
-                    </dt>
-                    <dd>
-                      {formatFechaHora(a.fechaRegistro)}
-                      {tardio && (
-                        <span
-                          title={`Registrado ${dias} días después del pago`}
-                          className='ml-1.5 whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/15 dark:text-amber-300'
-                        >
-                          +{dias} días
-                        </span>
-                      )}
-                    </dd>
-                  </dl>
-
-                  {detalle && (
-                    <p className='mt-1 text-xs text-slate-600 dark:text-slate-400'>
-                      {detalle}
-                    </p>
-                  )}
-                </div>
-              </>
-            )
-
-            const cls = 'group flex items-start gap-3 rounded-xl px-2 py-4'
-            return (
-              <li key={a.id}>
-                {canNavigate ? (
-                  <Link
-                    href={`/abonos/${getShortId(a.clienteId)}`}
-                    className={`${cls} transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:hover:bg-slate-700/40`}
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <div className={cls}>{body}</div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+        <div className='custom-scrollbar -mx-2 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1'>
+          {grupos.map(({ dia, abonos: delDia }) => (
+            <section key={dia} aria-label={formatDiaRelativo(dia)}>
+              <h3 className='sticky top-0 z-[1] bg-white px-2 py-1.5 text-[13px] font-semibold text-slate-900 first-letter:uppercase dark:bg-[#182234] dark:text-white'>
+                {formatDiaRelativo(dia)}
+              </h3>
+              <ul className='divide-y divide-slate-100 border-t border-slate-200 dark:divide-slate-700/50 dark:border-slate-700'>
+                {delDia.map(a => (
+                  <li key={a.id}>
+                    <FilaAbono abono={a} canNavigate={canNavigate} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </motion.section>
   )
