@@ -33,7 +33,6 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { CLIENTE_ESTADO_BADGE } from '@/shared/config/estados.colors'
-import { cn } from '@/shared/utils/helpers'
 
 import type { ClienteResumen } from '../types'
 
@@ -50,7 +49,7 @@ interface ClientesTablaProps {
 // ── Estilos del módulo ───────────────────────────────────────────────────────
 const styles = {
   avatar:
-    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br font-[family-name:var(--font-jakarta)] text-sm font-bold',
+    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 font-[family-name:var(--font-jakarta)] text-sm font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200',
   nombre:
     'block text-sm font-semibold leading-snug text-slate-900 dark:text-white',
   secundario:
@@ -127,18 +126,10 @@ function configEstado(estado: string) {
 
 function CeldaCliente({ c }: { c: ClienteResumen }) {
   const nombre = formatNombreCompleto(c.nombre_completo)
-  const cfg = configEstado(estadoVisible(c))
   return (
     <div className='flex min-w-0 items-center gap-3'>
-      <span
-        aria-hidden
-        className={cn(
-          styles.avatar,
-          cfg.gradient,
-          // Sobre el dorado, las letras blancas no se leen
-          cfg.iconFilled ? 'text-zinc-900' : 'text-white'
-        )}
-      >
+      {/* Neutro: el estado ya lo dice su insignia */}
+      <span aria-hidden className={styles.avatar}>
         {iniciales(nombre)}
       </span>
       <span className='min-w-0'>

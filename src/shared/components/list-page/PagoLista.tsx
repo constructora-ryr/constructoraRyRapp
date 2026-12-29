@@ -14,12 +14,12 @@ interface PagoListaProps {
 }
 
 /**
- * Pago en las listas de marca: siempre cifra + avance, barra y explicación,
- * para que las filas pagadas y las pendientes se lean en las mismas líneas.
+ * Pago en las listas de marca. Pagado: solo la cifra y el visto. Pendiente:
+ * saldo, avance y barra, para que quien debe resalte entre los que ya pagaron.
  */
 export function PagoLista({ valorTotal, saldo, porcentaje }: PagoListaProps) {
   const pagado = saldo <= 0 && valorTotal > 0
-  const pct = pagado ? 100 : Math.max(0, Math.min(porcentaje, 99))
+  const pct = Math.max(0, Math.min(porcentaje, 99))
 
   return (
     <span className='block w-full min-w-[170px]'>
@@ -35,29 +35,26 @@ export function PagoLista({ valorTotal, saldo, porcentaje }: PagoListaProps) {
               : 'text-amber-700 dark:text-amber-400'
           )}
         >
-          {pagado ? (
-            <CheckCircle2 className='h-[18px] w-[18px] fill-emerald-500 text-white dark:text-slate-900' />
-          ) : null}
+          {pagado ? <CheckCircle2 aria-hidden className='h-4 w-4' /> : null}
           {pagado ? 'Pagado' : `${pct}%`}
         </span>
       </span>
-      <span
-        aria-hidden
-        className='mt-1.5 block h-2 overflow-hidden rounded-[4px] bg-slate-200 dark:bg-slate-700'
-      >
-        <span
-          className={cn(
-            'block h-full rounded-[4px] bg-gradient-to-r',
-            pagado
-              ? 'from-emerald-500 to-green-600'
-              : 'from-amber-400 to-orange-500'
-          )}
-          style={{ width: `${pct}%` }}
-        />
-      </span>
-      <span className='mt-1 block text-xs tabular-nums text-slate-600 dark:text-slate-400'>
-        {pagado ? 'valor total' : `por pagar de ${formatCOP(valorTotal)}`}
-      </span>
+      {pagado ? null : (
+        <>
+          <span
+            aria-hidden
+            className='mt-1.5 block h-2 overflow-hidden rounded-[4px] bg-slate-200 dark:bg-slate-700'
+          >
+            <span
+              className='block h-full rounded-[4px] bg-gradient-to-r from-amber-400 to-orange-500'
+              style={{ width: `${pct}%` }}
+            />
+          </span>
+          <span className='mt-1 block text-xs tabular-nums text-slate-600 dark:text-slate-400'>
+            por pagar de {formatCOP(valorTotal)}
+          </span>
+        </>
+      )}
     </span>
   )
 }
