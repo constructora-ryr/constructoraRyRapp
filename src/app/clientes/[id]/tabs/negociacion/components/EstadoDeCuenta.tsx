@@ -11,8 +11,8 @@ import { Calculator, HelpCircle } from 'lucide-react'
 
 import { formatDateForDisplay } from '@/lib/utils/date.utils'
 import { CabeceraTarjeta } from '@/shared/components/detalle'
+import { formatCOP } from '@/shared/components/list-page'
 import { Tooltip } from '@/shared/components/ui'
-import { formatCurrency } from '@/shared/utils/format'
 import { cn } from '@/shared/utils/helpers'
 
 interface EstadoDeCuentaProps {
@@ -55,68 +55,72 @@ export function EstadoDeCuenta({
 
   return (
     <div className='flex min-w-0 flex-col border-t border-slate-200 bg-slate-50 dark:border-slate-700/60 dark:bg-slate-900/40 lg:border-l lg:border-t-0'>
-      <CabeceraTarjeta
-        icon={Calculator}
-        tono='verde'
-        titulo='Estado de cuenta'
-      />
+      <CabeceraTarjeta icon={Calculator} titulo='Estado de cuenta' />
       <div className='flex flex-1 flex-col px-4 py-3.5 sm:px-5'>
         <dl className='flex flex-1 flex-col justify-between gap-1'>
           {conAjustes ? (
-            <Linea label='Valor base' valor={formatCurrency(valorBase)} />
+            <Linea label='Valor base' valor={formatCOP(valorBase)} />
           ) : null}
           {gastosNotariales > 0 ? (
             <Linea
               label='Gastos notariales'
-              valor={`+ ${formatCurrency(gastosNotariales)}`}
+              valor={`+ ${formatCOP(gastosNotariales)}`}
               ayuda='Costos de escrituración que el cliente asume: notaría, registro e impuestos.'
             />
           ) : null}
           {recargoEsquinera > 0 ? (
             <Linea
               label='Recargo por esquinera'
-              valor={`+ ${formatCurrency(recargoEsquinera)}`}
+              valor={`+ ${formatCOP(recargoEsquinera)}`}
             />
           ) : null}
           {descuento > 0 ? (
-            <Linea label='Descuento' valor={`− ${formatCurrency(descuento)}`} />
+            <Linea label='Descuento' valor={`− ${formatCOP(descuento)}`} />
           ) : null}
           <Linea
             total
             sinLinea={!conAjustes}
             label='Lo que paga el cliente'
-            valor={formatCurrency(valorTotalPagar)}
+            valor={formatCOP(valorTotalPagar)}
             ayuda='Obligación total del cliente con la constructora.'
           />
           {intereses > 0 ? (
             <>
               <Linea
                 label='Intereses del crédito'
-                valor={`+ ${formatCurrency(intereses)}`}
+                valor={`+ ${formatCOP(intereses)}`}
               />
               <Linea
                 total
                 label='Total con intereses'
-                valor={formatCurrency(valorTotalPagar + intereses)}
+                valor={formatCOP(valorTotalPagar + intereses)}
               />
             </>
           ) : null}
           <Linea
             label='Abonado'
-            valor={`− ${formatCurrency(totalAbonado)}`}
+            valor={`− ${formatCOP(totalAbonado)}`}
             ayuda='Suma de los pagos recibidos hasta ahora.'
           />
           <div
             className={cn(
-              '!mt-2 flex flex-wrap items-center justify-between gap-x-4 rounded-lg px-3 py-2.5 ring-1 ring-inset',
+              'flex flex-wrap items-center justify-between gap-x-4',
+              // La caja solo aparece cuando hay deuda: es lo que hay que ver
               saldo > 0
-                ? 'bg-red-50 text-[#c62828] ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30'
-                : 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30'
+                ? '!mt-2 rounded-lg bg-red-50 px-3 py-2.5 text-[#c62828] ring-1 ring-inset ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30'
+                : 'border-t border-slate-300 pt-2 text-emerald-700 dark:border-slate-600 dark:text-emerald-400'
             )}
           >
             <dt className='text-sm font-semibold'>Falta por pagar</dt>
-            <dd className='ml-auto font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums tracking-tight'>
-              {formatCurrency(saldo)}
+            <dd
+              className={cn(
+                'ml-auto font-bold tabular-nums',
+                saldo > 0
+                  ? 'font-[family-name:var(--font-jakarta)] text-lg tracking-tight'
+                  : 'text-sm'
+              )}
+            >
+              {formatCOP(saldo)}
             </dd>
           </div>
         </dl>
@@ -125,12 +129,12 @@ export function EstadoDeCuenta({
           <dl className='mt-5 space-y-1 border-t border-dashed border-slate-300 pt-4 dark:border-slate-600'>
             <Linea
               label='Aprobado en las fuentes'
-              valor={formatCurrency(totalFuentes)}
+              valor={formatCOP(totalFuentes)}
               ayuda='Suma de los montos aprobados: crédito, subsidios, cuota inicial.'
             />
             <Linea
               label='Por desembolsar'
-              valor={formatCurrency(Math.max(0, totalFuentes - totalAbonado))}
+              valor={formatCOP(Math.max(0, totalFuentes - totalAbonado))}
             />
             <Linea
               total
@@ -139,10 +143,10 @@ export function EstadoDeCuenta({
                   ? `Excedente devuelto${fechaDevolucion ? ` el ${formatDateForDisplay(fechaDevolucion)}` : ''}`
                   : 'Excedente por devolver'
               }
-              valor={formatCurrency(
+              valor={formatCOP(
                 devuelto ? (montoDevolucion ?? excedente) : excedente
               )}
-              ayuda={`Las fuentes suman ${formatCurrency(excedente)} más de lo que paga el cliente. Esa diferencia se le devuelve cuando se completen los desembolsos.`}
+              ayuda={`Las fuentes suman ${formatCOP(excedente)} más de lo que paga el cliente. Esa diferencia se le devuelve cuando se completen los desembolsos.`}
             />
           </dl>
         ) : null}

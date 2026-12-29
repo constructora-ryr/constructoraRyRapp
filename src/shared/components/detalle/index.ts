@@ -21,4 +21,4 @@ export {
   TITULO_TARJETA,
   VacioDetalle,
 } from './TarjetaDetalle'
-export { TONO_BLOQUE, ficha, type Tono } from './tonos'
+export { ficha, type Tono } from './tonos'

@@ -29,7 +29,7 @@ const m2 = (v?: number | null) => (v ? `${Number(v)} m²` : '')
 export function TarjetaDatosLegales({ vivienda }: { vivienda: Vivienda }) {
   const matricula = vivienda.matricula_inmobiliaria
   return (
-    <TarjetaDetalle icon={ScrollText} tono='azul' titulo='Datos legales'>
+    <TarjetaDetalle icon={ScrollText} titulo='Datos legales'>
       <ListaDatos>
         <FilaDato
           icon={ScrollText}

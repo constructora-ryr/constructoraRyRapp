@@ -18,7 +18,7 @@ import { toast } from 'sonner'
 
 import { cn } from '@/shared/utils/helpers'
 
-import { ficha, type Tono, TONO_BLOQUE } from './tonos'
+import { ficha, type Tono } from './tonos'
 
 /** Superficie blanca común (para tarjetas con contenido propio) */
 export const SUPERFICIE =
@@ -37,13 +37,13 @@ export const ACCION_CABECERA =
   '-my-1 inline-flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-[#c62828] transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] dark:text-red-400 dark:hover:bg-red-500/10'
 
 /**
- * Cabecera clara con una ficha de color pequeña, cortada en diagonal como el
- * logo. La ficha lleva un ícono o un código.
+ * Cabecera clara con una ficha oscura pequeña, cortada en diagonal como el
+ * logo. Es igual en todas las secciones: el color queda para los datos y los
+ * estados. La ficha lleva un ícono o un código.
  */
 export function CabeceraTarjeta({
   icon: Icon,
   marca,
-  tono = 'marca',
   bloque,
   titulo,
   descripcion,
@@ -53,8 +53,7 @@ export function CabeceraTarjeta({
   icon?: LucideIcon
   /** Reemplaza al ícono: código de la casa, nombre de la manzana… */
   marca?: ReactNode
-  tono?: Tono
-  /** Degradado propio del bloque (estados); gana sobre `tono` */
+  /** Degradado propio del bloque: solo para mostrar un estado */
   bloque?: string
   titulo: ReactNode
   descripcion?: ReactNode
@@ -71,8 +70,10 @@ export function CabeceraTarjeta({
       <span
         aria-hidden={marca ? undefined : true}
         className={cn(
-          'flex h-8 min-w-10 flex-shrink-0 items-center justify-center self-start rounded-l-lg bg-gradient-to-br pl-2 pr-3.5 font-[family-name:var(--font-jakarta)] text-sm font-bold text-white [clip-path:polygon(0_0,100%_0,calc(100%_-_0.5rem)_100%,0_100%)]',
-          bloque ?? TONO_BLOQUE[tono]
+          'flex h-8 min-w-10 flex-shrink-0 items-center justify-center self-start rounded-l-lg pl-2 pr-3.5 font-[family-name:var(--font-jakarta)] text-sm font-bold text-white [clip-path:polygon(0_0,100%_0,calc(100%_-_0.5rem)_100%,0_100%)]',
+          bloque
+            ? cn('bg-gradient-to-br', bloque)
+            : 'bg-zinc-800 dark:bg-zinc-600'
         )}
       >
         {marca ?? (Icon ? <Icon className='h-4 w-4' /> : null)}
@@ -94,7 +95,6 @@ export function CabeceraTarjeta({
 
 export function TarjetaDetalle({
   icon,
-  tono,
   titulo,
   descripcion,
   accion,
@@ -103,7 +103,6 @@ export function TarjetaDetalle({
 }: {
   /** Con ícono lleva cabecera propia; sin él, solo el título */
   icon?: LucideIcon
-  tono?: Tono
   titulo: ReactNode
   descripcion?: ReactNode
   accion?: ReactNode
@@ -117,7 +116,6 @@ export function TarjetaDetalle({
       >
         <CabeceraTarjeta
           icon={icon}
-          tono={tono}
           titulo={titulo}
           descripcion={descripcion}
           accion={accion}

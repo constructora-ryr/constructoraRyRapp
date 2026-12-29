@@ -132,7 +132,10 @@ export function ResumenNegociacionCard(p: ResumenNegociacionCardProps) {
           icon={FileSignature}
           titulo='Condiciones'
           accion={
-            <InsigniaEstado {...est} iconFilled={p.estado === 'Completada'} />
+            // Pagada: ya lo dicen el encabezado y "Terminó de pagar"
+            p.fechaCompletada ? undefined : (
+              <InsigniaEstado {...est} iconFilled={p.estado === 'Completada'} />
+            )
           }
         />
 

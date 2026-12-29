@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * Plan de pagos: acciones (historial, descuento, ajuste), avisos, barra con el
- * peso de cada fuente (colores de la configuración) y un renglón por fuente.
+ * Plan de pagos: acciones (historial, descuento, ajuste), avisos y un
+ * renglón por fuente con su monto, su peso en el valor y lo recibido.
  * Las cuotas del crédito con la constructora se despliegan al final.
  */
 
@@ -26,9 +26,6 @@ import {
   BotonSecundario,
   formatCOP,
 } from '@/shared/components/list-page'
-import { Tooltip } from '@/shared/components/ui'
-import { getFuenteColorClasses } from '@/shared/constants/fuentes-pago.constants'
-import { cn } from '@/shared/utils/helpers'
 
 import { AvisoNegociacion } from './AvisoNegociacion'
 import { FuentePlan, type DocsPendientesInfo } from './FuentePlan'
@@ -65,6 +62,9 @@ interface PlanDePagosCardProps {
 export function PlanDePagosCard(p: PlanDePagosCardProps) {
   const total = p.fuentes.reduce((s, f) => s + (f.monto_aprobado ?? 0), 0)
   const config = (tipo: string) => p.tiposFuentes.find(t => t.nombre === tipo)
+  const todoRecibido =
+    total > 0 &&
+    p.fuentes.every(f => (f.monto_recibido ?? 0) >= (f.monto_aprobado ?? 0))
   const soloLectura = !p.onDescuento && !p.onAjustar
   const nPend = p.totalDocsPendientes
   const nOblig = p.totalDocsObligatoriosPendientes
@@ -72,7 +72,6 @@ export function PlanDePagosCard(p: PlanDePagosCardProps) {
   return (
     <TarjetaDetalle
       icon={Landmark}
-      tono='azul'
       titulo='Plan de pagos'
       descripcion={
         total > 0 ? (
@@ -81,7 +80,7 @@ export function PlanDePagosCard(p: PlanDePagosCardProps) {
               {formatCOP(total)} en {p.fuentes.length}{' '}
               {p.fuentes.length === 1 ? 'fuente' : 'fuentes'}
             </span>
-            {p.estaBalanceado ? (
+            {p.estaBalanceado && !todoRecibido ? (
               <span className='inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400'>
                 <CheckCircle2 className='h-4 w-4' />
                 Cubre el valor total
@@ -148,59 +147,32 @@ export function PlanDePagosCard(p: PlanDePagosCardProps) {
               />
             ) : null}
 
-            <div>
-              {total > 0 && p.fuentes.length > 1 ? (
-                <div className='mb-1 flex h-2.5 w-full gap-0.5 overflow-hidden rounded-[4px]'>
-                  {p.fuentes.map(f => {
-                    const pct = ((f.monto_aprobado ?? 0) / total) * 100
-                    return (
-                      <Tooltip
-                        key={f.id}
-                        delayDuration={100}
-                        content={`${f.tipo}: ${formatCOP(f.monto_aprobado ?? 0)} (${pct.toFixed(1)}%)`}
-                      >
-                        <span
-                          className={cn(
-                            'h-full min-w-[6px]',
-                            getFuenteColorClasses(config(f.tipo)?.color).barra
-                          )}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </Tooltip>
-                    )
-                  })}
-                </div>
-              ) : null}
-
-              <ul className='divide-y divide-slate-200 dark:divide-slate-700/60'>
-                {p.fuentes.map(fuente => (
-                  <FuentePlan
-                    key={fuente.id}
-                    fuente={fuente}
-                    valorVivienda={p.valorVivienda}
-                    docsPendientes={p.pendientesPorFuente[fuente.id]}
-                    colorToken={config(fuente.tipo)?.color ?? undefined}
-                    iconoNombre={config(fuente.tipo)?.icono ?? undefined}
-                    cuotasExpandidas={p.cuotasExpandidas[fuente.id]}
-                    onToggleCuotas={
-                      p.esCredito(fuente.tipo)
-                        ? () => p.onToggleCuotas(fuente.id)
-                        : undefined
-                    }
-                    onEditarActa={
-                      p.onEditarActa
-                        ? () => p.onEditarActa?.(fuente)
-                        : undefined
-                    }
-                    onEditarReferencia={
-                      p.onEditarReferencia
-                        ? () => p.onEditarReferencia?.(fuente)
-                        : undefined
-                    }
-                  />
-                ))}
-              </ul>
-            </div>
+            <ul className='divide-y divide-slate-200 dark:divide-slate-700/60 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0'>
+              {p.fuentes.map(fuente => (
+                <FuentePlan
+                  key={fuente.id}
+                  fuente={fuente}
+                  valorVivienda={p.valorVivienda}
+                  docsPendientes={p.pendientesPorFuente[fuente.id]}
+                  colorToken={config(fuente.tipo)?.color ?? undefined}
+                  iconoNombre={config(fuente.tipo)?.icono ?? undefined}
+                  cuotasExpandidas={p.cuotasExpandidas[fuente.id]}
+                  onToggleCuotas={
+                    p.esCredito(fuente.tipo)
+                      ? () => p.onToggleCuotas(fuente.id)
+                      : undefined
+                  }
+                  onEditarActa={
+                    p.onEditarActa ? () => p.onEditarActa?.(fuente) : undefined
+                  }
+                  onEditarReferencia={
+                    p.onEditarReferencia
+                      ? () => p.onEditarReferencia?.(fuente)
+                      : undefined
+                  }
+                />
+              ))}
+            </ul>
 
             {p.cuotas}
           </>

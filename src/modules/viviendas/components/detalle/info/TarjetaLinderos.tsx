@@ -17,12 +17,7 @@ export function TarjetaLinderos({
   className?: string
 }) {
   return (
-    <TarjetaDetalle
-      icon={Compass}
-      tono='naranja'
-      titulo='Linderos'
-      className={className}
-    >
+    <TarjetaDetalle icon={Compass} titulo='Linderos' className={className}>
       <dl className='grid gap-x-8 gap-y-4 py-1 md:grid-cols-2'>
         {LINDEROS.map(l => (
           <div key={l.campo} className='flex min-w-0 items-start gap-3'>

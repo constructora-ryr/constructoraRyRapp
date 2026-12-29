@@ -8,13 +8,7 @@
 
 import { useState } from 'react'
 
-import {
-  ArrowUpRight,
-  Banknote,
-  ChevronRight,
-  Lock,
-  Wallet,
-} from 'lucide-react'
+import { ArrowUpRight, ChevronRight, Lock, Wallet } from 'lucide-react'
 
 import Link from 'next/link'
 
@@ -29,6 +23,7 @@ import {
   VacioDetalle,
 } from '@/shared/components/detalle'
 import { formatCOP } from '@/shared/components/list-page'
+import { iconoFuente } from '@/shared/constants/fuente-iconos'
 import { getFuenteColorClasses } from '@/shared/constants/fuentes-pago.constants'
 import { cn } from '@/shared/utils/helpers'
 
@@ -51,7 +46,11 @@ interface AbonosRecibidosCardProps {
   isLoading: boolean
   totalAbonado: number
   fuentes: { id: string; tipo: string; entidad?: string | null }[]
-  tiposFuentes: { nombre: string; color?: string | null }[]
+  tiposFuentes: {
+    nombre: string
+    color?: string | null
+    icono?: string | null
+  }[]
   /** Hay descuadre: el registro de abonos está bloqueado */
   bloqueado: boolean
   canVerAbonos: boolean
@@ -86,8 +85,7 @@ export function AbonosRecibidosCard({
 }: AbonosRecibidosCardProps) {
   const [abierto, setAbierto] = useState<AbonoParaDetalle | null>(null)
   const fuenteMap = new Map(fuentes.map(f => [f.id, f]))
-  const colorDe = (tipo?: string) =>
-    getFuenteColorClasses(tiposFuentes.find(t => t.nombre === tipo)?.color)
+  const configDe = (tipo?: string) => tiposFuentes.find(t => t.nombre === tipo)
 
   const aDetalle = (a: AbonoNegociacion): AbonoParaDetalle => {
     const f = a.fuente_pago_id ? fuenteMap.get(a.fuente_pago_id) : undefined
@@ -125,7 +123,6 @@ export function AbonosRecibidosCard({
   return (
     <TarjetaDetalle
       icon={Wallet}
-      tono='verde'
       titulo='Abonos recibidos'
       descripcion={
         abonos.length > 0 ? (
@@ -173,6 +170,8 @@ export function AbonosRecibidosCard({
             const f = a.fuente_pago_id
               ? fuenteMap.get(a.fuente_pago_id)
               : undefined
+            const config = configDe(f?.tipo)
+            const Icono = iconoFuente(config?.icono ?? undefined)
             return (
               <li key={a.id}>
                 <button
@@ -183,11 +182,11 @@ export function AbonosRecibidosCard({
                   <span
                     aria-hidden
                     className={cn(
-                      'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-white',
-                      colorDe(f?.tipo).icon
+                      'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg',
+                      getFuenteColorClasses(config?.color).badge
                     )}
                   >
-                    <Banknote className='h-4 w-4' />
+                    <Icono className='h-4 w-4' />
                   </span>
                   <div className='grid min-w-0 flex-1 gap-x-4 gap-y-0.5 md:grid-cols-[7.5rem_minmax(0,1fr)_7rem_9rem] md:items-center'>
                     <span className='order-3 text-sm text-slate-600 dark:text-slate-300 md:order-none'>
@@ -209,7 +208,7 @@ export function AbonosRecibidosCard({
                         ? formatearNumeroRecibo(a.numero_recibo)
                         : ''}
                     </span>
-                    <span className='order-1 text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-400 md:order-none md:text-right'>
+                    <span className='order-1 text-sm font-bold tabular-nums text-slate-900 dark:text-white md:order-none md:text-right'>
                       {formatCOP(Number(a.monto))}
                     </span>
                   </div>

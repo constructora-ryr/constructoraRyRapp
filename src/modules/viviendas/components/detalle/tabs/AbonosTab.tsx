@@ -49,7 +49,6 @@ export function AbonosTab({
   return (
     <TarjetaDetalle
       icon={Wallet}
-      tono='verde'
       titulo={abonos.length === 1 ? '1 abono' : `${abonos.length} abonos`}
       descripcion={
         <>

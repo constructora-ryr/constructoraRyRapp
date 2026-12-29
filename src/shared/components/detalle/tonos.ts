@@ -1,5 +1,5 @@
 /**
- * Colores de las fichas de ícono y de los bloques de cabecera del detalle.
+ * Colores de las fichas de ícono del detalle.
  * Cada tipo de dato usa siempre el mismo: teléfono azul, dinero verde…
  */
 
@@ -31,16 +31,3 @@ const TONO_FICHA: Record<Tono, string> = {
 }
 
 export const ficha = (tono: Tono = 'gris') => TONO_FICHA[tono]
-
-/** Degradado del bloque diagonal de la cabecera */
-export const TONO_BLOQUE: Record<Tono, string> = {
-  marca: 'from-[#d42f2f] to-[#8e1620]',
-  azul: 'from-blue-500 to-blue-700',
-  cian: 'from-cyan-600 to-cyan-800',
-  verde: 'from-emerald-500 to-emerald-700',
-  ambar: 'from-amber-500 to-orange-600',
-  naranja: 'from-orange-500 to-orange-700',
-  violeta: 'from-violet-500 to-violet-700',
-  rosa: 'from-rose-500 to-rose-700',
-  gris: 'from-zinc-500 to-zinc-700',
-}

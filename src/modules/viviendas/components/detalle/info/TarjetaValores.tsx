@@ -52,7 +52,7 @@ export function TarjetaValores({ vivienda }: { vivienda: Vivienda }) {
   const pactado = vivienda.valor_negociado
 
   return (
-    <TarjetaDetalle icon={Banknote} tono='verde' titulo='Valores'>
+    <TarjetaDetalle icon={Banknote} titulo='Valores'>
       <dl className='-my-2 flex flex-1 flex-col'>
         <div className='flex flex-[3] flex-col divide-y divide-slate-200 dark:divide-slate-700/60'>
           <Renglon

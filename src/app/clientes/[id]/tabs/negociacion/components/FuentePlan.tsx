@@ -128,8 +128,8 @@ export function FuentePlan({
         <span
           aria-hidden
           className={cn(
-            'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-white',
-            color.barra
+            'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg',
+            color.badge
           )}
         >
           <Icono className='h-4 w-4' />
@@ -171,16 +171,18 @@ export function FuentePlan({
             {pct.toFixed(1)}% del valor
           </span>
         </div>
-        <div className='mt-1 h-1.5 overflow-hidden rounded-[4px] bg-slate-200 dark:bg-slate-700'>
-          <div
-            className={cn('h-full rounded-[4px]', color.barra)}
-            style={{ width: `${pctRecibido}%` }}
-          />
-        </div>
+        {completa ? null : (
+          <div className='mt-1 h-1.5 overflow-hidden rounded-[4px] bg-slate-200 dark:bg-slate-700'>
+            <div
+              className={cn('h-full rounded-[4px]', color.barra)}
+              style={{ width: `${pctRecibido}%` }}
+            />
+          </div>
+        )}
         <p className='mt-1 text-[13px] tabular-nums text-slate-600 dark:text-slate-300'>
           {completa ? (
-            <span className='inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400'>
-              <CheckCircle2 className='h-4 w-4' />
+            <span className='inline-flex items-center gap-1.5'>
+              <CheckCircle2 className='h-4 w-4 text-emerald-600 dark:text-emerald-400' />
               Recibida completa
             </span>
           ) : recibido > 0 ? (
@@ -200,6 +202,9 @@ export function FuentePlan({
           aria-expanded={accion.desplegable ? !!cuotasExpandidas : undefined}
           className={cn(
             ACCION_TARJETA,
+            // Editar un dato es secundario: gris, y rojo al pasar el cursor
+            !accion.desplegable &&
+              'text-slate-600 hover:text-[#c62828] dark:text-slate-300 dark:hover:text-red-300',
             '-ml-3 justify-self-start md:col-span-2 lg:col-span-1 lg:ml-0 lg:justify-self-end'
           )}
         >

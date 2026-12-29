@@ -152,7 +152,6 @@ export function TimelineAbonos({
   return (
     <TarjetaDetalle
       icon={Receipt}
-      tono='verde'
       titulo='Pagos recibidos'
       descripcion={
         loading ? (
