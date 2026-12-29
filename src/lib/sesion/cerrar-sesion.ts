@@ -12,6 +12,7 @@ import { supabase } from '@/lib/supabase/client'
 import { auditLogService } from '@/services/audit-log.service'
 
 import { avisarCierrePorInactividad, borrarActividad } from './reloj-actividad'
+import { marcarSalidaForzada } from './salida-forzada'
 
 const MARCA_MOTIVO = 'logout_reason'
 const MARCA_HORA = 'logout_timestamp'
@@ -63,6 +64,9 @@ export async function cerrarSesion({
 
   borrarActividad()
   await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
+  // Sin esto, un formulario a medias pregunta "¿Salir del sitio?" y, si se
+  // cancela, la página queda sin sesión y colgada en "Cerrando sesión…"
+  marcarSalidaForzada()
   window.location.href =
     porInactividad && !vioElAviso ? '/login?sesion=expirada' : '/login'
 }

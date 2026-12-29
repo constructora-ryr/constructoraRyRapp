@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 
 import { useRouter } from 'next/navigation'
 
+import { esSalidaForzada } from '@/lib/sesion/salida-forzada'
 import { createClient } from '@/lib/supabase/client'
 import {
   formatDateForDB,
@@ -172,6 +173,7 @@ export function useAsignarViviendaV2({
   useEffect(() => {
     if (!viviendaId && !proyectoSeleccionado) return
     const handler = (e: BeforeUnloadEvent) => {
+      if (esSalidaForzada()) return
       e.preventDefault()
       e.returnValue = ''
     }

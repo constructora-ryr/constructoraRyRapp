@@ -18,6 +18,7 @@ import {
 
 import { usePathname } from 'next/navigation'
 
+import { esSalidaForzada } from '@/lib/sesion/salida-forzada'
 import { logger } from '@/lib/utils/logger'
 import { useModal } from '@/shared/components/modals'
 
@@ -63,7 +64,7 @@ export function UnsavedChangesProvider({
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       // Solo prevenir si hay cambios Y no estamos navegando intencionalmente
-      if (hasUnsavedChanges && !isNavigating) {
+      if (hasUnsavedChanges && !isNavigating && !esSalidaForzada()) {
         e.preventDefault()
         e.returnValue = ''
         return ''
