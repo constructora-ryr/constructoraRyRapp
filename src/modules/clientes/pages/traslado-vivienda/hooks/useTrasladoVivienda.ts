@@ -589,12 +589,6 @@ export function useTrasladoVivienda({
         clienteId
       )
 
-      toast.success('¡Traslado de vivienda ejecutado exitosamente!', {
-        description:
-          'La negociación anterior ha sido cerrada y la nueva vivienda asignada.',
-        duration: 5000,
-      })
-
       // Invalidar cache del cliente para que el banner y tabs muestren la nueva vivienda
       await queryClient.invalidateQueries({
         queryKey: clientesKeys.detail(clienteId),

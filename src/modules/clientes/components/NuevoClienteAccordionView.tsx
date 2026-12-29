@@ -15,6 +15,7 @@ import {
   AccordionWizardNavigation,
   AccordionWizardSection,
   AccordionWizardSuccess,
+  useReinicioAsistente,
 } from '@/shared/components/accordion-wizard'
 
 import {
@@ -44,6 +45,23 @@ export function NuevoClienteAccordionView({
   canCreate,
 }: {
   canCreate: boolean
+}) {
+  const { clave, reiniciar } = useReinicioAsistente()
+  return (
+    <AsistenteCliente
+      key={clave}
+      canCreate={canCreate}
+      onRegistrarOtro={reiniciar}
+    />
+  )
+}
+
+function AsistenteCliente({
+  canCreate,
+  onRegistrarOtro,
+}: {
+  canCreate: boolean
+  onRegistrarOtro: () => void
 }) {
   const v = useNuevoClienteAccordion()
 
@@ -121,9 +139,13 @@ export function NuevoClienteAccordionView({
       {seccion(5, <PasoResumen datos={v.formData} onEditar={v.irAPaso} />)}
 
       <AccordionWizardSuccess
-        isVisible={v.showSuccess}
+        isVisible={!!v.creado}
         title='¡Cliente creado!'
-        subtitle='Volviendo al listado de clientes…'
+        subtitle={v.creado?.nombre}
+        acciones={[
+          { label: 'Ver cliente', href: v.creado?.url ?? '/clientes' },
+          { label: 'Registrar otro cliente', onClick: onRegistrarOtro },
+        ]}
       />
     </AccordionWizardLayout>
   )

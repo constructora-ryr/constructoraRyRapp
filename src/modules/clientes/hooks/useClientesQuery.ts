@@ -21,8 +21,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { useRouter } from 'next/navigation'
-
 import { clientesService } from '../services/clientes.service'
 import type {
   ActualizarClienteDTO,
@@ -103,24 +101,14 @@ export function useEstadisticasClientesQuery() {
  */
 export function useCrearClienteMutation() {
   const queryClient = useQueryClient()
-  const router = useRouter()
 
   return useMutation({
     mutationFn: (datos: CrearClienteDTO) => clientesService.crearCliente(datos),
-    onSuccess: cliente => {
+    // El éxito lo muestra el asistente, con los siguientes pasos
+    onSuccess: () => {
       // Invalidar todas las listas de clientes
       queryClient.invalidateQueries({ queryKey: clientesKeys.lists() })
       queryClient.invalidateQueries({ queryKey: clientesKeys.estadisticas() })
-
-      // 🎉 Toast de éxito
-      toast.success(`${cliente.nombres} ${cliente.apellidos}`, {
-        description: 'Cliente creado exitosamente',
-        duration: 4000,
-        action: {
-          label: 'Ver cliente',
-          onClick: () => router.push(`/clientes/${cliente.id}`),
-        },
-      })
     },
     onError: (error: Error) => {
       // ❌ Toast de error

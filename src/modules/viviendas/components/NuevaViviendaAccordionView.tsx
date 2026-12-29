@@ -15,6 +15,7 @@ import {
   AccordionWizardNavigation,
   AccordionWizardSection,
   AccordionWizardSuccess,
+  useReinicioAsistente,
 } from '@/shared/components/accordion-wizard'
 
 import {
@@ -39,6 +40,15 @@ const CAMPOS: Record<number, { required: number; optional: number }> = {
 }
 
 export function NuevaViviendaAccordionView() {
+  const { clave, reiniciar } = useReinicioAsistente()
+  return <AsistenteVivienda key={clave} onRegistrarOtra={reiniciar} />
+}
+
+function AsistenteVivienda({
+  onRegistrarOtra,
+}: {
+  onRegistrarOtra: () => void
+}) {
   const v = useNuevaViviendaAccordion()
   const form = { register: v.register, errors: v.errors }
 
@@ -121,9 +131,13 @@ export function NuevaViviendaAccordionView() {
       )}
 
       <AccordionWizardSuccess
-        isVisible={v.showSuccess}
+        isVisible={!!v.creada}
         title='¡Vivienda creada!'
-        subtitle='Volviendo al listado de viviendas…'
+        subtitle={v.creada?.nombre}
+        acciones={[
+          { label: 'Ver vivienda', href: v.creada?.url ?? '/viviendas' },
+          { label: 'Registrar otra vivienda', onClick: onRegistrarOtra },
+        ]}
       />
     </AccordionWizardLayout>
   )

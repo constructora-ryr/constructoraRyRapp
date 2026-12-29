@@ -188,3 +188,10 @@
 }
 
 /* Toasts: ver src/components/toasts/AppToaster.tsx (sonner unstyled + Tailwind) */
+
+/* Un fondo a pantalla completa dentro de un contenedor con space-y-* recibe
+   su margen y deja una franja sin cubrir arriba. Estas capas nunca llevan
+   margen, estén donde estén. */
+.fixed.inset-0 {
+  margin: 0 !important;
+}

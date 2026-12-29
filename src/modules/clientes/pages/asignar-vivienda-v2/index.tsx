@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 
 import { KeyRound } from 'lucide-react'
 
+import { usePermisosQuery } from '@/modules/usuarios/hooks/usePermisosQuery'
 import {
   AccordionWizardHero,
   AccordionWizardLayout,
@@ -84,6 +85,9 @@ export function AsignarViviendaV2Page({
     avisoPaso2,
   } = useAsignarViviendaV2({ clienteId, clienteSlug })
 
+  const { puede } = usePermisosQuery()
+  const urlCliente = `/clientes/${clienteSlug ?? clienteId}`
+
   const proyectoNombre = useMemo(
     () => proyectos.find(p => p.id === proyectoSeleccionado)?.nombre ?? '',
     [proyectos, proyectoSeleccionado]
@@ -99,7 +103,7 @@ export function AsignarViviendaV2Page({
     <AccordionWizardLayout
       breadcrumbs={[
         { label: 'Clientes', href: '/clientes' },
-        { label: clienteNombre, href: `/clientes/${clienteSlug ?? clienteId}` },
+        { label: clienteNombre, href: urlCliente },
         { label: 'Asignar vivienda' },
       ]}
       isSubmitting={creando}
@@ -234,11 +238,20 @@ export function AsignarViviendaV2Page({
         />
       </AccordionWizardSection>
 
-      {/* Success celebration */}
       <AccordionWizardSuccess
         isVisible={showSuccess}
         title='¡Vivienda asignada!'
-        subtitle='Abriendo el detalle del cliente…'
+        subtitle={
+          viviendaSeleccionada
+            ? `Casa ${viviendaSeleccionada.numero} de ${proyectoNombre} para ${clienteNombre}`
+            : undefined
+        }
+        acciones={[
+          { label: 'Ver cliente', href: urlCliente },
+          ...(puede('clientes', 'crear')
+            ? [{ label: 'Registrar otro cliente', href: '/clientes/nuevo' }]
+            : []),
+        ]}
       />
     </AccordionWizardLayout>
   )

@@ -2,6 +2,7 @@
 
 import { FolderPlus } from 'lucide-react'
 
+import { usePermisosQuery } from '@/modules/usuarios/hooks/usePermisosQuery'
 import {
   AccordionWizardHero,
   AccordionWizardLayout,
@@ -42,10 +43,11 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
     handleSubmit,
     isSubmitting,
     isValidating,
-    showSuccess,
+    creado,
     estadoLabels,
     canAgregarManzana,
   } = useNuevoProyecto()
+  const { puede } = usePermisosQuery()
 
   if (!canCreate) {
     return (
@@ -161,11 +163,16 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
         />
       </AccordionWizardSection>
 
-      {/* Success celebration */}
       <AccordionWizardSuccess
-        isVisible={showSuccess}
+        isVisible={!!creado}
         title='¡Proyecto creado!'
-        subtitle='Redirigiendo al listado de proyectos...'
+        subtitle={creado?.nombre}
+        acciones={[
+          { label: 'Ver proyecto', href: creado?.url ?? '/proyectos' },
+          ...(creado?.admiteViviendas && puede('viviendas', 'crear')
+            ? [{ label: 'Agregar viviendas', href: '/viviendas/nueva' }]
+            : []),
+        ]}
       />
     </AccordionWizardLayout>
   )

@@ -9,8 +9,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Building2, CalendarDays, LayoutGrid } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { useRouter } from 'next/navigation'
-
+import { construirURLProyecto } from '@/lib/utils/slug.utils'
 import type {
   SectionStatus,
   SummaryItem,
@@ -66,7 +65,6 @@ const ESTADO_LABELS: Record<string, string> = {
 }
 
 export function useNuevoProyecto() {
-  const router = useRouter()
   const queryClient = useQueryClient()
 
   const [pasoActual, setPasoActual] = useState(1)
@@ -75,18 +73,34 @@ export function useNuevoProyecto() {
   )
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isValidating, setIsValidating] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
+  /** Proyecto recién guardado: abre el aviso con los siguientes pasos */
+  const [creado, setCreado] = useState<{
+    nombre: string
+    url: string
+    admiteViviendas: boolean
+  } | null>(null)
 
   // ── Callback de submit final ────────────────────────
   const handleSubmitFinal = useCallback(
     async (data: ProyectoFormData) => {
       setIsSubmitting(true)
       try {
-        await proyectosService.crearProyecto(data)
-        await queryClient.invalidateQueries({ queryKey: ['proyectos'] })
-        toast.success('Proyecto creado exitosamente')
-        setShowSuccess(true)
-        setTimeout(() => router.push('/proyectos'), 1800)
+        const proyecto = await proyectosService.crearProyecto(data)
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['proyectos'] }),
+          // Para que aparezca ya en el selector de "Nueva vivienda"
+          queryClient.invalidateQueries({
+            queryKey: ['viviendas', 'proyectos'],
+          }),
+        ])
+        setCreado({
+          nombre: proyecto.nombre,
+          url: construirURLProyecto(proyecto),
+          // Los mismos estados que ofrece el selector de "Nueva vivienda"
+          admiteViviendas: ['en_planificacion', 'en_construccion'].includes(
+            data.estado
+          ),
+        })
       } catch (error) {
         const message =
           error instanceof Error ? error.message : 'Error al crear el proyecto'
@@ -95,7 +109,7 @@ export function useNuevoProyecto() {
         setIsSubmitting(false)
       }
     },
-    [queryClient, router]
+    [queryClient]
   )
 
   // ── Hook del formulario base ────────────────────────
@@ -316,7 +330,7 @@ export function useNuevoProyecto() {
     handleSubmit,
     isSubmitting,
     isValidating,
-    showSuccess,
+    creado,
 
     // Estado labels para UI
     estadoLabels: ESTADO_LABELS,

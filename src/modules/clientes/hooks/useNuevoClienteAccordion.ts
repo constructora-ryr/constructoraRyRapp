@@ -10,8 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { useRouter } from 'next/navigation'
-
+import { construirURLCliente } from '@/lib/utils/slug.utils'
 import type {
   SectionStatus,
   SummaryItem,
@@ -41,13 +40,15 @@ export { PASOS_CLIENTE }
 const TOTAL = PASOS_CLIENTE.length
 
 export function useNuevoClienteAccordion() {
-  const router = useRouter()
   const crearMutation = useCrearClienteMutation()
 
   const [pasoActual, setPasoActual] = useState(1)
   const [completados, setCompletados] = useState<Set<number>>(new Set())
   const [isValidating, setIsValidating] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
+  /** Cliente recién guardado: abre el aviso con los siguientes pasos */
+  const [creado, setCreado] = useState<{ nombre: string; url: string } | null>(
+    null
+  )
 
   const form = useForm<ClienteFormValues>({
     resolver: zodResolver(clienteFormSchema),
@@ -216,9 +217,11 @@ export function useNuevoClienteAccordion() {
       }
     }
 
-    setShowSuccess(true)
-    setTimeout(() => router.push('/clientes'), 1200)
-  }, [getValues, crearMutation, reabrirDesde, setError, router])
+    setCreado({
+      nombre: `${cliente.nombres} ${cliente.apellidos}`,
+      url: construirURLCliente(cliente),
+    })
+  }, [getValues, crearMutation, reabrirDesde, setError])
 
   return {
     pasos: PASOS_CLIENTE,
@@ -238,6 +241,6 @@ export function useNuevoClienteAccordion() {
     handleSubmit,
     isSubmitting: crearMutation.isPending,
     isValidating,
-    showSuccess,
+    creado,
   }
 }

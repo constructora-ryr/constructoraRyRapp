@@ -10,8 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type Resolver } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { useRouter } from 'next/navigation'
-
+import { construirURLVivienda } from '@/lib/utils/slug.utils'
 import type {
   SectionStatus,
   SummaryItem,
@@ -46,13 +45,15 @@ const CAMPOS_POR_PASO: Record<number, readonly (keyof ViviendaSchemaType)[]> = {
 }
 
 export function useNuevaViviendaAccordion() {
-  const router = useRouter()
   const crearMutation = useCrearViviendaMutation({ showToast: false })
 
   const [pasoActual, setPasoActual] = useState(1)
   const [completados, setCompletados] = useState<Set<number>>(new Set())
   const [isValidating, setIsValidating] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
+  /** Vivienda recién guardada: abre el aviso con los siguientes pasos */
+  const [creada, setCreada] = useState<{ nombre: string; url: string } | null>(
+    null
+  )
 
   const {
     register,
@@ -236,9 +237,22 @@ export function useNuevaViviendaAccordion() {
     } as unknown as ViviendaFormData
 
     try {
-      await crearMutation.mutateAsync(datos)
-      setShowSuccess(true)
-      setTimeout(() => router.push('/viviendas'), 1200)
+      const vivienda = await crearMutation.mutateAsync(datos)
+      const { manzana, proyecto } = nombres
+      setCreada({
+        nombre: [
+          manzana && `Manzana ${manzana}`,
+          `Casa ${vivienda.numero}`,
+          proyecto,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        url: construirURLVivienda(
+          vivienda,
+          manzana ?? undefined,
+          proyecto ?? undefined
+        ),
+      })
     } catch (error) {
       const mensaje =
         error instanceof Error ? error.message : 'No se pudo crear la vivienda'
@@ -252,7 +266,7 @@ export function useNuevaViviendaAccordion() {
         setError('numero', { type: 'manual', message: mensaje })
       }
     }
-  }, [getValues, crearMutation, router, reabrirDesde, setError])
+  }, [getValues, crearMutation, nombres, reabrirDesde, setError])
 
   return {
     pasos: PASOS_VIVIENDA,
@@ -275,6 +289,6 @@ export function useNuevaViviendaAccordion() {
     handleSubmit,
     isSubmitting: crearMutation.isPending,
     isValidating,
-    showSuccess,
+    creada,
   }
 }

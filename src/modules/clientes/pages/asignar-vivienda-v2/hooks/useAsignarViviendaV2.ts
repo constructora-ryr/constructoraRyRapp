@@ -11,7 +11,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Banknote, ClipboardCheck, Home } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { useRouter } from 'next/navigation'
 
@@ -505,19 +504,10 @@ export function useAsignarViviendaV2({
 
       if (!result) return
 
-      toast.success('¡Vivienda asignada exitosamente!', {
-        description:
-          'La negociación ha sido registrada y la vivienda asignada al cliente.',
-        duration: 5000,
-      })
-
       setShowSuccess(true)
     } finally {
       setIsValidating(false)
     }
-    setTimeout(() => {
-      router.push(`/clientes/${clienteSlug ?? getShortId(clienteId)}`)
-    }, 1800)
   }, [
     problemasVivienda,
     problemasFuentes,
@@ -526,7 +516,6 @@ export function useAsignarViviendaV2({
     entidades,
     crearNegociacion,
     clienteId,
-    clienteSlug,
     viviendaId,
     valorBase,
     descuentoAplicado,
@@ -535,7 +524,6 @@ export function useAsignarViviendaV2({
     valorEscrituraPublica,
     notas,
     fechaNegociacion,
-    router,
   ])
 
   // Limpiar errorApi al modificar campos
