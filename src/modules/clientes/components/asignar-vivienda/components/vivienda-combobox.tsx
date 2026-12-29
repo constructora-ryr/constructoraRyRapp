@@ -3,7 +3,6 @@
  *
  * ✅ Búsqueda inteligente: "A3" → Manzana A - Casa 3
  * ✅ Filtrado por manzana o número
- * ✅ Glassmorphism premium
  * ✅ Teclado accesible (Arrow keys, Enter, Escape)
  */
 
@@ -14,7 +13,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, Home, Search, X } from 'lucide-react'
 
-import { pageStyles as s } from '@/modules/clientes/pages/asignar-vivienda/styles'
+import { cn } from '@/lib/utils'
+import {
+  CAMPO,
+  OPCION,
+} from '@/shared/components/accordion-wizard/accordion-wizard.styles'
 
 import type { ViviendaDetalle } from '../types'
 
@@ -155,19 +158,11 @@ export function ViviendaCombobox({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const inputClasses = error
-    ? s.input.error
-    : value
-      ? s.input.success
-      : s.input.base
-
   return (
     <div className='relative'>
       {/* Input de búsqueda */}
       <div className='relative'>
-        <div className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2'>
-          <Search className='h-4 w-4 text-gray-400' />
-        </div>
+        <Search className={CAMPO.icono} aria-hidden />
 
         <input
           ref={inputRef}
@@ -190,28 +185,35 @@ export function ViviendaCombobox({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={disabled}
-          className={`${inputClasses} pl-10 pr-20`}
+          className={cn(
+            CAMPO.control,
+            CAMPO.conIcono,
+            'pr-20',
+            error && CAMPO.controlError
+          )}
         />
 
-        <div className='absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1'>
+        <div className='absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1'>
           {value && !disabled && (
             <button
               onClick={handleClear}
-              className='rounded-lg p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800'
+              aria-label='Quitar la casa elegida'
+              className='rounded-lg p-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800'
               type='button'
             >
-              <X className='h-4 w-4 text-gray-400' />
+              <X className='h-4 w-4 text-slate-500 dark:text-slate-400' />
             </button>
           )}
 
           <button
             onClick={() => setIsOpen(!isOpen)}
+            aria-label='Ver las casas'
             disabled={disabled}
-            className='rounded-lg p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800'
+            className='rounded-lg p-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800'
             type='button'
           >
             <ChevronDown
-              className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+              className={`h-4 w-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
             />
           </button>
         </div>
@@ -226,13 +228,13 @@ export function ViviendaCombobox({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.15 }}
-            className='absolute z-50 mt-2 w-full overflow-hidden rounded-xl border-2 border-gray-200 bg-white shadow-2xl shadow-cyan-500/10 backdrop-blur-xl dark:border-gray-700 dark:bg-gray-800'
+            className='absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-600 dark:bg-slate-800'
           >
             {filteredViviendas.length > 0 ? (
               <>
                 {/* Contador de resultados */}
-                <div className='border-b border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-900'>
-                  <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <div className='border-b border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900'>
+                  <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                     {filteredViviendas.length} vivienda
                     {filteredViviendas.length !== 1 ? 's' : ''} disponible
                     {filteredViviendas.length !== 1 ? 's' : ''}
@@ -250,33 +252,27 @@ export function ViviendaCombobox({
                         onMouseEnter={() => setHighlightedIndex(index)}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left transition-all ${
                           isHighlighted
-                            ? 'bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/40 dark:to-blue-900/40'
-                            : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                            ? 'bg-slate-100 dark:bg-slate-700'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-700/50'
                         }`}
                       >
                         <div className='flex items-center gap-3'>
-                          <div
-                            className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                              isSelected
-                                ? 'bg-gradient-to-br from-cyan-500 to-blue-500 shadow-lg shadow-cyan-500/30'
-                                : 'bg-gray-100 dark:bg-gray-800'
-                            }`}
+                          <span
+                            className={
+                              isSelected ? OPCION.iconoElegido : OPCION.icono
+                            }
                           >
-                            <Home
-                              className={`h-4 w-4 ${
-                                isSelected ? 'text-white' : 'text-gray-400'
-                              }`}
-                            />
-                          </div>
+                            <Home className='h-4 w-4' aria-hidden />
+                          </span>
 
                           <div>
-                            <p className='text-sm font-semibold text-gray-900 dark:text-white'>
+                            <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                               {vivienda.manzana_nombre
                                 ? `Manzana ${vivienda.manzana_nombre}`
                                 : 'Sin manzana'}{' '}
                               - Casa {vivienda.numero}
                             </p>
-                            <p className='text-xs text-gray-500 dark:text-gray-400'>
+                            <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                               $
                               {vivienda.valor_total?.toLocaleString('es-CO') ||
                                 '0'}
@@ -285,7 +281,7 @@ export function ViviendaCombobox({
                         </div>
 
                         {isSelected && (
-                          <Check className='h-5 w-5 flex-shrink-0 text-cyan-600 dark:text-cyan-400' />
+                          <Check className='h-5 w-5 flex-shrink-0 text-slate-900 dark:text-white' />
                         )}
                       </button>
                     )
@@ -294,14 +290,14 @@ export function ViviendaCombobox({
               </>
             ) : (
               <div className='p-6 text-center'>
-                <Home className='mx-auto mb-2 h-12 w-12 text-gray-300 dark:text-gray-600' />
-                <p className='text-sm font-medium text-gray-600 dark:text-gray-400'>
+                <Home className='mx-auto mb-2 h-12 w-12 text-slate-300 dark:text-slate-600' />
+                <p className='text-sm font-medium text-slate-600 dark:text-slate-400'>
                   {searchTerm
                     ? 'No se encontraron viviendas'
                     : 'No hay viviendas disponibles'}
                 </p>
                 {searchTerm && (
-                  <p className='mt-1 text-xs text-gray-500 dark:text-gray-500'>
+                  <p className='mt-1 text-[13px] text-slate-500 dark:text-slate-500'>
                     Intenta con otro término de búsqueda
                   </p>
                 )}

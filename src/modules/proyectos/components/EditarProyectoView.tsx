@@ -71,7 +71,7 @@ export function EditarProyectoView({
   if (!canEdit) {
     return (
       <div className='flex min-h-screen items-center justify-center'>
-        <p className='text-gray-500 dark:text-gray-400'>
+        <p className='text-slate-600 dark:text-slate-400'>
           No tienes permisos para editar proyectos.
         </p>
       </div>
@@ -99,7 +99,7 @@ export function EditarProyectoView({
           </p>
           <Link
             href='/proyectos'
-            className='text-sm text-green-600 hover:underline'
+            className='text-sm font-semibold text-[#c62828] hover:underline dark:text-red-400'
           >
             Volver al listado
           </Link>
@@ -110,23 +110,22 @@ export function EditarProyectoView({
 
   return (
     <AccordionWizardLayout
-      moduleName='proyectos'
       breadcrumbs={[
         { label: 'Proyectos', href: '/proyectos' },
         { label: proyectoNombre || 'Proyecto' },
         { label: 'Editar' },
       ]}
       isSubmitting={isSubmitting}
-      submitLoadingLabel='Actualizando Proyecto...'
+      submitLoadingLabel='Actualizando proyecto…'
     >
       {/* Hero Header */}
       <AccordionWizardHero
         icon={Edit3}
-        title='Editar Proyecto'
+        title='Editar proyecto'
         subtitle={`Actualiza la información del proyecto${proyectoNombre ? ` "${proyectoNombre}"` : ''}.`}
-        moduleName='proyectos'
         estimatedTime='~3 minutos'
         totalSteps={PASOS_PROYECTO_EDICION.length}
+        currentStep={pasoActual}
       />
 
       {/* Paso 1: Información General */}
@@ -137,9 +136,6 @@ export function EditarProyectoView({
         description={pasos[0].description}
         icon={pasos[0].icon}
         fieldCount={{ required: 5, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_PROYECTO_EDICION.length}
-        moduleName='proyectos'
         summaryItems={summaryPaso1}
         onEdit={() => irAPaso(1)}
         changeCount={cambiosPorPaso.paso1}
@@ -151,12 +147,9 @@ export function EditarProyectoView({
           setValue={setValue}
         />
         <AccordionWizardNavigation
-          currentStep={1}
-          totalSteps={PASOS_PROYECTO_EDICION.length}
           isFirst
           isLast={false}
           isValidating={pasoActual === 1 && isValidating}
-          moduleName='proyectos'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -170,9 +163,6 @@ export function EditarProyectoView({
         description={pasos[1].description}
         icon={pasos[1].icon}
         fieldCount={{ required: 1, optional: 2 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_PROYECTO_EDICION.length}
-        moduleName='proyectos'
         summaryItems={summaryPaso2}
         onEdit={() => irAPaso(2)}
         changeCount={cambiosPorPaso.paso2}
@@ -183,12 +173,9 @@ export function EditarProyectoView({
           estadoLabels={estadoLabels}
         />
         <AccordionWizardNavigation
-          currentStep={2}
-          totalSteps={PASOS_PROYECTO_EDICION.length}
           isFirst={false}
           isLast={false}
           isValidating={pasoActual === 2 && isValidating}
-          moduleName='proyectos'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -202,9 +189,6 @@ export function EditarProyectoView({
         description={pasos[2].description}
         icon={pasos[2].icon}
         fieldCount={{ required: 1, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_PROYECTO_EDICION.length}
-        moduleName='proyectos'
         summaryItems={summaryPaso3}
         onEdit={() => irAPaso(3)}
         changeCount={cambiosPorPaso.paso3}
@@ -221,14 +205,11 @@ export function EditarProyectoView({
           canAgregar={canAgregarManzana}
         />
         <AccordionWizardNavigation
-          currentStep={3}
-          totalSteps={PASOS_PROYECTO_EDICION.length}
           isFirst={false}
           isLast
           isSubmitting={isSubmitting}
           isValidating={pasoActual === 3 && isValidating}
-          moduleName='proyectos'
-          submitLabel='Actualizar Proyecto'
+          submitLabel='Actualizar proyecto'
           disableSubmit={!hayCambios}
           disableSubmitMessage='Realiza cambios en el proyecto para habilitar la actualización.'
           onBack={irAtras}
@@ -251,7 +232,6 @@ export function EditarProyectoView({
       {/* Animación de éxito (cubre el formulario tras guardar) */}
       <AccordionWizardSuccess
         isVisible={showSuccess}
-        moduleName='proyectos'
         title='¡Proyecto actualizado!'
         subtitle='Redirigiendo al listado de proyectos...'
       />

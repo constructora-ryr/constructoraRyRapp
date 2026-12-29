@@ -28,11 +28,8 @@ export function PasoNotas<T extends ClienteAccordionFormValues>({
         label='Notas sobre el cliente (opcional)'
         rows={4}
         maxLength={500}
-        moduleName='clientes'
+        ayuda={`${notas.length}/500 caracteres`}
       />
-      <p className='mt-1 text-right text-[11px] text-gray-400'>
-        {notas.length}/500
-      </p>
     </div>
   )
 }

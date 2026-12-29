@@ -10,6 +10,8 @@ import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { AlertCircle } from 'lucide-react'
 
+import { CAMPO } from '@/shared/components/accordion-wizard'
+
 export function ErrorCampo({ mensaje }: { mensaje?: string }) {
   if (!mensaje) return null
   return (
@@ -17,9 +19,9 @@ export function ErrorCampo({ mensaje }: { mensaje?: string }) {
       role='alert'
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      className='mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400'
+      className={CAMPO.error}
     >
-      <AlertCircle className='h-3.5 w-3.5 flex-shrink-0' />
+      <AlertCircle className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
       {mensaje}
     </motion.p>
   )
@@ -38,13 +40,10 @@ export function EtiquetaCampo({
   extra?: ReactNode
 }) {
   return (
-    <div className='mb-1.5 flex items-center justify-between gap-2'>
-      <label
-        htmlFor={htmlFor}
-        className='text-xs font-semibold text-gray-700 dark:text-gray-300'
-      >
+    <div className='flex flex-wrap items-baseline justify-between gap-x-3'>
+      <label htmlFor={htmlFor} className={CAMPO.etiqueta}>
         {children}
-        {requerido ? <span className='ml-0.5 text-red-500'>*</span> : null}
+        {requerido ? <span className={CAMPO.obligatorio}>*</span> : null}
       </label>
       {extra}
     </div>

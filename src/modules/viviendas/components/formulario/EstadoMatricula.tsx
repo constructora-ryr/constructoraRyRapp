@@ -12,21 +12,21 @@ export function EstadoMatricula({ estado }: { estado: Estado }) {
   switch (estado.estado) {
     case 'verificando':
       return (
-        <span className='flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400'>
+        <span className='mb-1.5 flex items-center gap-1 text-[13px] text-slate-600 dark:text-slate-400'>
           <Loader2 className='h-3.5 w-3.5 animate-spin' />
           Verificando…
         </span>
       )
     case 'libre':
       return (
-        <span className='flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400'>
+        <span className='mb-1.5 flex items-center gap-1 text-[13px] font-medium text-emerald-700 dark:text-emerald-400'>
           <CheckCircle2 className='h-3.5 w-3.5' />
           Disponible
         </span>
       )
     case 'duplicada':
       return (
-        <span className='flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400'>
+        <span className='mb-1.5 flex items-center gap-1 text-[13px] font-medium text-red-700 dark:text-red-400'>
           <XCircle className='h-3.5 w-3.5' />
           Ya registrada en Mz. {estado.manzana} casa {estado.numero}
         </span>

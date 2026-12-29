@@ -26,11 +26,10 @@ export function PasoEstadoFechas({
   estadoLabels,
 }: PasoEstadoFechasProps) {
   return (
-    <div className='space-y-4 pt-4'>
+    <div className='space-y-4'>
       <motion.div {...fieldStaggerAnim(0)}>
         <AccordionWizardSelect
           label='Estado del proyecto'
-          moduleName='proyectos'
           required
           error={errors.estado?.message as string}
           {...register('estado')}
@@ -46,9 +45,8 @@ export function PasoEstadoFechas({
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
         <motion.div {...fieldStaggerAnim(1)}>
           <AccordionWizardField
-            label='Fecha de inicio'
+            label='Fecha de inicio (opcional)'
             type='date'
-            moduleName='proyectos'
             error={errors.fechaInicio?.message as string}
             {...register('fechaInicio')}
           />
@@ -56,9 +54,8 @@ export function PasoEstadoFechas({
 
         <motion.div {...fieldStaggerAnim(2)}>
           <AccordionWizardField
-            label='Fecha fin estimada'
+            label='Fecha fin estimada (opcional)'
             type='date'
-            moduleName='proyectos'
             error={errors.fechaFinEstimada?.message as string}
             {...register('fechaFinEstimada')}
           />

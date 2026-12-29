@@ -50,7 +50,7 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
   if (!canCreate) {
     return (
       <div className='flex min-h-screen items-center justify-center'>
-        <p className='text-gray-500 dark:text-gray-400'>
+        <p className='text-slate-600 dark:text-slate-400'>
           No tienes permisos para crear proyectos.
         </p>
       </div>
@@ -59,22 +59,21 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
 
   return (
     <AccordionWizardLayout
-      moduleName='proyectos'
       breadcrumbs={[
         { label: 'Proyectos', href: '/proyectos' },
-        { label: 'Nuevo Proyecto' },
+        { label: 'Nuevo proyecto' },
       ]}
       isSubmitting={isSubmitting}
-      submitLoadingLabel='Creando Proyecto...'
+      submitLoadingLabel='Creando proyecto…'
     >
       {/* Hero Header */}
       <AccordionWizardHero
         icon={FolderPlus}
-        title='Nuevo Proyecto'
+        title='Nuevo proyecto'
         subtitle='Define la información general del proyecto de construcción, su estado y la distribución de manzanas.'
-        moduleName='proyectos'
         estimatedTime='~3 minutos'
         totalSteps={PASOS_PROYECTO.length}
+        currentStep={pasoActual}
       />
 
       {/* Paso 1: Información General */}
@@ -85,9 +84,6 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
         description={pasos[0].description}
         icon={pasos[0].icon}
         fieldCount={{ required: 5, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_PROYECTO.length}
-        moduleName='proyectos'
         summaryItems={summaryPaso1}
         onEdit={() => irAPaso(1)}
       >
@@ -98,12 +94,9 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
           setValue={setValue}
         />
         <AccordionWizardNavigation
-          currentStep={1}
-          totalSteps={PASOS_PROYECTO.length}
           isFirst
           isLast={false}
           isValidating={pasoActual === 1 && isValidating}
-          moduleName='proyectos'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -117,9 +110,6 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
         description={pasos[1].description}
         icon={pasos[1].icon}
         fieldCount={{ required: 1, optional: 2 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_PROYECTO.length}
-        moduleName='proyectos'
         summaryItems={summaryPaso2}
         onEdit={() => irAPaso(2)}
       >
@@ -129,12 +119,9 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
           estadoLabels={estadoLabels}
         />
         <AccordionWizardNavigation
-          currentStep={2}
-          totalSteps={PASOS_PROYECTO.length}
           isFirst={false}
           isLast={false}
           isValidating={pasoActual === 2 && isValidating}
-          moduleName='proyectos'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -148,9 +135,6 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
         description={pasos[2].description}
         icon={pasos[2].icon}
         fieldCount={{ required: 1, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_PROYECTO.length}
-        moduleName='proyectos'
         summaryItems={summaryPaso3}
         onEdit={() => irAPaso(3)}
       >
@@ -166,14 +150,11 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
           canAgregar={canAgregarManzana}
         />
         <AccordionWizardNavigation
-          currentStep={3}
-          totalSteps={PASOS_PROYECTO.length}
           isFirst={false}
           isLast
           isSubmitting={isSubmitting}
           isValidating={pasoActual === 3 && isValidating}
-          moduleName='proyectos'
-          submitLabel='Crear Proyecto'
+          submitLabel='Crear proyecto'
           onBack={irAtras}
           onNext={irSiguiente}
           onSubmit={handleSubmit}
@@ -183,7 +164,6 @@ export function NuevoProyectoView({ canCreate }: NuevoProyectoViewProps) {
       {/* Success celebration */}
       <AccordionWizardSuccess
         isVisible={showSuccess}
-        moduleName='proyectos'
         title='¡Proyecto creado!'
         subtitle='Redirigiendo al listado de proyectos...'
       />

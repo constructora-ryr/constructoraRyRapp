@@ -45,6 +45,8 @@ export function NuevaViviendaAccordionView() {
   const seccion = (paso: number, contenido: ReactNode) => {
     const info = PASOS_VIVIENDA[paso - 1]
     const ultimo = paso === TOTAL
+    // En el resumen ya se ve (y se edita) cada paso: no se repiten arriba
+    if (!ultimo && v.pasoActual === TOTAL) return null
     return (
       <AccordionWizardSection
         key={paso}
@@ -54,21 +56,15 @@ export function NuevaViviendaAccordionView() {
         description={info.description}
         icon={info.icon}
         fieldCount={CAMPOS[paso]}
-        currentStep={v.pasoActual}
-        totalSteps={TOTAL}
-        moduleName='viviendas'
         summaryItems={v.resumenes[paso] ?? []}
         onEdit={() => v.irAPaso(paso)}
       >
         {contenido}
         <AccordionWizardNavigation
-          currentStep={paso}
-          totalSteps={TOTAL}
           isFirst={paso === 1}
           isLast={ultimo}
           isSubmitting={ultimo && v.isSubmitting}
           isValidating={v.pasoActual === paso && v.isValidating}
-          moduleName='viviendas'
           submitLabel={ultimo ? 'Crear vivienda' : undefined}
           onBack={v.irAtras}
           onNext={v.irSiguiente}
@@ -80,7 +76,6 @@ export function NuevaViviendaAccordionView() {
 
   return (
     <AccordionWizardLayout
-      moduleName='viviendas'
       breadcrumbs={[
         { label: 'Viviendas', href: '/viviendas' },
         { label: 'Nueva vivienda' },
@@ -92,7 +87,6 @@ export function NuevaViviendaAccordionView() {
         icon={HousePlus}
         title='Nueva vivienda'
         subtitle='Registra una casa de un proyecto: ubicación, linderos, datos legales y valor.'
-        moduleName='viviendas'
         estimatedTime='~3 minutos'
         totalSteps={TOTAL}
         currentStep={v.pasoActual}
@@ -128,7 +122,6 @@ export function NuevaViviendaAccordionView() {
 
       <AccordionWizardSuccess
         isVisible={v.showSuccess}
-        moduleName='viviendas'
         title='¡Vivienda creada!'
         subtitle='Volviendo al listado de viviendas…'
       />

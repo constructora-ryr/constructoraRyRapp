@@ -56,14 +56,14 @@ export const FIELDS_PASO_2 = [
 export const PASOS_PROYECTO_EDICION: WizardStepConfig[] = [
   {
     id: 1,
-    title: 'Información General',
+    title: 'Información general',
     description:
       'Modifica el nombre, departamento, ciudad, dirección y descripción del proyecto.',
     icon: Building2,
   },
   {
     id: 2,
-    title: 'Estado y Fechas',
+    title: 'Estado y fechas',
     description:
       'Actualiza el estado actual del proyecto y las fechas de inicio y fin estimada.',
     icon: CalendarDays,

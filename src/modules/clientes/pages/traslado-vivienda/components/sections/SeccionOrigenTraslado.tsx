@@ -9,7 +9,6 @@
 
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowRightLeft,
   Banknote,
   Building2,
@@ -17,8 +16,6 @@ import {
   DollarSign,
   Home,
   Lock,
-  MapPin,
-  User,
 } from 'lucide-react'
 
 import { formatCurrency } from '@/lib/utils/format.utils'
@@ -71,7 +68,7 @@ export function SeccionOrigenTraslado({
   if (!neg) {
     return (
       <div className={s.alert.error}>
-        <AlertCircle className={`${s.alert.icon} text-red-500`} />
+        <AlertCircle className={s.alert.icon} />
         <div className={s.alert.content}>
           <p className={s.alert.title}>Error</p>
           <p className={s.alert.message}>
@@ -80,9 +77,7 @@ export function SeccionOrigenTraslado({
           {validacion.errores.length > 0 ? (
             <ul className='mt-1 list-inside list-disc space-y-0.5'>
               {validacion.errores.map((err, i) => (
-                <li key={i} className='text-xs text-red-700 dark:text-red-300'>
-                  {err}
-                </li>
+                <li key={i}>{err}</li>
               ))}
             </ul>
           ) : null}
@@ -100,16 +95,12 @@ export function SeccionOrigenTraslado({
       {/* Errores de validación */}
       {!validacion.valido && validacion.errores.length > 0 ? (
         <div className={s.alert.error}>
-          <AlertCircle className={`${s.alert.icon} text-red-500`} />
+          <AlertCircle className={s.alert.icon} />
           <div className={s.alert.content}>
-            <p className={`${s.alert.title} text-red-800 dark:text-red-200`}>
-              No se puede trasladar
-            </p>
+            <p className={s.alert.title}>No se puede trasladar</p>
             <ul className='mt-1 list-inside list-disc space-y-0.5'>
               {validacion.errores.map((err, i) => (
-                <li key={i} className='text-xs text-red-700 dark:text-red-300'>
-                  {err}
-                </li>
+                <li key={i}>{err}</li>
               ))}
             </ul>
           </div>
@@ -117,42 +108,45 @@ export function SeccionOrigenTraslado({
       ) : null}
 
       {/* Resumen de negociación actual */}
-      <div className='rounded-xl border-2 border-cyan-200 bg-cyan-50/50 p-4 dark:border-cyan-800 dark:bg-cyan-950/30'>
-        <h3 className='mb-3 flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white'>
-          <Home className='h-4 w-4 text-cyan-600 dark:text-cyan-400' />
-          Vivienda Actual
+      <div className='rounded-lg bg-slate-100 p-4 dark:bg-slate-700/50'>
+        <h3 className='mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white'>
+          <Home
+            className='h-4 w-4 text-slate-500 dark:text-slate-400'
+            aria-hidden
+          />
+          Vivienda actual
         </h3>
 
-        <div className='grid grid-cols-2 gap-3'>
+        <div className='grid grid-cols-1 gap-3 min-[400px]:grid-cols-2'>
           <div className='space-y-0.5'>
-            <p className='text-xs font-semibold text-gray-500 dark:text-gray-400'>
+            <p className='text-[13px] text-slate-600 dark:text-slate-400'>
               Vivienda
             </p>
-            <p className='text-sm font-bold text-gray-900 dark:text-white'>
+            <p className='text-sm font-semibold text-slate-900 dark:text-white'>
               {manzana?.nombre as string} · Casa {vivienda?.numero as string}
             </p>
           </div>
           <div className='space-y-0.5'>
-            <p className='text-xs font-semibold text-gray-500 dark:text-gray-400'>
+            <p className='text-[13px] text-slate-600 dark:text-slate-400'>
               Proyecto
             </p>
-            <p className='text-sm font-bold text-gray-900 dark:text-white'>
+            <p className='text-sm font-semibold text-slate-900 dark:text-white'>
               {proyecto?.nombre as string}
             </p>
           </div>
           <div className='space-y-0.5'>
-            <p className='text-xs font-semibold text-gray-500 dark:text-gray-400'>
+            <p className='text-[13px] text-slate-600 dark:text-slate-400'>
               Valor negociado
             </p>
-            <p className='text-sm font-bold text-gray-900 dark:text-white'>
+            <p className='text-sm font-semibold text-slate-900 dark:text-white'>
               {formatCurrency((neg.valor_total_pagar as number) ?? 0)}
             </p>
           </div>
           <div className='space-y-0.5'>
-            <p className='text-xs font-semibold text-gray-500 dark:text-gray-400'>
+            <p className='text-[13px] text-slate-600 dark:text-slate-400'>
               Total abonado
             </p>
-            <p className='text-sm font-bold text-emerald-600 dark:text-emerald-400'>
+            <p className='text-sm font-semibold text-slate-900 dark:text-white'>
               {formatCurrency((neg.total_abonado as number) ?? 0)}
             </p>
           </div>
@@ -161,9 +155,12 @@ export function SeccionOrigenTraslado({
 
       {/* Fuentes activas */}
       <div className='space-y-2'>
-        <h3 className='flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white'>
-          <Banknote className='h-4 w-4 text-cyan-600 dark:text-cyan-400' />
-          Fuentes de Pago Actuales
+        <h3 className='flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white'>
+          <Banknote
+            className='h-4 w-4 text-slate-500 dark:text-slate-400'
+            aria-hidden
+          />
+          Fuentes de pago actuales
         </h3>
 
         {validacion.fuentesConAbonos.map(fuente => {
@@ -175,38 +172,32 @@ export function SeccionOrigenTraslado({
           return (
             <div
               key={fuente.id}
-              className={`rounded-lg border p-3 ${
-                fuente.bloquea_traslado
-                  ? 'border-red-300 bg-red-50/50 dark:border-red-800 dark:bg-red-950/20'
-                  : esObligatoria
-                    ? 'border-amber-300 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/20'
-                    : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800'
-              }`}
+              className='rounded-lg p-3 ring-1 ring-slate-200 dark:ring-slate-700'
             >
-              <div className='flex items-center justify-between'>
-                <div className='flex items-center gap-2'>
+              <div className='flex items-start justify-between gap-3'>
+                <div className='flex min-w-0 flex-wrap items-center gap-x-2'>
                   {fuente.es_externa ? (
-                    <Building2 className='h-4 w-4 text-blue-500' />
+                    <Building2 className='h-4 w-4 text-slate-500' />
                   ) : (
-                    <DollarSign className='h-4 w-4 text-emerald-500' />
+                    <DollarSign className='h-4 w-4 text-slate-500' />
                   )}
-                  <span className='text-sm font-semibold text-gray-900 dark:text-white'>
+                  <span className='text-sm font-semibold text-slate-900 dark:text-white'>
                     {fuente.tipo}
                   </span>
                   {fuente.entidad ? (
-                    <span className='text-xs text-gray-500 dark:text-gray-400'>
+                    <span className='text-[13px] text-slate-600 dark:text-slate-400'>
                       ({fuente.entidad})
                     </span>
                   ) : null}
                 </div>
-                <span className='text-sm font-bold text-gray-900 dark:text-white'>
+                <span className='text-sm font-semibold text-slate-900 dark:text-white'>
                   {formatCurrency(fuente.monto_aprobado)}
                 </span>
               </div>
 
               {tieneAbonos ? (
-                <div className='mt-2 flex items-center gap-3 text-xs'>
-                  <span className='text-gray-500 dark:text-gray-400'>
+                <div className='mt-2 flex items-center gap-3 text-[13px]'>
+                  <span className='text-slate-600 dark:text-slate-400'>
                     Recibido: {formatCurrency(fuente.monto_recibido)} (
                     {fuente.abonos_count} abonos)
                   </span>
@@ -216,20 +207,20 @@ export function SeccionOrigenTraslado({
               {/* Badge de estado */}
               <div className='mt-2'>
                 {fuente.bloquea_traslado ? (
-                  <span className='inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-900/50 dark:text-red-300'>
-                    <Lock className='h-3 w-3' />
+                  <span className='inline-flex items-start gap-1.5 text-[13px] font-medium leading-snug text-red-700 dark:text-red-400'>
+                    <Lock className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />
                     Bloquea traslado (desembolso externo)
                   </span>
                 ) : esObligatoria ? (
-                  <span className='inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'>
-                    <ArrowRightLeft className='h-3 w-3' />
-                    Se trasladará obligatoriamente (mín{' '}
+                  <span className='inline-flex items-start gap-1.5 text-[13px] font-medium leading-snug text-amber-800 dark:text-amber-300'>
+                    <ArrowRightLeft className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />
+                    Se trasladará obligatoriamente (mínimo{' '}
                     {formatCurrency(fuente.monto_recibido)})
                   </span>
                 ) : !tieneAbonos ? (
-                  <span className='inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/50 dark:text-green-300'>
-                    <CheckCircle2 className='h-3 w-3' />
-                    Sin desembolso — permite traslado
+                  <span className='inline-flex items-start gap-1.5 text-[13px] font-medium leading-snug text-emerald-700 dark:text-emerald-400'>
+                    <CheckCircle2 className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />
+                    Sin desembolsos: se puede trasladar
                   </span>
                 ) : null}
               </div>
@@ -240,53 +231,33 @@ export function SeccionOrigenTraslado({
 
       {/* Formulario de motivo y autorización */}
       {validacion.valido ? (
-        <div className='space-y-3 rounded-xl border-2 border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800'>
-          <h3 className='flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white'>
-            <AlertTriangle className='h-4 w-4 text-amber-500' />
-            Datos del Traslado
+        <div className='space-y-4 border-t border-slate-200 pt-4 dark:border-slate-700/60'>
+          <h3 className='text-sm font-semibold text-slate-900 dark:text-white'>
+            Datos del traslado
           </h3>
 
           {/* Motivo */}
-          <div className='space-y-1'>
+          <div>
             <label className={s.label.base}>
-              <MapPin className='h-3.5 w-3.5' />
               Motivo del traslado <span className={s.label.required}>*</span>
             </label>
             <textarea
               value={motivo}
               onChange={e => setMotivo(e.target.value)}
-              placeholder='Describe el motivo del traslado de vivienda (mín. 20 caracteres)...'
+              placeholder='Por qué cambia de vivienda'
               rows={3}
               className={`${
-                errorMotivo
-                  ? s.input.error
-                  : motivo.length >= 20
-                    ? s.input.success
-                    : s.input.base
-              } resize-none`}
+                errorMotivo ? s.input.error : s.input.base
+              } block resize-y`}
             />
-            <div className='flex items-center justify-between'>
-              <span
-                className={`text-xs ${
-                  errorMotivo ? 'font-semibold text-red-500' : 'text-gray-400'
-                }`}
-              >
-                {errorMotivo ?? `${motivo.length}/20 caracteres mínimo`}
-              </span>
-              <span
-                className={`text-xs tabular-nums ${
-                  motivo.length >= 20 ? 'text-emerald-500' : 'text-gray-400'
-                }`}
-              >
-                {motivo.length} / 20
-              </span>
-            </div>
+            <p className={errorMotivo ? s.field.error : s.field.hint}>
+              {errorMotivo ?? `${motivo.length} de mínimo 20 caracteres`}
+            </p>
           </div>
 
           {/* Autorizado por */}
-          <div className='space-y-1'>
+          <div>
             <label className={s.label.base}>
-              <User className='h-3.5 w-3.5' />
               Autorizado por <span className={s.label.required}>*</span>
             </label>
             <input
@@ -294,18 +265,10 @@ export function SeccionOrigenTraslado({
               value={autorizadoPor}
               onChange={e => setAutorizadoPor(e.target.value)}
               placeholder='Nombre de quien autorizó el traslado'
-              className={
-                errorAutorizadoPor
-                  ? s.input.error
-                  : autorizadoPor.length >= 3
-                    ? s.input.success
-                    : s.input.base
-              }
+              className={errorAutorizadoPor ? s.input.error : s.input.base}
             />
             {errorAutorizadoPor ? (
-              <p className='text-xs font-semibold text-red-500'>
-                {errorAutorizadoPor}
-              </p>
+              <p className={s.field.error}>{errorAutorizadoPor}</p>
             ) : null}
           </div>
         </div>

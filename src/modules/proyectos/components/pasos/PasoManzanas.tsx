@@ -1,15 +1,19 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Home, Lock, Plus, Trash2 } from 'lucide-react'
+import { Lock, Plus, Trash2 } from 'lucide-react'
 import type {
   FieldArrayWithId,
   FieldErrors,
   UseFormRegister,
 } from 'react-hook-form'
 
+import { cn } from '@/lib/utils'
 import {
+  AVISO,
   AccordionWizardField,
+  BOTONES,
+  CAMPO,
   fieldStaggerAnim,
 } from '@/shared/components/accordion-wizard'
 
@@ -61,29 +65,17 @@ export function PasoManzanas({
     | undefined
 
   return (
-    <div className='space-y-4 pt-4'>
-      {/* Resumen rápido */}
-      <motion.div
-        {...fieldStaggerAnim(0)}
-        className='flex items-center gap-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 dark:border-green-800 dark:bg-green-950/20'
-      >
-        <div className='flex items-center gap-2 text-sm'>
-          <span className='font-semibold text-green-700 dark:text-green-300'>
-            {totalManzanas}
-          </span>
-          <span className='text-green-600 dark:text-green-400'>manzana(s)</span>
-        </div>
-        <div className='h-4 w-px bg-green-300 dark:bg-green-700' />
-        <div className='flex items-center gap-2 text-sm'>
-          <Home className='h-3.5 w-3.5 text-green-500' />
-          <span className='font-semibold text-green-700 dark:text-green-300'>
-            {totalViviendas}
-          </span>
-          <span className='text-green-600 dark:text-green-400'>
-            vivienda(s) total
-          </span>
-        </div>
-      </motion.div>
+    <div className='space-y-4'>
+      <p className='text-sm text-slate-700 dark:text-slate-300'>
+        <strong className='font-semibold tabular-nums text-slate-900 dark:text-white'>
+          {totalManzanas}
+        </strong>{' '}
+        {totalManzanas === 1 ? 'manzana' : 'manzanas'} ·{' '}
+        <strong className='font-semibold tabular-nums text-slate-900 dark:text-white'>
+          {totalViviendas}
+        </strong>{' '}
+        {totalViviendas === 1 ? 'vivienda' : 'viviendas'} en total
+      </p>
 
       {/* Manzanas existentes */}
       <div className='space-y-3'>
@@ -96,29 +88,19 @@ export function PasoManzanas({
             <motion.div
               key={field.id}
               {...fieldStaggerAnim(index + 1)}
-              className={`flex items-start gap-3 rounded-xl border p-4 ${
-                estaBloqueada
-                  ? 'border-amber-200 bg-amber-50/50 dark:border-amber-800/50 dark:bg-amber-950/10'
-                  : 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/50'
-              }`}
+              className='flex items-start gap-2 rounded-lg p-3 ring-1 ring-slate-200 dark:ring-slate-700 sm:gap-3 sm:p-4'
             >
-              <div className='flex-1 space-y-3'>
+              <div className='min-w-0 flex-1 space-y-3'>
                 <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                   <AccordionWizardField
-                    label={`Manzana ${index + 1} - Nombre`}
-                    moduleName='proyectos'
+                    label={`Nombre de la manzana ${index + 1}`}
                     required
                     error={manzanasErrors?.[index]?.nombre?.message}
                     {...register(`manzanas.${index}.nombre`)}
                   />
                   <AccordionWizardField
-                    label={
-                      viviendasCreadas > 0
-                        ? `Cantidad de viviendas (mín. ${viviendasCreadas} creada${viviendasCreadas !== 1 ? 's' : ''})`
-                        : 'Cantidad de viviendas'
-                    }
+                    label='Cantidad de viviendas'
                     type='number'
-                    moduleName='proyectos'
                     required
                     error={manzanasErrors?.[index]?.totalViviendas?.message}
                     {...register(`manzanas.${index}.totalViviendas`, {
@@ -127,48 +109,27 @@ export function PasoManzanas({
                   />
                 </div>
 
-                {/* Badge: viviendas ya creadas en esta manzana */}
-                {viviendasCreadas > 0 ? (
-                  <div className='flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400'>
-                    <Home className='h-3 w-3 flex-shrink-0' />
+                {viviendasCreadas > 0 || estaBloqueada ? (
+                  <p className={AVISO.gris}>
+                    <Lock className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
                     <span>
-                      {viviendasCreadas} vivienda
-                      {viviendasCreadas !== 1 ? 's' : ''} ya creada
-                      {viviendasCreadas !== 1 ? 's' : ''} — la cantidad no puede
-                      bajarse por debajo de este valor
+                      {viviendasCreadas > 0
+                        ? `Ya tiene ${viviendasCreadas} vivienda${viviendasCreadas !== 1 ? 's' : ''} creada${viviendasCreadas !== 1 ? 's' : ''}: la cantidad no puede ser menor. `
+                        : null}
+                      {estaBloqueada
+                        ? manzanaData.motivoBloqueado ||
+                          'No se puede eliminar porque tiene viviendas creadas.'
+                        : null}
                     </span>
-                  </div>
-                ) : null}
-
-                {/* Mensaje de bloqueo para eliminación */}
-                {estaBloqueada ? (
-                  <div className='flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/20 dark:text-amber-300'>
-                    <Lock className='h-3.5 w-3.5 flex-shrink-0' />
-                    <span>
-                      {manzanaData.motivoBloqueado ||
-                        'Esta manzana tiene viviendas creadas y no puede eliminarse.'}
-                    </span>
-                  </div>
+                  </p>
                 ) : null}
               </div>
 
-              {/* Botón eliminar o candado */}
-              {estaBloqueada ? (
-                <div
-                  className='mt-3 cursor-not-allowed rounded-lg p-2 text-amber-400 dark:text-amber-600'
-                  title={
-                    manzanaData.motivoBloqueado ||
-                    'No se puede eliminar: tiene viviendas creadas'
-                  }
-                  aria-label='Manzana bloqueada, no se puede eliminar'
-                >
-                  <Lock className='h-4 w-4' />
-                </div>
-              ) : fields.length > 1 ? (
+              {!estaBloqueada && fields.length > 1 ? (
                 <button
                   type='button'
                   onClick={() => onEliminar(index)}
-                  className='mt-3 rounded-lg p-2 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30'
+                  className='mt-6 flex h-11 w-10 flex-shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-[#c62828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] dark:text-slate-400 dark:hover:bg-red-500/10 dark:hover:text-red-400'
                   aria-label={`Eliminar manzana ${index + 1}`}
                 >
                   <Trash2 className='h-4 w-4' />
@@ -181,8 +142,7 @@ export function PasoManzanas({
 
       {/* Error global de manzanas */}
       {typeof manzanasErrors?.message === 'string' ? (
-        <p className='flex items-center gap-1 text-xs text-red-500 dark:text-red-400'>
-          <span className='inline-block h-1 w-1 rounded-full bg-red-500' />
+        <p role='alert' className={CAMPO.error}>
           {manzanasErrors.message}
         </p>
       ) : null}
@@ -193,17 +153,13 @@ export function PasoManzanas({
           type='button'
           onClick={onAgregar}
           disabled={!canAgregar}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3 text-sm font-medium transition-colors ${
-            canAgregar
-              ? 'border-green-300 text-green-600 hover:border-green-400 hover:bg-green-50 dark:border-green-700 dark:text-green-400 dark:hover:border-green-600 dark:hover:bg-green-950/20'
-              : 'cursor-not-allowed border-gray-200 text-gray-400 opacity-60 dark:border-gray-700 dark:text-gray-600'
-          }`}
+          className={cn(BOTONES.secundario, 'w-full')}
         >
           <Plus className='h-4 w-4' />
           Agregar manzana
         </button>
         {!canAgregar ? (
-          <p className='text-center text-xs text-gray-400 dark:text-gray-500'>
+          <p className='text-center text-[13px] text-slate-600 dark:text-slate-400'>
             Límite de 20 manzanas alcanzado
           </p>
         ) : null}

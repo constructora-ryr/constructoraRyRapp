@@ -121,14 +121,17 @@ export function SeccionDestinoFuentes({
   return (
     <div className='space-y-4'>
       {/* Selección de vivienda destino */}
-      <div className='space-y-3'>
-        <h3 className='flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white'>
-          <Home className='h-4 w-4 text-cyan-600 dark:text-cyan-400' />
-          Vivienda Destino
+      <div className='space-y-4'>
+        <h3 className='flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white'>
+          <Home
+            className='h-4 w-4 text-slate-500 dark:text-slate-400'
+            aria-hidden
+          />
+          Vivienda de destino
         </h3>
 
         {/* Proyecto */}
-        <div className='space-y-1'>
+        <div>
           <label className={s.label.base}>
             Proyecto <span className={s.label.required}>*</span>
           </label>
@@ -156,7 +159,7 @@ export function SeccionDestinoFuentes({
 
         {/* Vivienda Combobox */}
         {proyectoSeleccionado ? (
-          <div className='space-y-1'>
+          <div>
             <label className={s.label.base}>
               Vivienda <span className={s.label.required}>*</span>
             </label>
@@ -174,51 +177,51 @@ export function SeccionDestinoFuentes({
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className='rounded-xl border-2 border-cyan-200 bg-cyan-50/50 p-4 dark:border-cyan-800 dark:bg-cyan-950/30'
+            className='rounded-lg bg-slate-100 p-4 dark:bg-slate-700/50'
           >
             <div className='space-y-2'>
-              <p className='text-sm font-bold text-gray-900 dark:text-white'>
+              <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                 {viviendaDestinoSeleccionada.manzana_nombre} · Casa{' '}
                 {viviendaDestinoSeleccionada.numero}
               </p>
 
-              <div className='grid grid-cols-2 gap-2 text-xs'>
+              <div className='grid grid-cols-1 gap-2 text-[13px] min-[400px]:grid-cols-2'>
                 <div>
-                  <span className='text-gray-500 dark:text-gray-400'>
+                  <span className='text-slate-600 dark:text-slate-400'>
                     Valor base
                   </span>
-                  <p className='font-bold text-gray-900 dark:text-white'>
+                  <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                     {formatCurrency(valorBaseDestino)}
                   </p>
                 </div>
                 {gastosNotarialesDestino > 0 ? (
                   <div>
-                    <span className='text-gray-500 dark:text-gray-400'>
+                    <span className='text-slate-600 dark:text-slate-400'>
                       Gastos notariales
                     </span>
-                    <p className='font-bold text-gray-900 dark:text-white'>
+                    <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                       {formatCurrency(gastosNotarialesDestino)}
                     </p>
                   </div>
                 ) : null}
                 {recargoEsquineraDestino > 0 ? (
                   <div>
-                    <span className='text-gray-500 dark:text-gray-400'>
+                    <span className='text-slate-600 dark:text-slate-400'>
                       Recargo esquinera
                     </span>
-                    <p className='font-bold text-gray-900 dark:text-white'>
+                    <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                       {formatCurrency(recargoEsquineraDestino)}
                     </p>
                   </div>
                 ) : null}
               </div>
 
-              <div className='border-t border-cyan-200 pt-2 dark:border-cyan-700'>
+              <div className='border-t border-slate-300 pt-2 dark:border-slate-600'>
                 <div className='flex items-center justify-between'>
-                  <span className='text-xs font-semibold text-gray-700 dark:text-gray-300'>
-                    VALOR TOTAL
+                  <span className='text-sm font-semibold text-slate-900 dark:text-white'>
+                    Valor total
                   </span>
-                  <span className='text-lg font-bold text-cyan-700 dark:text-cyan-300'>
+                  <span className='font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums tracking-tight text-slate-900 dark:text-white'>
                     {formatCurrency(valorTotalDestino)}
                   </span>
                 </div>
@@ -226,21 +229,21 @@ export function SeccionDestinoFuentes({
 
               {/* Diferencia vs actual */}
               {valorOrigenTotal > 0 ? (
-                <div className='flex items-center gap-2 rounded-lg bg-white/80 p-2 dark:bg-gray-800/80'>
+                <div className='flex items-center gap-2'>
                   {diferenciaPrecio > 0 ? (
                     <TrendingUp className='h-4 w-4 text-amber-500' />
                   ) : diferenciaPrecio < 0 ? (
-                    <TrendingDown className='h-4 w-4 text-green-500' />
+                    <TrendingDown className='h-4 w-4 text-emerald-600' />
                   ) : (
-                    <ArrowRightLeft className='h-4 w-4 text-gray-400' />
+                    <ArrowRightLeft className='h-4 w-4 text-slate-400' />
                   )}
                   <span
-                    className={`text-xs font-semibold ${
+                    className={`text-[13px] font-semibold ${
                       diferenciaPrecio > 0
-                        ? 'text-amber-600 dark:text-amber-400'
+                        ? 'text-amber-800 dark:text-amber-300'
                         : diferenciaPrecio < 0
-                          ? 'text-green-600 dark:text-green-400'
-                          : 'text-gray-500'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     {diferenciaPrecio > 0
@@ -259,19 +262,12 @@ export function SeccionDestinoFuentes({
       {/* Banner fuentes obligatorias */}
       {fuentesObligatorias.length > 0 ? (
         <div className={s.alert.warning}>
-          <Lock className={`${s.alert.icon} text-amber-500`} />
+          <Lock className={s.alert.icon} />
           <div className={s.alert.content}>
-            <p
-              className={`${s.alert.title} text-amber-800 dark:text-amber-200`}
-            >
-              Fuentes con abonos (obligatorias)
-            </p>
+            <p className={s.alert.title}>Fuentes con abonos (obligatorias)</p>
             <ul className='mt-1 space-y-0.5'>
               {fuentesObligatorias.map(f => (
-                <li
-                  key={f.id}
-                  className='text-xs text-amber-700 dark:text-amber-300'
-                >
+                <li key={f.id}>
                   <strong>{f.tipo}</strong>: {f.abonos_count} abonos por{' '}
                   {formatCurrency(f.monto_recibido)} — monto mínimo:{' '}
                   {formatCurrency(f.monto_recibido)}

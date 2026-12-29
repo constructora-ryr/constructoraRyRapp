@@ -6,10 +6,10 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Building2, Calculator, CornerDownRight, Home } from 'lucide-react'
 
 import { formatCurrency } from '@/lib/utils/format.utils'
 import type { ViviendaDetalle } from '@/modules/clientes/components/asignar-vivienda/types'
+import { PlacaCasa } from '@/shared/components/list-page'
 
 function Fila({
   etiqueta,
@@ -22,12 +22,12 @@ function Fila({
 }) {
   return (
     <div className='flex items-center justify-between gap-3 text-sm'>
-      <span className='text-gray-600 dark:text-gray-300'>{etiqueta}</span>
+      <span className='text-slate-700 dark:text-slate-300'>{etiqueta}</span>
       <span
         className={
           tono === 'descuento'
-            ? 'font-semibold tabular-nums text-emerald-600 dark:text-emerald-400'
-            : 'font-semibold tabular-nums text-gray-900 dark:text-white'
+            ? 'font-medium tabular-nums text-emerald-700 dark:text-emerald-400'
+            : 'font-medium tabular-nums text-slate-900 dark:text-white'
         }
       >
         {valor}
@@ -57,32 +57,25 @@ export function TarjetaVivienda({
     <motion.div
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      className='overflow-hidden rounded-2xl border border-cyan-200 bg-white shadow-sm dark:border-cyan-500/30 dark:bg-gray-900'
+      className='rounded-lg bg-slate-100 p-4 dark:bg-slate-700/50'
     >
-      <div className='flex items-center gap-3 bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-3 text-white'>
-        <span className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30'>
-          <Home className='h-5 w-5' />
-        </span>
+      <div className='flex items-center gap-3'>
+        <PlacaCasa>
+          {vivienda.manzana_nombre ?? '?'}
+          {vivienda.numero}
+        </PlacaCasa>
         <div className='min-w-0'>
-          <p className='font-bold'>
+          <p className='text-sm font-semibold text-slate-900 dark:text-white'>
             Manzana {vivienda.manzana_nombre ?? '?'} · Casa {vivienda.numero}
           </p>
-          <p className='flex flex-wrap items-center gap-x-3 text-xs text-white/85'>
-            <span className='inline-flex items-center gap-1'>
-              <Building2 className='h-3 w-3' />
-              {proyecto}
-            </span>
-            {recargoEsquinera > 0 ? (
-              <span className='inline-flex items-center gap-1'>
-                <CornerDownRight className='h-3 w-3' />
-                Esquinera
-              </span>
-            ) : null}
+          <p className='break-words text-[13px] leading-snug text-slate-600 dark:text-slate-300'>
+            {proyecto}
+            {recargoEsquinera > 0 ? ' · Esquinera' : ''}
           </p>
         </div>
       </div>
 
-      <div className='space-y-1.5 px-4 py-3'>
+      <div className='mt-3 space-y-1.5 border-t border-slate-300 pt-3 dark:border-slate-600'>
         <Fila etiqueta='Valor de la casa' valor={formatCurrency(valorBase)} />
         <Fila
           etiqueta='Gastos notariales'
@@ -103,12 +96,11 @@ export function TarjetaVivienda({
         ) : null}
       </div>
 
-      <div className='flex items-center justify-between gap-3 border-t border-cyan-100 bg-gradient-to-r from-cyan-50 to-blue-50 px-4 py-3 dark:border-cyan-500/20 dark:from-cyan-500/10 dark:to-blue-500/5'>
-        <span className='flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100'>
-          <Calculator className='h-4 w-4 text-cyan-600 dark:text-cyan-400' />
+      <div className='mt-3 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-slate-300 pt-2.5 dark:border-slate-600'>
+        <span className='text-sm font-semibold text-slate-900 dark:text-white'>
           Total que debe cubrir el cliente
         </span>
-        <span className='text-xl font-extrabold tabular-nums text-cyan-700 dark:text-cyan-300'>
+        <span className='font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums tracking-tight text-slate-900 dark:text-white'>
           {formatCurrency(valorTotal)}
         </span>
       </div>

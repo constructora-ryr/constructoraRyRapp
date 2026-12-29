@@ -9,14 +9,7 @@
 import { useEffect } from 'react'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  AlertCircle,
-  Building2,
-  CalendarCheck,
-  FileSignature,
-  HousePlus,
-  RotateCcw,
-} from 'lucide-react'
+import { AlertCircle, Building2, HousePlus, RotateCcw } from 'lucide-react'
 import type {
   FieldErrors,
   UseFormRegister,
@@ -24,11 +17,13 @@ import type {
   UseFormWatch,
 } from 'react-hook-form'
 
+import { cn } from '@/lib/utils'
 import { getTodayDateString } from '@/lib/utils/date.utils'
 import { formatCurrency } from '@/lib/utils/format.utils'
 import { ViviendaCombobox } from '@/modules/clientes/components/asignar-vivienda/components'
 import type { AsignarViviendaFormData } from '@/modules/clientes/components/asignar-vivienda/schemas'
 import type { ViviendaDetalle } from '@/modules/clientes/components/asignar-vivienda/types'
+import { AVISO } from '@/shared/components/accordion-wizard'
 import { FormSelect } from '@/shared/components/ui/form-select'
 
 import { styles as s } from '../../styles'
@@ -127,7 +122,10 @@ export function SeccionViviendaValores({
           </FormSelect>
           {errors.proyecto_id ? (
             <p className={s.field.error}>
-              <AlertCircle className='h-3 w-3' />
+              <AlertCircle
+                className='mt-px h-4 w-4 flex-shrink-0'
+                aria-hidden
+              />
               {String(errors.proyecto_id.message)}
             </p>
           ) : null}
@@ -137,7 +135,7 @@ export function SeccionViviendaValores({
           <label className={s.field.label}>
             Casa{' '}
             {proyectoSeleccionado && !cargandoViviendas ? (
-              <span className='font-normal text-gray-500 dark:text-gray-400'>
+              <span className={s.field.opcional}>
                 · {viviendas.length} disponibles
               </span>
             ) : null}
@@ -157,12 +155,15 @@ export function SeccionViviendaValores({
               onClearErrorApi?.()
             }}
             disabled={!proyectoSeleccionado || cargandoViviendas}
-            placeholder='Busca por manzana y número: A3, B12…'
+            placeholder='Ej: A3, B12…'
             error={!!errors.vivienda_id}
           />
           {errors.vivienda_id ? (
             <p className={s.field.error}>
-              <AlertCircle className='h-3 w-3' />
+              <AlertCircle
+                className='mt-px h-4 w-4 flex-shrink-0'
+                aria-hidden
+              />
               {String(errors.vivienda_id.message)}
             </p>
           ) : null}
@@ -170,9 +171,9 @@ export function SeccionViviendaValores({
       </div>
 
       {!cargandoProyectos && proyectos.length === 0 ? (
-        <div className='flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800/50 dark:bg-amber-950/30'>
-          <Building2 className='mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400' />
-          <p className='text-sm text-amber-800 dark:text-amber-200'>
+        <div className={AVISO.ambar}>
+          <Building2 className='mt-px h-4 w-4 shrink-0' aria-hidden />
+          <p>
             <strong>No hay casas disponibles.</strong> Ningún proyecto tiene
             viviendas en estado Disponible; revisa el inventario de viviendas.
           </p>
@@ -190,18 +191,11 @@ export function SeccionViviendaValores({
           valorTotal={valorTotal}
         />
       ) : (
-        <div className='flex flex-col items-center rounded-2xl border border-dashed border-gray-300 px-4 py-8 text-center dark:border-gray-700'>
-          <span className='mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/10 dark:text-cyan-300'>
-            <HousePlus className='h-5 w-5' />
-          </span>
-          <p className='text-sm font-semibold text-gray-800 dark:text-gray-100'>
-            Elige una casa para continuar
-          </p>
-          <p className='mt-0.5 max-w-sm text-xs text-gray-500 dark:text-gray-400'>
-            Verás su valor, los gastos notariales y el total que debe cubrir el
-            cliente.
-          </p>
-        </div>
+        <p className={AVISO.gris}>
+          <HousePlus className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
+          Elige una casa para ver su valor, los gastos notariales y el total que
+          debe cubrir el cliente.
+        </p>
       )}
 
       <AnimatePresence>
@@ -222,17 +216,15 @@ export function SeccionViviendaValores({
             />
 
             <div>
-              <label className={s.field.labelWithIcon}>
-                <FileSignature className={s.field.labelIcon} />
+              <label className={s.field.label}>
                 Valor en escritura pública
-                <span className={s.datoBadge}>Dato legal</span>
               </label>
               <div className='relative'>
                 <span className={s.field.prefix}>$</span>
                 <input
                   type='text'
                   inputMode='numeric'
-                  className={`${s.field.inputMono} ${s.field.inputWithPrefix}`}
+                  className={s.field.inputMonto}
                   value={escritura > 0 ? escritura.toLocaleString('es-CO') : ''}
                   onChange={e =>
                     setValue('valor_escritura_publica', pesos(e.target.value), {
@@ -241,7 +233,7 @@ export function SeccionViviendaValores({
                   }
                 />
               </div>
-              <div className='mt-1 flex flex-wrap items-center justify-between gap-2'>
+              <div className='flex flex-wrap items-center justify-between gap-x-2'>
                 <p className={s.field.hint}>
                   El que figurará en la escritura (trámite notarial y banco). No
                   cambia lo que paga el cliente.
@@ -254,9 +246,9 @@ export function SeccionViviendaValores({
                         shouldValidate: true,
                       })
                     }
-                    className='inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 hover:underline dark:text-cyan-300'
+                    className={cn(s.enlace, '-ml-2.5')}
                   >
-                    <RotateCcw className='h-3 w-3' />
+                    <RotateCcw className='h-4 w-4' aria-hidden />
                     Usar el total de la casa (
                     {formatCurrency(totalSinDescuento)})
                   </button>
@@ -264,19 +256,19 @@ export function SeccionViviendaValores({
               </div>
               {errors.valor_escritura_publica ? (
                 <p className={s.field.error}>
-                  <AlertCircle className='h-3 w-3' />
+                  <AlertCircle
+                    className='mt-px h-4 w-4 flex-shrink-0'
+                    aria-hidden
+                  />
                   {String(errors.valor_escritura_publica.message)}
                 </p>
               ) : null}
             </div>
 
             <div>
-              <label className={s.field.labelWithIcon}>
-                <CalendarCheck className={s.field.labelIcon} />
+              <label className={s.field.label}>
                 Fecha de la negociación{' '}
-                <span className='font-normal text-gray-500 dark:text-gray-400'>
-                  (opcional)
-                </span>
+                <span className={s.field.opcional}>(opcional)</span>
               </label>
               <input
                 type='date'
@@ -286,7 +278,10 @@ export function SeccionViviendaValores({
               />
               {errors.fecha_negociacion ? (
                 <p className={s.field.error}>
-                  <AlertCircle className='h-3 w-3' />
+                  <AlertCircle
+                    className='mt-px h-4 w-4 flex-shrink-0'
+                    aria-hidden
+                  />
                   {String(errors.fecha_negociacion.message)}
                 </p>
               ) : null}
@@ -299,10 +294,7 @@ export function SeccionViviendaValores({
 
             <div>
               <label className={s.field.label}>
-                Notas{' '}
-                <span className='font-normal text-gray-500 dark:text-gray-400'>
-                  (opcional)
-                </span>
+                Notas <span className={s.field.opcional}>(opcional)</span>
               </label>
               <textarea
                 rows={2}

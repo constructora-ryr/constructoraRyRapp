@@ -7,7 +7,8 @@
 
 import { Check, MapPin } from 'lucide-react'
 
-import { cn } from '@/shared/utils/helpers'
+import { cn } from '@/lib/utils'
+import { OPCION } from '@/shared/components/accordion-wizard'
 
 import type { ManzanaConDisponibilidad } from '../../types'
 
@@ -30,7 +31,7 @@ export function SelectorManzana({
         {[0, 1, 2].map(i => (
           <div
             key={i}
-            className='h-[74px] animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800'
+            className='h-[74px] animate-pulse rounded-lg bg-slate-100 dark:bg-slate-700'
           />
         ))}
       </div>
@@ -39,7 +40,7 @@ export function SelectorManzana({
 
   if (manzanas.length === 0) {
     return (
-      <p className='rounded-xl border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400'>
+      <p className='rounded-lg bg-slate-100 p-4 text-sm text-slate-700 dark:bg-slate-700/50 dark:text-slate-200'>
         Este proyecto no tiene casas pendientes por registrar.
       </p>
     )
@@ -51,8 +52,7 @@ export function SelectorManzana({
       aria-label='Manzana'
       className={cn(
         'grid grid-cols-2 gap-2 rounded-xl sm:grid-cols-3',
-        error &&
-          'ring-2 ring-red-500/40 ring-offset-2 dark:ring-offset-gray-900'
+        error && OPCION.grupoError
       )}
     >
       {manzanas.map(m => {
@@ -69,40 +69,32 @@ export function SelectorManzana({
             aria-checked={activa}
             onClick={() => onSeleccionar(m.id)}
             className={cn(
-              'relative rounded-xl border-2 p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50',
-              activa
-                ? 'border-orange-500 bg-gradient-to-br from-orange-50 to-amber-50 shadow-md shadow-orange-500/15 dark:from-orange-950/40 dark:to-amber-950/30'
-                : 'border-gray-200 bg-white hover:border-orange-300 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-orange-700'
+              'rounded-lg p-3 text-left',
+              OPCION.base,
+              activa ? OPCION.tarjetaElegida : OPCION.libre
             )}
           >
             <div className='flex items-center gap-2'>
-              <span
-                className={cn(
-                  'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg',
-                  activa
-                    ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white'
-                    : 'bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-300'
-                )}
-              >
+              <span className={activa ? OPCION.iconoElegido : OPCION.icono}>
                 {activa ? (
                   <Check className='h-4 w-4' />
                 ) : (
                   <MapPin className='h-4 w-4' />
                 )}
               </span>
-              <span className='truncate text-sm font-bold text-gray-900 dark:text-white'>
+              <span className='min-w-0 break-words text-sm font-semibold text-slate-900 dark:text-white'>
                 Manzana {m.nombre}
               </span>
             </div>
-            <p className='mt-1.5 text-xs text-gray-600 dark:text-gray-400'>
-              <span className='font-semibold text-orange-600 dark:text-orange-400'>
+            <p className='mt-2 text-[13px] leading-snug text-slate-600 dark:text-slate-400'>
+              <span className='font-semibold text-slate-900 dark:text-white'>
                 {m.viviendas_disponibles}
               </span>{' '}
               por registrar · {m.total_viviendas} en total
             </p>
-            <div className='mt-1.5 h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700'>
+            <div className='mt-2 h-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700'>
               <div
-                className='h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500'
+                className='h-full rounded-full bg-slate-500 dark:bg-slate-400'
                 style={{ width: `${porcentaje}%` }}
               />
             </div>

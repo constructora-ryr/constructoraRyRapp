@@ -113,26 +113,25 @@ export function TrasladoViviendaPage({
 
   return (
     <AccordionWizardLayout
-      moduleName='clientes'
       breadcrumbs={[
         { label: 'Clientes', href: '/clientes' },
         {
           label: clienteNombre,
           href: `/clientes/${clienteSlug ?? clienteId}`,
         },
-        { label: 'Traslado de Vivienda' },
+        { label: 'Traslado de vivienda' },
       ]}
       isSubmitting={ejecutando}
-      submitLoadingLabel='Ejecutando traslado...'
+      submitLoadingLabel='Haciendo el traslado…'
     >
       {/* Hero */}
       <AccordionWizardHero
         icon={ArrowRightLeft}
-        title='Traslado de Vivienda'
-        subtitle={`Registra el traslado de vivienda para ${clienteNombre}. Completa cada sección en orden.`}
-        moduleName='clientes'
+        title='Traslado de vivienda'
+        subtitle={`Registra el traslado de vivienda para ${clienteNombre}.`}
         estimatedTime='~5 minutos'
         totalSteps={PASOS_TRASLADO.length}
+        currentStep={pasoActual}
       />
 
       {/* ── Paso 1: Negociación Actual ──────────────── */}
@@ -143,9 +142,6 @@ export function TrasladoViviendaPage({
         description={pasos[0].description}
         icon={pasos[0].icon}
         fieldCount={{ required: 2, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_TRASLADO.length}
-        moduleName='clientes'
         summaryItems={summaryPaso1}
         onEdit={() => irAPaso(1)}
       >
@@ -161,12 +157,9 @@ export function TrasladoViviendaPage({
           errorAutorizadoPor={errorAutorizadoPor}
         />
         <AccordionWizardNavigation
-          currentStep={1}
-          totalSteps={PASOS_TRASLADO.length}
           isFirst
           isLast={false}
           isValidating={pasoActual === 1 && isValidating}
-          moduleName='clientes'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -180,9 +173,6 @@ export function TrasladoViviendaPage({
         description={pasos[1].description}
         icon={pasos[1].icon}
         fieldCount={{ required: 1, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_TRASLADO.length}
-        moduleName='clientes'
         summaryItems={summaryPaso2}
         onEdit={() => irAPaso(2)}
       >
@@ -215,12 +205,9 @@ export function TrasladoViviendaPage({
           handleFuenteConfigChange={handleFuenteConfigChange}
         />
         <AccordionWizardNavigation
-          currentStep={2}
-          totalSteps={PASOS_TRASLADO.length}
           isFirst={false}
           isLast={false}
           isValidating={pasoActual === 2 && isValidating}
-          moduleName='clientes'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -233,9 +220,6 @@ export function TrasladoViviendaPage({
         title={pasos[2].title}
         description={pasos[2].description}
         icon={pasos[2].icon}
-        currentStep={pasoActual}
-        totalSteps={PASOS_TRASLADO.length}
-        moduleName='clientes'
         onEdit={() => irAPaso(3)}
       >
         <SeccionRevisionTraslado
@@ -253,13 +237,10 @@ export function TrasladoViviendaPage({
           onEditarPaso2={() => irAPaso(2)}
         />
         <AccordionWizardNavigation
-          currentStep={3}
-          totalSteps={PASOS_TRASLADO.length}
           isFirst={false}
           isLast
           isSubmitting={ejecutando}
           isValidating={isValidating}
-          moduleName='clientes'
           submitLabel='Confirmar Traslado'
           onBack={irAtras}
           onNext={irSiguiente}
@@ -270,7 +251,6 @@ export function TrasladoViviendaPage({
       {/* Success */}
       <AccordionWizardSuccess
         isVisible={showSuccess}
-        moduleName='clientes'
         title='¡Traslado ejecutado!'
         subtitle='Redirigiendo al perfil del cliente...'
       />

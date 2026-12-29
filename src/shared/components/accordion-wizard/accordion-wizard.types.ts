@@ -5,8 +5,6 @@
 
 import type { LucideIcon } from 'lucide-react'
 
-import type { ModuleName } from '@/shared/config/module-themes'
-
 /** Configuración de un paso del wizard */
 export interface WizardStepConfig {
   /** ID numérico del paso (1-based) */
@@ -30,8 +28,6 @@ export interface SummaryItem {
 
 /** Props base del AccordionWizardLayout */
 export interface AccordionWizardLayoutProps {
-  /** Módulo para theming */
-  moduleName: ModuleName
   /** Breadcrumbs: array de { label, href? } */
   breadcrumbs: BreadcrumbItem[]
   /** Children: las secciones del wizard */
@@ -58,20 +54,12 @@ export interface AccordionWizardSectionProps {
   stepNumber: number
   /** Título del paso */
   title: string
-  /** Descripción del paso (se muestra en estado activo) */
+  /** Indicación del paso; las líneas siguientes (\n) se listan como consejos */
   description?: string
   /** Ícono del paso (se muestra junto al número) */
   icon?: LucideIcon
-  /** Chip informativo: "N obligatorios · M opcionales" */
+  /** Con 0 obligatorios y algún opcional, el paso se marca "Opcional" */
   fieldCount?: { required: number; optional: number }
-  /** Paso actual (para indicador "Paso X de Y") */
-  currentStep?: number
-  /** Total de pasos */
-  totalSteps?: number
-  /** Progreso del wizard (0-100), se muestra como barra en sección activa */
-  progress?: number
-  /** Módulo para theming */
-  moduleName: ModuleName
   /** Items de resumen (para estado completado) */
   summaryItems?: SummaryItem[]
   /** Callback al hacer click en "Editar" (sección completada) */
@@ -84,10 +72,6 @@ export interface AccordionWizardSectionProps {
 
 /** Props del AccordionWizardNavigation */
 export interface AccordionWizardNavigationProps {
-  /** Paso actual (1-based) */
-  currentStep: number
-  /** Total de pasos */
-  totalSteps: number
   /** ¿Es el primer paso? */
   isFirst: boolean
   /** ¿Es el último paso? */
@@ -96,8 +80,6 @@ export interface AccordionWizardNavigationProps {
   isSubmitting?: boolean
   /** ¿Está validando async? */
   isValidating?: boolean
-  /** Módulo para theming */
-  moduleName: ModuleName
   /** Texto del botón submit (ej: "Crear Proyecto") */
   submitLabel?: string
   /** ¿Deshabilitar submit? (ej: sin cambios detectados en edición) */
@@ -123,8 +105,12 @@ export interface AccordionWizardFieldProps
   error?: string
   /** ¿Es requerido? */
   required?: boolean
-  /** Módulo para theming */
-  moduleName: ModuleName
+  /** Texto o aviso bajo el campo */
+  ayuda?: React.ReactNode
+  /** Contenido a la derecha de la etiqueta */
+  extra?: React.ReactNode
+  /** Ícono dentro del campo, a la izquierda */
+  icon?: LucideIcon
 }
 
 /** Props del AccordionWizardSelect */
@@ -136,10 +122,10 @@ export interface AccordionWizardSelectProps
   error?: string
   /** ¿Es requerido? */
   required?: boolean
-  /** Módulo para theming */
-  moduleName: ModuleName
   /** Options como children */
   children: React.ReactNode
+  /** Texto o aviso bajo el campo */
+  ayuda?: React.ReactNode
 }
 
 /** Props del AccordionWizardTextarea */
@@ -151,6 +137,6 @@ export interface AccordionWizardTextareaProps
   error?: string
   /** ¿Es requerido? */
   required?: boolean
-  /** Módulo para theming */
-  moduleName: ModuleName
+  /** Texto o aviso bajo el campo */
+  ayuda?: React.ReactNode
 }

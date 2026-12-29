@@ -13,6 +13,7 @@ import { forwardRef } from 'react'
 
 import { AlertCircle } from 'lucide-react'
 
+import { cn } from '@/lib/utils'
 import {
   useBancos,
   useCajas,
@@ -21,6 +22,7 @@ import type {
   CampoConfig,
   ValorCampo,
 } from '@/modules/configuracion/types/campos-dinamicos.types'
+import { CAMPO } from '@/shared/components/accordion-wizard/accordion-wizard.styles'
 import { FormSelect } from '@/shared/components/ui/form-select'
 
 import { EntidadCombobox } from './EntidadCombobox'
@@ -87,27 +89,11 @@ export const CampoFormularioDinamico = forwardRef<
     // CLASES BASE
     // ============================================
 
-    const baseInputClasses = `
-      w-full px-3 py-2
-      bg-white dark:bg-gray-900
-      border-2 rounded-lg
-      text-sm font-medium
-      text-gray-900 dark:text-white
-      placeholder:text-gray-400 dark:placeholder:text-gray-500
-      transition-all duration-200
-      disabled:opacity-50 disabled:cursor-not-allowed
-      ${
-        error
-          ? 'border-red-500 dark:border-red-600 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-          : 'border-gray-200 dark:border-gray-700 focus:border-cyan-500 dark:focus:border-cyan-600 focus:ring-2 focus:ring-cyan-500/20'
-      }
-      ${className}
-    `.trim()
-
-    const labelClasses = `
-      block text-xs font-bold mb-1.5
-      text-gray-700 dark:text-gray-300
-    `.trim()
+    const baseInputClasses = cn(
+      CAMPO.control,
+      error && CAMPO.controlError,
+      className
+    )
 
     // ============================================
     // RENDERIZADO POR TIPO
@@ -141,7 +127,7 @@ export const CampoFormularioDinamico = forwardRef<
               disabled={disabled}
               required={config.requerido}
               rows={3}
-              className={`${baseInputClasses} resize-none`}
+              className={cn(baseInputClasses, 'block resize-y')}
             />
           )
 
@@ -168,7 +154,7 @@ export const CampoFormularioDinamico = forwardRef<
         case 'currency':
           return (
             <div className='relative'>
-              <span className='absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-500 dark:text-gray-400'>
+              <span className='absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-600 dark:text-slate-400'>
                 $
               </span>
               <input
@@ -183,7 +169,7 @@ export const CampoFormularioDinamico = forwardRef<
                 placeholder={config.placeholder}
                 disabled={disabled}
                 required={config.requerido}
-                className={`${baseInputClasses} pl-7`}
+                className={cn(baseInputClasses, 'pl-7')}
               />
             </div>
           )
@@ -267,9 +253,9 @@ export const CampoFormularioDinamico = forwardRef<
                 checked={(value as boolean) || false}
                 onChange={e => onChange(e.target.checked)}
                 disabled={disabled}
-                className='h-4 w-4 rounded border-2 border-gray-300 text-cyan-600 focus:ring-2 focus:ring-cyan-500/20 dark:border-gray-600'
+                className='h-4 w-4 rounded border border-slate-300 accent-[#c62828] focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-600'
               />
-              <span className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+              <span className='text-sm font-medium text-slate-700 dark:text-slate-300'>
                 {config.label}
               </span>
             </label>
@@ -279,8 +265,8 @@ export const CampoFormularioDinamico = forwardRef<
         default:
           return (
             <div className='rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-900/20'>
-              <p className='text-xs text-amber-600 dark:text-amber-400'>
-                ⚠️ Tipo de campo no soportado: {config.tipo}
+              <p className='text-[13px] text-amber-600 dark:text-amber-400'>
+                Tipo de campo no soportado: {config.tipo}
               </p>
             </div>
           )
@@ -292,12 +278,12 @@ export const CampoFormularioDinamico = forwardRef<
     // ============================================
 
     return (
-      <div className='space-y-1.5'>
+      <div>
         {/* Label (excepto checkbox que tiene label integrado) */}
         {config.tipo !== 'checkbox' && (
-          <label className={labelClasses}>
+          <label className={CAMPO.etiqueta}>
             {config.label}
-            {config.requerido && <span className='ml-1 text-red-500'>*</span>}
+            {config.requerido && <span className={CAMPO.obligatorio}>*</span>}
           </label>
         )}
 
@@ -306,19 +292,15 @@ export const CampoFormularioDinamico = forwardRef<
 
         {/* Error */}
         {error && (
-          <div className='flex items-start gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 dark:border-red-800 dark:bg-red-900/20'>
-            <AlertCircle className='mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-red-600 dark:text-red-400' />
-            <p className='text-xs font-medium text-red-700 dark:text-red-300'>
-              {error}
-            </p>
-          </div>
+          <p role='alert' className={CAMPO.error}>
+            <AlertCircle className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
+            {error}
+          </p>
         )}
 
         {/* Ayuda visible bajo el campo (una sola vez, sin ícono repetido) */}
         {!error && config.ayuda && config.tipo !== 'checkbox' && (
-          <p className='text-xs leading-relaxed text-gray-500 dark:text-gray-400'>
-            {config.ayuda}
-          </p>
+          <p className={CAMPO.ayuda}>{config.ayuda}</p>
         )}
       </div>
     )

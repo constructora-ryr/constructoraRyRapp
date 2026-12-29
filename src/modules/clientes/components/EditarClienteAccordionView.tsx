@@ -71,7 +71,7 @@ export function EditarClienteAccordionView({
   if (!canEdit) {
     return (
       <div className='flex min-h-screen items-center justify-center'>
-        <p className='text-gray-500 dark:text-gray-400'>
+        <p className='text-slate-600 dark:text-slate-400'>
           No tienes permisos para editar clientes.
         </p>
       </div>
@@ -97,7 +97,7 @@ export function EditarClienteAccordionView({
           </p>
           <Link
             href='/clientes'
-            className='text-sm text-cyan-600 hover:underline'
+            className='text-sm font-semibold text-[#c62828] hover:underline dark:text-red-400'
           >
             Volver al listado
           </Link>
@@ -108,23 +108,22 @@ export function EditarClienteAccordionView({
 
   return (
     <AccordionWizardLayout
-      moduleName='clientes'
       breadcrumbs={[
         { label: 'Clientes', href: '/clientes' },
         { label: clienteNombre || 'Cliente' },
         { label: 'Editar' },
       ]}
       isSubmitting={isSubmitting}
-      submitLoadingLabel='Actualizando Cliente...'
+      submitLoadingLabel='Actualizando cliente…'
     >
       {/* Hero Header */}
       <AccordionWizardHero
         icon={Edit3}
-        title='Editar Cliente'
+        title='Editar cliente'
         subtitle={`Actualiza la información del cliente${clienteNombre ? ` "${clienteNombre}"` : ''}.`}
-        moduleName='clientes'
         estimatedTime='~2 minutos'
         totalSteps={PASOS_CLIENTE_EDICION.length}
+        currentStep={pasoActual}
       />
 
       {/* ── Paso 1: Datos Personales ──────────────── */}
@@ -135,9 +134,6 @@ export function EditarClienteAccordionView({
         description={pasos[0].description}
         icon={pasos[0].icon}
         fieldCount={{ required: 4, optional: 2 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_CLIENTE_EDICION.length}
-        moduleName='clientes'
         summaryItems={summaryPaso1}
         onEdit={() => irAPaso(1)}
         changeCount={cambiosPorPaso.paso1}
@@ -150,12 +146,9 @@ export function EditarClienteAccordionView({
           clienteId={clienteId}
         />
         <AccordionWizardNavigation
-          currentStep={1}
-          totalSteps={PASOS_CLIENTE_EDICION.length}
           isFirst
           isLast={false}
           isValidating={pasoActual === 1 && isValidating}
-          moduleName='clientes'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -169,9 +162,6 @@ export function EditarClienteAccordionView({
         description={pasos[1].description}
         icon={pasos[1].icon}
         fieldCount={{ required: 3, optional: 2 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_CLIENTE_EDICION.length}
-        moduleName='clientes'
         summaryItems={summaryPaso2}
         onEdit={() => irAPaso(2)}
         changeCount={cambiosPorPaso.paso2}
@@ -183,12 +173,9 @@ export function EditarClienteAccordionView({
           setValue={setValue}
         />
         <AccordionWizardNavigation
-          currentStep={2}
-          totalSteps={PASOS_CLIENTE_EDICION.length}
           isFirst={false}
           isLast={false}
           isValidating={pasoActual === 2 && isValidating}
-          moduleName='clientes'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -202,23 +189,17 @@ export function EditarClienteAccordionView({
         description={pasos[2].description}
         icon={pasos[2].icon}
         fieldCount={{ required: 0, optional: 1 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_CLIENTE_EDICION.length}
-        moduleName='clientes'
         summaryItems={summaryPaso3}
         onEdit={() => irAPaso(3)}
         changeCount={cambiosPorPaso.paso3}
       >
         <PasoNotas register={register} watch={watch} />
         <AccordionWizardNavigation
-          currentStep={3}
-          totalSteps={PASOS_CLIENTE_EDICION.length}
           isFirst={false}
           isLast
           isSubmitting={isSubmitting}
           isValidating={isValidating}
-          moduleName='clientes'
-          submitLabel='Actualizar Cliente'
+          submitLabel='Actualizar cliente'
           disableSubmit={!hayCambios}
           disableSubmitMessage='Realiza cambios en el cliente para habilitar la actualización.'
           onBack={irAtras}
@@ -241,7 +222,6 @@ export function EditarClienteAccordionView({
       {/* Animación de éxito */}
       <AccordionWizardSuccess
         isVisible={showSuccess}
-        moduleName='clientes'
         title='¡Cliente actualizado!'
         subtitle='Volviendo al listado de clientes…'
       />

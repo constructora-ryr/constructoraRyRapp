@@ -20,6 +20,7 @@ import {
   TIPOS_DESCUENTO,
 } from '@/modules/clientes/constants/descuento.constants'
 import { styles as s } from '@/modules/clientes/pages/asignar-vivienda-v2/styles'
+import { FichaIcono } from '@/shared/components/detalle'
 import { FormSelect } from '@/shared/components/ui/form-select'
 import { cn } from '@/shared/utils/helpers'
 
@@ -57,29 +58,20 @@ export function BloqueDescuento({
   }
 
   return (
-    <div
-      className={cn(
-        'rounded-2xl border p-4 transition-colors',
-        activo
-          ? 'border-amber-300 bg-amber-50/70 dark:border-amber-500/40 dark:bg-amber-500/10'
-          : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'
-      )}
-    >
+    <div className='rounded-lg p-3 ring-1 ring-slate-200 dark:ring-slate-700 sm:p-4'>
       <button
         type='button'
         role='switch'
         aria-checked={activo}
         onClick={alternar}
-        className='flex w-full items-center gap-3 text-left'
+        className='flex w-full items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828]'
       >
-        <span className='flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/30'>
-          <Tag className='h-4 w-4' />
-        </span>
+        <FichaIcono icon={Tag} tono='verde' />
         <span className='min-w-0 flex-1'>
-          <span className='block text-sm font-bold text-gray-900 dark:text-white'>
+          <span className='block text-sm font-semibold text-slate-900 dark:text-white'>
             Aplicar descuento
           </span>
-          <span className='block text-xs text-gray-600 dark:text-gray-300'>
+          <span className='block text-[13px] leading-snug text-slate-600 dark:text-slate-400'>
             Solo si está autorizado. Reduce el total a cubrir.
           </span>
         </span>
@@ -94,9 +86,9 @@ export function BloqueDescuento({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className='overflow-hidden'
+            className='-mx-1 overflow-hidden px-1 pb-1'
           >
-            <div className='mt-4 space-y-3'>
+            <div className='mt-4 space-y-4'>
               <div className={s.field.grid2}>
                 <div>
                   <label className={s.field.label}>Monto del descuento</label>
@@ -105,7 +97,7 @@ export function BloqueDescuento({
                     <input
                       type='text'
                       inputMode='numeric'
-                      className={`${s.field.inputMono} ${s.field.inputWithPrefix}`}
+                      className={s.field.inputMonto}
                       placeholder='0'
                       value={monto > 0 ? monto.toLocaleString('es-CO') : ''}
                       onChange={e => {
@@ -120,7 +112,10 @@ export function BloqueDescuento({
                   </div>
                   {errors.descuento_aplicado ? (
                     <p className={s.field.error}>
-                      <AlertCircle className='h-3 w-3' />
+                      <AlertCircle
+                        className='mt-px h-4 w-4 flex-shrink-0'
+                        aria-hidden
+                      />
                       {String(errors.descuento_aplicado.message)}
                     </p>
                   ) : null}
@@ -144,7 +139,10 @@ export function BloqueDescuento({
                   </FormSelect>
                   {errors.tipo_descuento ? (
                     <p className={s.field.error}>
-                      <AlertCircle className='h-3 w-3' />
+                      <AlertCircle
+                        className='mt-px h-4 w-4 flex-shrink-0'
+                        aria-hidden
+                      />
                       {String(errors.tipo_descuento.message)}
                     </p>
                   ) : null}
@@ -167,7 +165,10 @@ export function BloqueDescuento({
                 <div className='flex items-center justify-between gap-2'>
                   {errors.motivo_descuento ? (
                     <p className={s.field.error}>
-                      <AlertCircle className='h-3 w-3' />
+                      <AlertCircle
+                        className='mt-px h-4 w-4 flex-shrink-0'
+                        aria-hidden
+                      />
                       {String(errors.motivo_descuento.message)}
                     </p>
                   ) : (
@@ -178,7 +179,7 @@ export function BloqueDescuento({
                       s.charCounter,
                       motivo.length > 0 &&
                         motivo.length < MIN_MOTIVO &&
-                        'text-amber-600 dark:text-amber-400'
+                        'text-amber-800 dark:text-amber-300'
                     )}
                   >
                     {motivo.length}/500
@@ -190,15 +191,15 @@ export function BloqueDescuento({
               </div>
 
               {monto > 0 ? (
-                <div className='flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm ring-1 ring-amber-200 dark:bg-gray-900 dark:ring-amber-500/30'>
-                  <span className='tabular-nums text-gray-500 line-through dark:text-gray-400'>
+                <div className='flex flex-wrap items-center gap-2 rounded-lg bg-slate-100 px-3 py-2.5 text-sm dark:bg-slate-700/50'>
+                  <span className='tabular-nums text-slate-500 line-through dark:text-slate-400'>
                     {formatCurrency(totalSinDescuento)}
                   </span>
-                  <ArrowRight className='h-4 w-4 text-gray-400' />
-                  <span className='font-bold tabular-nums text-emerald-600 dark:text-emerald-400'>
+                  <ArrowRight className='h-4 w-4 text-slate-400' />
+                  <span className='font-semibold tabular-nums text-slate-900 dark:text-white'>
                     {formatCurrency(valorTotal)}
                   </span>
-                  <span className='ml-auto rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'>
+                  <span className='ml-auto rounded-md bg-emerald-100 px-2 py-0.5 text-[13px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'>
                     −{pct.toFixed(1)} %
                   </span>
                 </div>

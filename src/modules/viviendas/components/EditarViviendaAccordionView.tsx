@@ -106,7 +106,7 @@ export function EditarViviendaAccordionView({
   if (!canEdit) {
     return (
       <div className='flex min-h-screen items-center justify-center'>
-        <p className='text-gray-500 dark:text-gray-400'>
+        <p className='text-slate-600 dark:text-slate-400'>
           No tienes permisos para editar viviendas.
         </p>
       </div>
@@ -134,7 +134,7 @@ export function EditarViviendaAccordionView({
           </p>
           <Link
             href='/viviendas'
-            className='text-sm text-orange-600 hover:underline'
+            className='text-sm font-semibold text-[#c62828] hover:underline dark:text-red-400'
           >
             Volver al listado
           </Link>
@@ -145,23 +145,22 @@ export function EditarViviendaAccordionView({
 
   return (
     <AccordionWizardLayout
-      moduleName='viviendas'
       breadcrumbs={[
         { label: 'Viviendas', href: '/viviendas' },
         { label: viviendaNombre ?? 'Vivienda' },
         { label: 'Editar' },
       ]}
       isSubmitting={isSubmitting}
-      submitLoadingLabel='Actualizando Vivienda...'
+      submitLoadingLabel='Actualizando vivienda…'
     >
       {/* Hero Header */}
       <AccordionWizardHero
         icon={Edit3}
-        title='Editar Vivienda'
+        title='Editar vivienda'
         subtitle={`Actualiza los datos de ${viviendaNombre ? `"${viviendaNombre}"` : 'la vivienda'}.${esViviendaAsignada ? ' Esta vivienda tiene un cliente asignado.' : ''}${esViviendaEntregada ? ' Vivienda entregada: los campos financieros están bloqueados.' : ''}`}
-        moduleName='viviendas'
         estimatedTime='~3 minutos'
         totalSteps={PASOS_VIVIENDA_EDICION.length}
+        currentStep={pasoActual}
       />
 
       {/* Paso 1: Ubicación (read-only) */}
@@ -172,9 +171,6 @@ export function EditarViviendaAccordionView({
         description={pasos[0].description}
         icon={pasos[0].icon}
         fieldCount={{ required: 0, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_VIVIENDA_EDICION.length}
-        moduleName='viviendas'
         summaryItems={summaryPaso1}
         onEdit={() => irAPaso(1)}
       >
@@ -187,12 +183,9 @@ export function EditarViviendaAccordionView({
           viviendaActual={vivienda}
         />
         <AccordionWizardNavigation
-          currentStep={1}
-          totalSteps={PASOS_VIVIENDA_EDICION.length}
           isFirst
           isLast={false}
           isValidating={pasoActual === 1 && isValidating}
-          moduleName='viviendas'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -206,21 +199,15 @@ export function EditarViviendaAccordionView({
         description={pasos[1].description}
         icon={pasos[1].icon}
         fieldCount={{ required: 4, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_VIVIENDA_EDICION.length}
-        moduleName='viviendas'
         summaryItems={summaryPaso2}
         onEdit={() => irAPaso(2)}
         changeCount={cambiosPorPaso.paso2}
       >
         <PasoLinderosNuevo register={register} errors={errors} />
         <AccordionWizardNavigation
-          currentStep={2}
-          totalSteps={PASOS_VIVIENDA_EDICION.length}
           isFirst={false}
           isLast={false}
           isValidating={pasoActual === 2 && isValidating}
-          moduleName='viviendas'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -234,9 +221,6 @@ export function EditarViviendaAccordionView({
         description={pasos[2].description}
         icon={pasos[2].icon}
         fieldCount={{ required: 5, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_VIVIENDA_EDICION.length}
-        moduleName='viviendas'
         summaryItems={summaryPaso3}
         onEdit={() => irAPaso(3)}
         changeCount={cambiosPorPaso.paso3}
@@ -248,12 +232,9 @@ export function EditarViviendaAccordionView({
           viviendaId={vivienda.id}
         />
         <AccordionWizardNavigation
-          currentStep={3}
-          totalSteps={PASOS_VIVIENDA_EDICION.length}
           isFirst={false}
           isLast={false}
           isValidating={pasoActual === 3 && isValidating}
-          moduleName='viviendas'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -267,9 +248,6 @@ export function EditarViviendaAccordionView({
         description={pasos[3].description}
         icon={pasos[3].icon}
         fieldCount={{ required: 1, optional: 1 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_VIVIENDA_EDICION.length}
-        moduleName='viviendas'
         summaryItems={summaryPaso4}
         onEdit={() => irAPaso(4)}
         changeCount={cambiosPorPaso.paso4}
@@ -285,14 +263,11 @@ export function EditarViviendaAccordionView({
           estadoVivienda={vivienda.estado}
         />
         <AccordionWizardNavigation
-          currentStep={4}
-          totalSteps={PASOS_VIVIENDA_EDICION.length}
           isFirst={false}
           isLast
           isSubmitting={isSubmitting}
           isValidating={pasoActual === 4 && isValidating}
-          moduleName='viviendas'
-          submitLabel='Guardar Cambios'
+          submitLabel='Guardar cambios'
           disableSubmit={!hayCambios}
           disableSubmitMessage='Realiza cambios en la vivienda para habilitar la actualización.'
           onBack={irAtras}
@@ -344,7 +319,6 @@ export function EditarViviendaAccordionView({
       {/* Animación de éxito */}
       <AccordionWizardSuccess
         isVisible={showSuccess}
-        moduleName='viviendas'
         title='¡Vivienda actualizada!'
         subtitle='Redirigiendo a la vivienda...'
       />

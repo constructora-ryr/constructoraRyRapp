@@ -20,6 +20,7 @@ import type {
 } from 'react-hook-form'
 
 import {
+  AVISO,
   AccordionWizardField,
   AccordionWizardSelect,
 } from '@/shared/components/accordion-wizard'
@@ -27,7 +28,6 @@ import {
   getCiudadesPorDepartamento,
   getDepartamentos,
 } from '@/shared/data/colombia-locations'
-import { cn } from '@/shared/utils/helpers'
 
 import type { ClienteAccordionFormValues } from './cliente-accordion-form.types'
 
@@ -48,11 +48,14 @@ function Bloque({
   children: React.ReactNode
 }) {
   return (
-    <section className='space-y-3'>
-      <h4 className='flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400'>
-        <Icon className='h-3.5 w-3.5' />
+    <section className='space-y-4'>
+      <h3 className='flex items-center gap-2 border-b border-slate-200 pb-2 text-sm font-semibold text-slate-900 dark:border-slate-700/60 dark:text-white'>
+        <Icon
+          className='h-4 w-4 text-slate-500 dark:text-slate-400'
+          aria-hidden
+        />
         {titulo}
-      </h4>
+      </h3>
       {children}
     </section>
   )
@@ -87,18 +90,11 @@ export function PasoContacto<T extends ClienteAccordionFormValues>({
   return (
     <div className='space-y-6'>
       <Bloque icon={Phone} titulo='Medios de contacto'>
-        <p
-          className={cn(
-            'flex items-start gap-2 rounded-xl px-3 py-2 text-xs transition-colors',
-            tieneContacto
-              ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300'
-              : 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300'
-          )}
-        >
+        <p className={tieneContacto ? AVISO.verde : AVISO.ambar}>
           {tieneContacto ? (
-            <CheckCircle2 className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />
+            <CheckCircle2 className='mt-px h-4 w-4 flex-shrink-0' />
           ) : (
-            <Info className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />
+            <Info className='mt-px h-4 w-4 flex-shrink-0' />
           )}
           {tieneContacto
             ? 'Listo: el cliente tiene al menos un medio de contacto.'
@@ -108,29 +104,30 @@ export function PasoContacto<T extends ClienteAccordionFormValues>({
           <AccordionWizardField
             {...register(campo('telefono'))}
             label='Teléfono celular'
+            icon={Phone}
             type='tel'
             inputMode='tel'
             autoComplete='off'
-            moduleName='clientes'
             error={errors.telefono?.message as string}
           />
           <AccordionWizardField
             {...register(campo('email'))}
             label='Correo electrónico'
+            icon={Mail}
+            ayuda='Sin tildes ni ñ (ej: londono@gmail.com)'
             type='email'
             inputMode='email'
             autoComplete='off'
-            moduleName='clientes'
             error={errors.email?.message as string}
           />
         </div>
         <AccordionWizardField
           {...register(campo('telefono_alternativo'))}
           label='Otro teléfono (opcional)'
+          icon={Phone}
           type='tel'
           inputMode='tel'
           autoComplete='off'
-          moduleName='clientes'
           error={errors.telefono_alternativo?.message as string}
         />
       </Bloque>
@@ -141,7 +138,6 @@ export function PasoContacto<T extends ClienteAccordionFormValues>({
             {...register(campo('departamento'))}
             label='Departamento'
             required
-            moduleName='clientes'
             error={errors.departamento?.message as string}
           >
             {departamentos.map(d => (
@@ -152,14 +148,14 @@ export function PasoContacto<T extends ClienteAccordionFormValues>({
           </AccordionWizardSelect>
           <AccordionWizardSelect
             {...register(campo('ciudad'))}
-            label={
-              departamento ? 'Ciudad / municipio' : 'Primero el departamento'
-            }
+            label='Ciudad / municipio'
             required
             disabled={!departamento}
-            moduleName='clientes'
             error={errors.ciudad?.message as string}
           >
+            <option value='' disabled hidden>
+              {departamento ? 'Selecciona…' : 'Primero elige el departamento'}
+            </option>
             {ciudades.map(c => (
               <option key={c} value={c}>
                 {c}
@@ -170,16 +166,11 @@ export function PasoContacto<T extends ClienteAccordionFormValues>({
         <AccordionWizardField
           {...register(campo('direccion'))}
           label='Dirección (opcional)'
+          icon={MapPin}
           autoComplete='off'
-          moduleName='clientes'
           error={errors.direccion?.message as string}
         />
       </Bloque>
-
-      <p className='flex items-center gap-1.5 text-[11px] text-gray-400'>
-        <Mail className='h-3 w-3' />
-        Los correos no llevan tildes ni ñ (ej: londono@gmail.com).
-      </p>
     </div>
   )
 }

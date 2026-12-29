@@ -77,7 +77,9 @@ export function PasoInteres<T extends ClienteAccordionFormValues>({
             permitirVacio
           />
         ) : (
-          <p className='text-sm text-gray-500'>No hay proyectos activos.</p>
+          <p className='text-sm text-slate-600 dark:text-slate-400'>
+            No hay proyectos activos.
+          </p>
         )}
       </div>
 
@@ -89,7 +91,6 @@ export function PasoInteres<T extends ClienteAccordionFormValues>({
               ? 'Cargando casas disponibles…'
               : `Casa de interés (opcional) · ${viviendas.length} disponibles`
           }
-          moduleName='clientes'
           error={errors.vivienda_interes_id?.message as string}
         >
           <option value=''>Aún no tiene una casa definida</option>
@@ -106,12 +107,9 @@ export function PasoInteres<T extends ClienteAccordionFormValues>({
           {...register(campo('notas_interes'))}
           label='Qué busca el cliente (opcional)'
           maxLength={500}
-          moduleName='clientes'
+          ayuda={`${notas.length}/500 caracteres`}
           error={errors.notas_interes?.message as string}
         />
-        <p className='mt-1 text-right text-[11px] text-gray-400'>
-          {notas.length}/500
-        </p>
       </div>
     </div>
   )

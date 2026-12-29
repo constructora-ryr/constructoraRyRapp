@@ -28,12 +28,11 @@ import type {
 } from '@/modules/configuracion/types/campos-dinamicos.types'
 import { CreditoConstructoraForm } from '@/modules/fuentes-pago/components/CreditoConstructoraForm'
 import type { ParametrosCredito } from '@/modules/fuentes-pago/types'
+import { AVISO, OPCION } from '@/shared/components/accordion-wizard'
 import { Cargador } from '@/shared/components/carga'
 import { iconoFuente } from '@/shared/constants/fuente-iconos'
 import { getFuenteColorClasses } from '@/shared/constants/fuentes-pago.constants'
 import { cn } from '@/shared/utils/helpers'
-
-import { styles as s } from '../../styles'
 
 interface SeccionFuentesPagoProps {
   valorTotal: number
@@ -104,17 +103,8 @@ export function SeccionFuentesPago({
   return (
     <div className='space-y-4'>
       {/* Cobertura: total, cubierto y lo que falta, con un tramo por fuente */}
-      <div
-        className={cn(
-          'rounded-2xl border p-4 transition-colors',
-          sumaCierra && !sobra
-            ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-            : sobra
-              ? 'border-amber-200 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-500/10'
-              : 'border-gray-200 bg-gray-50/70 dark:border-gray-700 dark:bg-gray-800/40'
-        )}
-      >
-        <div className='grid grid-cols-3 gap-2 text-center'>
+      <div className='rounded-lg bg-slate-100 p-4 dark:bg-slate-700/50'>
+        <dl className='grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-3'>
           <Cifra etiqueta='Total a cubrir' valor={formatCurrency(valorTotal)} />
           <Cifra
             etiqueta={`Cubierto · ${pct.toFixed(0)} %`}
@@ -125,9 +115,9 @@ export function SeccionFuentesPago({
             valor={formatCurrency(Math.abs(diferencia))}
             tono={sumaCierra && !sobra ? 'ok' : sobra ? 'sobra' : 'falta'}
           />
-        </div>
+        </dl>
 
-        <div className='mt-3 flex h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-black/5 dark:bg-gray-900'>
+        <div className='mt-3 flex h-2 overflow-hidden rounded-[4px] bg-slate-300 dark:bg-slate-600'>
           {enUso.map(f => {
             const ancho = Math.min(pctDe(montoDe(f)), 100)
             return ancho > 0 ? (
@@ -135,7 +125,7 @@ export function SeccionFuentesPago({
                 key={f.tipo}
                 title={`${f.tipo}: ${formatCurrency(montoDe(f))}`}
                 className={cn(
-                  'h-full first:rounded-l-full last:rounded-r-full',
+                  'h-full',
                   getFuenteColorClasses(tipoDe(f.tipo)?.color).barra
                 )}
                 animate={{ width: `${ancho}%` }}
@@ -147,12 +137,12 @@ export function SeccionFuentesPago({
 
         <p
           className={cn(
-            'mt-2 flex items-center gap-1.5 text-xs font-semibold',
+            'mt-2 flex items-center gap-1.5 text-[13px] font-semibold',
             sumaCierra && !sobra
-              ? 'text-emerald-700 dark:text-emerald-300'
+              ? 'text-emerald-800 dark:text-emerald-300'
               : sobra
-                ? 'text-amber-700 dark:text-amber-300'
-                : 'text-gray-700 dark:text-gray-200'
+                ? 'text-amber-900 dark:text-amber-300'
+                : 'text-slate-700 dark:text-slate-200'
           )}
         >
           {sumaCierra && !sobra ? (
@@ -197,42 +187,31 @@ export function SeccionFuentesPago({
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 className={cn(
-                  'relative overflow-hidden rounded-2xl border bg-white shadow-sm dark:bg-gray-900',
+                  'rounded-lg border bg-white dark:bg-slate-800/60',
                   esError
                     ? 'border-red-300 dark:border-red-500/50'
-                    : 'border-gray-200 dark:border-gray-700'
+                    : 'border-slate-200 dark:border-slate-700'
                 )}
               >
-                <span
-                  aria-hidden
-                  className={cn('absolute inset-y-0 left-0 w-1', color.barra)}
-                />
                 <div className='flex items-center gap-3 py-3 pl-4 pr-3'>
                   <span
                     className={cn(
-                      'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
+                      'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white',
                       color.icon
                     )}
                   >
-                    <Icono className='h-5 w-5' />
+                    <Icono className='h-4 w-4' />
                   </span>
                   <div className='min-w-0 flex-1'>
-                    <p className='truncate font-semibold text-gray-900 dark:text-white'>
+                    <p className='break-words text-sm font-semibold text-slate-900 dark:text-white'>
                       {fuente.tipo}
                     </p>
                     <p className='flex flex-wrap items-center gap-x-2 text-sm'>
-                      <span
-                        className={cn('font-bold tabular-nums', color.texto)}
-                      >
+                      <span className='font-medium tabular-nums text-slate-900 dark:text-white'>
                         {monto > 0 ? formatCurrency(monto) : 'Sin monto'}
                       </span>
                       {monto > 0 ? (
-                        <span
-                          className={cn(
-                            'rounded-full px-1.5 py-0.5 text-[11px] font-semibold',
-                            color.badge
-                          )}
-                        >
+                        <span className='text-[13px] text-slate-600 dark:text-slate-400'>
                           {pctDe(monto).toFixed(1)} % del total
                         </span>
                       ) : null}
@@ -248,7 +227,7 @@ export function SeccionFuentesPago({
                     }
                     aria-label={`Quitar ${fuente.tipo}`}
                     title='Quitar esta fuente'
-                    className='flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400'
+                    className='flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/10 dark:hover:text-red-400'
                   >
                     <X className='h-4 w-4' />
                   </button>
@@ -256,9 +235,9 @@ export function SeccionFuentesPago({
 
                 {/* Mínimo requerido (traslado) */}
                 {minAmounts?.[fuente.tipo] ? (
-                  <div className='mx-4 mb-2 flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 dark:border-amber-800 dark:bg-amber-950/30'>
-                    <AlertTriangle className='h-3.5 w-3.5 shrink-0 text-amber-500' />
-                    <p className='text-xs text-amber-800 dark:text-amber-200'>
+                  <div className={cn(AVISO.ambar, 'mx-3 mb-3')}>
+                    <AlertTriangle className='mt-px h-3.5 w-3.5 shrink-0' />
+                    <p>
                       Mínimo requerido:{' '}
                       <strong>{formatCurrency(minAmounts[fuente.tipo])}</strong>{' '}
                       (ya abonado en la negociación actual)
@@ -266,7 +245,7 @@ export function SeccionFuentesPago({
                   </div>
                 ) : null}
 
-                <div className='border-t border-gray-100 px-4 pb-4 pt-3 dark:border-gray-800'>
+                <div className='border-t border-slate-100 px-4 pb-4 pt-3 dark:border-slate-800'>
                   <FuenteExpandida
                     fuente={fuente}
                     camposConfig={tipo?.configuracion_campos?.campos ?? []}
@@ -291,7 +270,7 @@ export function SeccionFuentesPago({
       {/* Fuentes disponibles: un toque la agrega */}
       {disponibles.length > 0 ? (
         <div>
-          <p className='mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100'>
+          <p className='mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100'>
             {enUso.length > 0
               ? 'Agregar otra fuente'
               : 'Agrega una fuente de pago'}
@@ -311,7 +290,11 @@ export function SeccionFuentesPago({
                       true
                     )
                   }
-                  className='inline-flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-white py-1.5 pl-1.5 pr-3 text-sm font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-gray-400 hover:shadow-sm dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-gray-500'
+                  className={cn(
+                    'inline-flex min-h-10 items-center gap-2 rounded-lg py-1 pl-1.5 pr-3 text-left text-sm font-medium',
+                    OPCION.base,
+                    OPCION.libre
+                  )}
                 >
                   <span
                     className={cn(
@@ -321,8 +304,11 @@ export function SeccionFuentesPago({
                   >
                     <Icono className='h-3.5 w-3.5' />
                   </span>
-                  <Plus className='h-3.5 w-3.5 text-gray-400' />
                   {fuente.tipo}
+                  <Plus
+                    className='h-4 w-4 flex-shrink-0 text-slate-500'
+                    aria-hidden
+                  />
                 </button>
               )
             })}
@@ -343,24 +329,22 @@ function Cifra({
   tono?: 'falta' | 'sobra' | 'ok'
 }) {
   return (
-    <div className='min-w-0 rounded-xl bg-white/80 px-2 py-2 dark:bg-gray-900/60'>
-      <p className='truncate text-[11px] font-medium text-gray-600 dark:text-gray-300'>
+    <div className='flex min-w-0 items-baseline justify-between gap-2 sm:block'>
+      <dt className='text-[13px] text-slate-700 dark:text-slate-300'>
         {etiqueta}
-      </p>
-      <p
+      </dt>
+      <dd
         className={cn(
-          'truncate text-sm font-bold tabular-nums sm:text-base',
-          tono === 'falta'
-            ? 'text-rose-600 dark:text-rose-400'
-            : tono === 'sobra'
-              ? 'text-amber-600 dark:text-amber-400'
-              : tono === 'ok'
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-gray-900 dark:text-white'
+          'whitespace-nowrap text-sm font-semibold tabular-nums sm:text-base',
+          tono === 'sobra' || tono === 'falta'
+            ? 'text-amber-800 dark:text-amber-300'
+            : tono === 'ok'
+              ? 'text-emerald-700 dark:text-emerald-400'
+              : 'text-slate-900 dark:text-white'
         )}
       >
         {valor}
-      </p>
+      </dd>
     </div>
   )
 }
@@ -471,12 +455,12 @@ function FuenteExpandida({
   // Crédito con la constructora: muestra el formulario de amortización
   if (generaCuotas) {
     return (
-      <div className={s.fuentes.fuenteContent}>
+      <div className='space-y-3'>
         {/* Error inline para crédito constructora */}
         {esError && mensajeError ? (
-          <div className='mb-3 flex items-start gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2.5 dark:border-red-800 dark:bg-red-950/40'>
-            <XCircle className='mt-0.5 h-4 w-4 shrink-0 text-red-500' />
-            <p className='text-xs font-semibold text-red-700 dark:text-red-300'>
+          <div className='flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-red-800 dark:bg-red-500/10 dark:text-red-300'>
+            <XCircle className='mt-px h-4 w-4 shrink-0' />
+            <p className='text-[13px] font-medium leading-snug'>
               {mensajeError}
             </p>
           </div>
@@ -490,17 +474,15 @@ function FuenteExpandida({
   }
 
   return (
-    <div className={s.fuentes.fuenteContent}>
+    <div className='space-y-3'>
       {/* Error inline para fuentes con monto mínimo */}
       {esError && mensajeError ? (
-        <div className='mb-3 flex items-start gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2.5 dark:border-red-800 dark:bg-red-950/40'>
-          <XCircle className='mt-0.5 h-4 w-4 shrink-0 text-red-500' />
-          <p className='text-xs font-semibold text-red-700 dark:text-red-300'>
-            {mensajeError}
-          </p>
+        <div className='flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-red-800 dark:bg-red-500/10 dark:text-red-300'>
+          <XCircle className='mt-px h-4 w-4 shrink-0' />
+          <p className='text-[13px] font-medium leading-snug'>{mensajeError}</p>
         </div>
       ) : null}
-      <div className={cn('grid gap-3', sorted.length > 1 && 'sm:grid-cols-2')}>
+      <div className={cn('grid gap-4', sorted.length > 1 && 'sm:grid-cols-2')}>
         {sorted.map(campo => (
           <div
             key={campo.nombre}

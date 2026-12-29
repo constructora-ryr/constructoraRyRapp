@@ -9,7 +9,7 @@
 
 import { useCallback, type KeyboardEvent } from 'react'
 
-import { Cake } from 'lucide-react'
+import { Cake, IdCard } from 'lucide-react'
 import type {
   FieldErrors,
   Path,
@@ -128,7 +128,6 @@ export function PasoPersonal<T extends ClienteAccordionFormValues>({
           label='Nombres'
           required
           autoComplete='off'
-          moduleName='clientes'
           error={errors.nombres?.message as string}
         />
         <AccordionWizardField
@@ -136,7 +135,6 @@ export function PasoPersonal<T extends ClienteAccordionFormValues>({
           label='Apellidos'
           required
           autoComplete='off'
-          moduleName='clientes'
           error={errors.apellidos?.message as string}
         />
       </div>
@@ -151,7 +149,7 @@ export function PasoPersonal<T extends ClienteAccordionFormValues>({
         />
       </div>
 
-      <div>
+      <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
         <AccordionWizardField
           {...register(campo('numero_documento'), {
             setValueAs: (v: string) =>
@@ -159,34 +157,35 @@ export function PasoPersonal<T extends ClienteAccordionFormValues>({
           })}
           label={`Número de ${reglas.label.toLowerCase()}`}
           required
+          icon={IdCard}
           autoComplete='off'
-          moduleName='clientes'
           inputMode={reglas.inputMode}
           maxLength={reglas.maxLength}
           onKeyDown={filtrarTeclas}
           error={errors.numero_documento?.message as string}
+          ayuda={
+            documento.estado === 'vacio' || documento.estado === 'error' ? (
+              reglas.descripcion
+            ) : (
+              <IndicadorDocumento estado={documento} />
+            )
+          }
         />
-        <div className='mt-1.5 flex flex-wrap items-center justify-between gap-2'>
-          <p className='text-[11px] text-gray-400'>{reglas.descripcion}</p>
-          <IndicadorDocumento estado={documento} />
-        </div>
-      </div>
-
-      <div className='grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-start'>
         <AccordionWizardField
           {...register(campo('fecha_nacimiento'))}
-          label='Fecha de nacimiento'
+          label='Fecha de nacimiento (opcional)'
           type='date'
           max={fechaMaxima()}
-          moduleName='clientes'
           error={errors.fecha_nacimiento?.message as string}
+          ayuda={
+            anos !== null ? (
+              <span className='inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white'>
+                <Cake className='h-4 w-4 text-slate-500' aria-hidden />
+                {anos} años
+              </span>
+            ) : null
+          }
         />
-        {anos !== null ? (
-          <span className='inline-flex h-[52px] items-center gap-2 rounded-xl bg-cyan-50 px-4 text-sm font-semibold text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-300'>
-            <Cake className='h-4 w-4' />
-            {anos} años
-          </span>
-        ) : null}
       </div>
 
       <div>

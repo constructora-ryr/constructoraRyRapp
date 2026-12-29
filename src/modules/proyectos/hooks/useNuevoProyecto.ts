@@ -26,14 +26,14 @@ import { useProyectosForm } from './useProyectosForm'
 export const PASOS_PROYECTO: WizardStepConfig[] = [
   {
     id: 1,
-    title: 'Información General',
+    title: 'Información general',
     description:
       'Define el nombre, departamento, ciudad, dirección y una descripción del proyecto de construcción.',
     icon: Building2,
   },
   {
     id: 2,
-    title: 'Estado y Fechas',
+    title: 'Estado y fechas',
     description:
       'Selecciona el estado actual del proyecto y las fechas de inicio y fin estimada.',
     icon: CalendarDays,

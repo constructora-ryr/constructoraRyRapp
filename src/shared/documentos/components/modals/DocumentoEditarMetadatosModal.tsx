@@ -17,7 +17,6 @@ import {
   AccordionWizardTextarea,
 } from '@/shared/components/accordion-wizard'
 import { FormSelect } from '@/shared/components/ui/form-select'
-import { type ModuleName } from '@/shared/config/module-themes'
 import { cn } from '@/shared/utils/helpers'
 
 import { useDocumentoEditarMetadatosModal } from '../../hooks/useDocumentoEditarMetadatosModal'
@@ -34,7 +33,6 @@ interface DocumentoEditarMetadatosModalProps {
   documento: DocumentoProyecto
   categorias: CategoriaDocumento[]
   tipoEntidad?: TipoEntidad
-  moduleName?: ModuleName
   onClose: () => void
   onEditado?: () => void | Promise<void>
 }
@@ -44,7 +42,6 @@ export function DocumentoEditarMetadatosModal({
   documento,
   categorias,
   tipoEntidad = 'proyecto',
-  moduleName = 'proyectos',
   onClose,
   onEditado,
 }: DocumentoEditarMetadatosModalProps) {
@@ -134,7 +131,6 @@ export function DocumentoEditarMetadatosModal({
                   {/* Titulo */}
                   <AccordionWizardField
                     label='Título del documento'
-                    moduleName={moduleName}
                     required
                     minLength={3}
                     maxLength={200}
@@ -146,7 +142,6 @@ export function DocumentoEditarMetadatosModal({
                   {/* Descripcion */}
                   <AccordionWizardTextarea
                     label='Descripción (opcional)'
-                    moduleName={moduleName}
                     rows={2}
                     maxLength={1000}
                     value={descripcion}

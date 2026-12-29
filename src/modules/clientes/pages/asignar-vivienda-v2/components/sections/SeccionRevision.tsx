@@ -10,16 +10,12 @@ import { useCallback, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   Banknote,
-  Building2,
   CheckCircle2,
   Download,
   FileText,
   Home,
   Loader2,
-  Pencil,
   StickyNote,
-  User,
-  type LucideIcon,
 } from 'lucide-react'
 
 import { formatCurrency } from '@/lib/utils/format.utils'
@@ -32,6 +28,12 @@ import { LABELS_TIPO_DESCUENTO } from '@/modules/clientes/constants/descuento.co
 import { generarPDFPreview } from '@/modules/clientes/services/pdf-negociacion-preview.service'
 import { useEntidadesFinancierasCombinadas } from '@/modules/configuracion/hooks/useEntidadesFinancierasParaFuentes'
 import type { TipoFuentePagoConCampos } from '@/modules/configuracion/types/campos-dinamicos.types'
+import {
+  AVISO,
+  BOTONES,
+  ListaResumen,
+  SeccionResumen,
+} from '@/shared/components/accordion-wizard'
 import { getFuenteColorClasses } from '@/shared/constants/fuentes-pago.constants'
 import { cn } from '@/shared/utils/helpers'
 
@@ -56,42 +58,6 @@ interface SeccionRevisionProps {
   onEditarSeccion2: () => void
 }
 
-function Tarjeta({
-  titulo,
-  icon: Icon,
-  onEditar,
-  children,
-}: {
-  titulo: string
-  icon: LucideIcon
-  onEditar?: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <section className='rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900'>
-      <header className='mb-2 flex items-center gap-2'>
-        <span className='flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-50 text-cyan-600 dark:bg-cyan-500/10 dark:text-cyan-300'>
-          <Icon className='h-4 w-4' />
-        </span>
-        <h3 className='flex-1 font-semibold text-gray-900 dark:text-white'>
-          {titulo}
-        </h3>
-        {onEditar ? (
-          <button
-            type='button'
-            onClick={onEditar}
-            className='inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-cyan-700 transition-colors hover:bg-cyan-50 dark:text-cyan-300 dark:hover:bg-cyan-500/10'
-          >
-            <Pencil className='h-3 w-3' />
-            Editar
-          </button>
-        ) : null}
-      </header>
-      {children}
-    </section>
-  )
-}
-
 function Fila({
   etiqueta,
   valor,
@@ -106,14 +72,14 @@ function Fila({
       className={cn(
         'flex items-center justify-between gap-3 py-1 text-sm',
         tono === 'total' &&
-          'mt-1 border-t border-gray-200 pt-2 dark:border-gray-700'
+          'mt-1 border-t border-slate-200 pt-2 dark:border-slate-700'
       )}
     >
       <span
         className={
           tono === 'total'
-            ? 'font-semibold text-gray-900 dark:text-white'
-            : 'text-gray-600 dark:text-gray-300'
+            ? 'font-semibold text-slate-900 dark:text-white'
+            : 'text-slate-600 dark:text-slate-300'
         }
       >
         {etiqueta}
@@ -122,10 +88,10 @@ function Fila({
         className={cn(
           'tabular-nums',
           tono === 'total'
-            ? 'text-base font-extrabold text-cyan-700 dark:text-cyan-300'
+            ? 'text-base font-bold text-slate-900 dark:text-white'
             : tono === 'descuento'
-              ? 'font-semibold text-emerald-600 dark:text-emerald-400'
-              : 'font-semibold text-gray-900 dark:text-white'
+              ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+              : 'font-semibold text-slate-900 dark:text-white'
         )}
       >
         {valor}
@@ -230,47 +196,35 @@ export function SeccionRevision({
   return (
     <div className='space-y-4'>
       {/* Lo que se va a confirmar */}
-      <div className='relative overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-600 via-blue-600 to-indigo-600 p-5 text-white shadow-lg shadow-blue-900/15 dark:from-cyan-700 dark:via-blue-700 dark:to-indigo-800'>
-        <span className='pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl' />
-        <p className='relative text-xs font-medium uppercase tracking-wide text-white/75'>
-          Vas a asignar
-        </p>
-        <p className='relative mt-0.5 flex items-center gap-2 text-xl font-bold'>
-          <Home className='h-5 w-5 flex-shrink-0' />
+      <div className='rounded-lg bg-slate-100 p-4 dark:bg-slate-700/50'>
+        <p className='font-[family-name:var(--font-jakarta)] text-base font-bold tracking-tight text-slate-900 dark:text-white'>
           {casa}
         </p>
-        <p className='relative mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/90'>
-          <span className='inline-flex items-center gap-1'>
-            <User className='h-3.5 w-3.5' />
-            {clienteNombre}
-          </span>
-          {proyectoNombre ? (
-            <span className='inline-flex items-center gap-1'>
-              <Building2 className='h-3.5 w-3.5' />
-              {proyectoNombre}
-            </span>
-          ) : null}
+        <p className='mt-0.5 text-sm text-slate-700 dark:text-slate-300'>
+          Para {clienteNombre}
+          {proyectoNombre ? ` · ${proyectoNombre}` : ''}
         </p>
-
-        <div className='relative mt-4 flex flex-wrap items-end justify-between gap-3'>
+        <div className='mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-t border-slate-300 pt-3 dark:border-slate-600'>
           <div>
-            <p className='text-xs text-white/80'>Total a pagar</p>
-            <p className='text-3xl font-extrabold tabular-nums'>
+            <p className='text-[13px] text-slate-700 dark:text-slate-300'>
+              Total a pagar
+            </p>
+            <p className='font-[family-name:var(--font-jakarta)] text-2xl font-bold tabular-nums leading-tight tracking-tight text-slate-900 dark:text-white'>
               {formatCurrency(valorTotal)}
             </p>
           </div>
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1',
+              'inline-flex items-center gap-1.5 text-sm font-semibold',
               cuadra
-                ? 'bg-emerald-400/25 text-white ring-emerald-200/50'
-                : 'bg-amber-400/30 text-white ring-amber-200/60'
+                ? 'text-emerald-800 dark:text-emerald-300'
+                : 'text-amber-900 dark:text-amber-300'
             )}
           >
             {cuadra ? (
-              <CheckCircle2 className='h-3.5 w-3.5' />
+              <CheckCircle2 className='h-4 w-4' aria-hidden />
             ) : (
-              <AlertTriangle className='h-3.5 w-3.5' />
+              <AlertTriangle className='h-4 w-4' aria-hidden />
             )}
             {cuadra
               ? 'Cubierto al 100 %'
@@ -281,122 +235,126 @@ export function SeccionRevision({
         </div>
       </div>
 
-      {/* Valor de la casa */}
-      <Tarjeta
-        titulo='Valor de la casa'
-        icon={Home}
-        onEditar={onEditarSeccion1}
-      >
-        <Fila etiqueta='Valor de la casa' valor={formatCurrency(valorBase)} />
-        {gastosNotariales > 0 ? (
+      <ListaResumen>
+        {/* Valor de la casa */}
+        <SeccionResumen
+          titulo='Valor de la casa'
+          icon={Home}
+          onEditar={onEditarSeccion1}
+        >
+          <Fila etiqueta='Valor de la casa' valor={formatCurrency(valorBase)} />
+          {gastosNotariales > 0 ? (
+            <Fila
+              etiqueta='Gastos notariales'
+              valor={`+ ${formatCurrency(gastosNotariales)}`}
+            />
+          ) : null}
+          {recargoEsquinera > 0 ? (
+            <Fila
+              etiqueta='Recargo esquinera'
+              valor={`+ ${formatCurrency(recargoEsquinera)}`}
+            />
+          ) : null}
+          {conDescuento ? (
+            <Fila
+              etiqueta={`Descuento ${pctDescuento.toFixed(1)} %${
+                tipoDescuento
+                  ? ` · ${LABELS_TIPO_DESCUENTO[tipoDescuento as keyof typeof LABELS_TIPO_DESCUENTO] ?? tipoDescuento}`
+                  : ''
+              }`}
+              valor={`− ${formatCurrency(descuentoAplicado)}`}
+              tono='descuento'
+            />
+          ) : null}
           <Fila
-            etiqueta='Gastos notariales'
-            valor={`+ ${formatCurrency(gastosNotariales)}`}
+            etiqueta='Total a pagar'
+            valor={formatCurrency(valorTotal)}
+            tono='total'
           />
-        ) : null}
-        {recargoEsquinera > 0 ? (
-          <Fila
-            etiqueta='Recargo esquinera'
-            valor={`+ ${formatCurrency(recargoEsquinera)}`}
-          />
-        ) : null}
-        {conDescuento ? (
-          <Fila
-            etiqueta={`Descuento ${pctDescuento.toFixed(1)} %${
-              tipoDescuento
-                ? ` · ${LABELS_TIPO_DESCUENTO[tipoDescuento as keyof typeof LABELS_TIPO_DESCUENTO] ?? tipoDescuento}`
-                : ''
-            }`}
-            valor={`− ${formatCurrency(descuentoAplicado)}`}
-            tono='descuento'
-          />
-        ) : null}
-        <Fila
-          etiqueta='Total a pagar'
-          valor={formatCurrency(valorTotal)}
-          tono='total'
-        />
 
-        {valorEscrituraPublica > 0 ? (
-          <p
-            className={cn(
-              'mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs',
-              escrituraDistinta
-                ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30'
-                : 'bg-gray-50 text-gray-600 dark:bg-gray-800/60 dark:text-gray-300'
-            )}
-          >
-            <FileText className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />
-            <span>
-              Valor en escritura pública:{' '}
-              <strong className='tabular-nums'>
-                {formatCurrency(valorEscrituraPublica)}
-              </strong>
-              {escrituraDistinta
-                ? '. Es distinto del total a pagar; revisa que sea intencional.'
-                : ''}
-            </span>
-          </p>
-        ) : null}
-      </Tarjeta>
-
-      {/* Cómo se paga */}
-      <Tarjeta
-        titulo='Cómo se paga'
-        icon={Banknote}
-        onEditar={onEditarSeccion2}
-      >
-        <div className='mb-1 flex h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800'>
-          {fuentesActivas.map(f => (
-            <span
-              key={f.tipo}
+          {valorEscrituraPublica > 0 ? (
+            <p
               className={cn(
-                'h-full',
-                getFuenteColorClasses(
-                  tiposConCampos.find(t => t.nombre === f.tipo)?.color
-                ).barra
+                escrituraDistinta ? AVISO.ambar : AVISO.gris,
+                'mt-3'
               )}
-              style={{
-                width: `${valorTotal > 0 ? Math.min((montoFuente(f, tiposConCampos) / valorTotal) * 100, 100) : 0}%`,
-              }}
-            />
-          ))}
-        </div>
-        <div className='divide-y divide-gray-100 dark:divide-gray-800'>
-          {fuentesActivas.map(f => (
-            <FilaFuenteRevision
-              key={f.tipo}
-              f={f}
-              tiposConCampos={tiposConCampos}
-              entidades={entidades}
-              valorTotal={valorTotal}
-            />
-          ))}
-        </div>
-        {!cuadra ? (
-          <p className='mt-2 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30'>
-            <AlertTriangle className='mt-0.5 h-3.5 w-3.5 flex-shrink-0' />
-            {diferencia > 0
-              ? `Las fuentes suman ${formatCurrency(totalFuentes)}: se devolverán ${formatCurrency(diferencia)} al cliente.`
-              : `Las fuentes suman ${formatCurrency(totalFuentes)}: faltan ${formatCurrency(-diferencia)}.`}
-          </p>
-        ) : null}
-      </Tarjeta>
+            >
+              <FileText className='mt-px h-4 w-4 flex-shrink-0' />
+              <span>
+                Valor en escritura pública:{' '}
+                <strong className='tabular-nums'>
+                  {formatCurrency(valorEscrituraPublica)}
+                </strong>
+                {escrituraDistinta
+                  ? '. Es distinto del total a pagar; revisa que sea intencional.'
+                  : ''}
+              </span>
+            </p>
+          ) : null}
+        </SeccionResumen>
 
-      {notas ? (
-        <Tarjeta titulo='Notas' icon={StickyNote} onEditar={onEditarSeccion1}>
-          <p className='whitespace-pre-line text-sm text-gray-700 dark:text-gray-200'>
-            {notas}
-          </p>
-        </Tarjeta>
-      ) : null}
+        {/* Cómo se paga */}
+        <SeccionResumen
+          titulo='Cómo se paga'
+          icon={Banknote}
+          onEditar={onEditarSeccion2}
+        >
+          <div className='mb-1 flex h-2 overflow-hidden rounded-[4px] bg-slate-200 dark:bg-slate-700'>
+            {fuentesActivas.map(f => (
+              <span
+                key={f.tipo}
+                className={cn(
+                  'h-full',
+                  getFuenteColorClasses(
+                    tiposConCampos.find(t => t.nombre === f.tipo)?.color
+                  ).barra
+                )}
+                style={{
+                  width: `${valorTotal > 0 ? Math.min((montoFuente(f, tiposConCampos) / valorTotal) * 100, 100) : 0}%`,
+                }}
+              />
+            ))}
+          </div>
+          <div className='divide-y divide-slate-200 dark:divide-slate-700/60'>
+            {fuentesActivas.map(f => (
+              <FilaFuenteRevision
+                key={f.tipo}
+                f={f}
+                tiposConCampos={tiposConCampos}
+                entidades={entidades}
+                valorTotal={valorTotal}
+              />
+            ))}
+          </div>
+          {!cuadra ? (
+            <p className={cn(AVISO.ambar, 'mt-2')}>
+              <AlertTriangle className='mt-px h-4 w-4 flex-shrink-0' />
+              {diferencia > 0
+                ? `Las fuentes suman ${formatCurrency(totalFuentes)}: se devolverán ${formatCurrency(diferencia)} al cliente.`
+                : `Las fuentes suman ${formatCurrency(totalFuentes)}: faltan ${formatCurrency(-diferencia)}.`}
+            </p>
+          ) : null}
+        </SeccionResumen>
+
+        {notas ? (
+          <SeccionResumen
+            titulo='Notas'
+            icon={StickyNote}
+            onEditar={onEditarSeccion1}
+          >
+            <p className='whitespace-pre-line text-sm text-slate-700 dark:text-slate-200'>
+              {notas}
+            </p>
+          </SeccionResumen>
+        ) : null}
+      </ListaResumen>
 
       <div className='flex justify-end'>
         <button
           type='button'
           onClick={handleDescargarPDF}
           disabled={generandoPDF}
-          className='inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800'
+          className={BOTONES.secundario}
         >
           {generandoPDF ? (
             <Loader2 className='h-4 w-4 animate-spin' />

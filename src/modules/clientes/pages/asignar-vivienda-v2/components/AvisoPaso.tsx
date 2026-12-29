@@ -32,9 +32,9 @@ export function AvisoPaso({
       role='alert'
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className='mt-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-500/30 dark:bg-red-500/10'
+      className='mt-4 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 dark:bg-red-500/10'
     >
-      <AlertCircle className='mt-0.5 h-5 w-5 flex-shrink-0 text-red-600 dark:text-red-400' />
+      <AlertCircle className='mt-0.5 h-4 w-4 flex-shrink-0 text-red-600 dark:text-red-400' />
       <div className='min-w-0 text-sm'>
         <p className='font-semibold text-red-800 dark:text-red-200'>{titulo}</p>
         {mensajes.length === 1 ? (

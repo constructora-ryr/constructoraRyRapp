@@ -1,172 +1,70 @@
 /**
- * Estilos paramétricos para Accordion Wizard
- * Usa SOLO strings completos de Tailwind (JIT-safe, sin interpolación dinámica)
- * Colores del módulo vienen de moduleThemes.classes (pre-built)
+ * Estilos de los asistentes (crear, editar, asignar y trasladar): los mismos
+ * para todos los módulos. El rojo de la marca queda para el foco y el botón
+ * principal; lo elegido va en negro; el color restante solo indica estado.
  */
 
-import { colorDeModulo } from '@/shared/config/color-modulo'
-import { moduleThemes, type ModuleName } from '@/shared/config/module-themes'
+const CONTROL =
+  'min-h-11 w-full rounded-lg border bg-white px-3 py-2.5 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-500 focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400 dark:[color-scheme:dark] dark:disabled:bg-slate-800 dark:disabled:text-slate-400 sm:text-sm'
 
-// ============================================================
-// MAPAS DE CLASES COMPLETAS POR MÓDULO (Tailwind JIT-safe)
-// ============================================================
+const BORDE =
+  'border-slate-300 focus:border-[#c62828] focus:ring-[#c62828]/20 dark:border-slate-600 dark:focus:border-red-400'
 
-const PAGE_BG: Record<string, string> = {
-  proyectos:
-    'min-h-screen bg-gradient-to-br from-gray-50 via-green-50/20 to-emerald-50/20 dark:from-gray-950 dark:via-green-950/10 dark:to-emerald-950/10',
-  viviendas:
-    'min-h-screen bg-gradient-to-br from-gray-50 via-orange-50/20 to-amber-50/20 dark:from-gray-950 dark:via-orange-950/10 dark:to-amber-950/10',
-  clientes:
-    'min-h-screen bg-gradient-to-br from-gray-50 via-cyan-50/20 to-blue-50/20 dark:from-gray-950 dark:via-cyan-950/10 dark:to-blue-950/10',
-  negociaciones:
-    'min-h-screen bg-gradient-to-br from-gray-50 via-pink-50/20 to-purple-50/20 dark:from-gray-950 dark:via-pink-950/10 dark:to-purple-950/10',
-  abonos:
-    'min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/20 to-indigo-50/20 dark:from-gray-950 dark:via-blue-950/10 dark:to-indigo-950/10',
-  documentos:
-    'min-h-screen bg-gradient-to-br from-gray-50 via-red-50/20 to-rose-50/20 dark:from-gray-950 dark:via-red-950/10 dark:to-rose-950/10',
-  auditorias:
-    'min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/20 to-indigo-50/20 dark:from-gray-950 dark:via-blue-950/10 dark:to-indigo-950/10',
-}
+const BORDE_ERROR =
+  'border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500'
 
-const SECTION_ACTIVE: Record<string, string> = {
-  proyectos:
-    'border-green-300 dark:border-green-700 bg-white dark:bg-gray-900 shadow-xl shadow-green-500/10',
-  viviendas:
-    'border-orange-300 dark:border-orange-700 bg-white dark:bg-gray-900 shadow-xl shadow-orange-500/10',
-  clientes:
-    'border-cyan-300 dark:border-cyan-700 bg-white dark:bg-gray-900 shadow-xl shadow-cyan-500/10',
-  negociaciones:
-    'border-pink-300 dark:border-pink-700 bg-white dark:bg-gray-900 shadow-xl shadow-pink-500/10',
-  abonos:
-    'border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 shadow-xl shadow-blue-500/10',
-  documentos:
-    'border-red-300 dark:border-red-700 bg-white dark:bg-gray-900 shadow-xl shadow-red-500/10',
-  auditorias:
-    'border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 shadow-xl shadow-blue-500/10',
-}
+const FOCO =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900'
 
-const STEP_CIRCLE_ACTIVE: Record<string, string> = {
-  proyectos:
-    'w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center',
-  viviendas:
-    'w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center',
-  clientes:
-    'w-8 h-8 rounded-full bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center',
-  negociaciones:
-    'w-8 h-8 rounded-full bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center',
-  abonos:
-    'w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center',
-  documentos:
-    'w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center',
-  auditorias:
-    'w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center',
-}
+/** Campos con la etiqueta encima */
+export const CAMPO = {
+  etiqueta: 'mb-1.5 block text-sm font-semibold text-slate-900 dark:text-white',
+  obligatorio: 'ml-0.5 text-[#c62828] dark:text-red-400',
+  opcional: 'text-[13px] font-normal text-slate-600 dark:text-slate-400',
+  control: `${CONTROL} ${BORDE}`,
+  controlError: BORDE_ERROR,
+  /** Ícono dentro del control (que lleva `conIcono`) */
+  icono:
+    'pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400',
+  conIcono: 'pl-9 sm:pl-9',
+  ayuda: 'mt-1.5 text-[13px] leading-snug text-slate-600 dark:text-slate-400',
+  error:
+    'mt-1.5 flex items-start gap-1.5 text-[13px] font-medium leading-snug text-red-700 dark:text-red-400',
+} as const
 
-const FIELD_LABEL_VALID: Record<string, string> = {
-  proyectos: 'peer-valid:text-green-600 dark:peer-valid:text-green-400',
-  viviendas: 'peer-valid:text-orange-600 dark:peer-valid:text-orange-400',
-  clientes: 'peer-valid:text-cyan-600 dark:peer-valid:text-cyan-400',
-  negociaciones: 'peer-valid:text-pink-600 dark:peer-valid:text-pink-400',
-  abonos: 'peer-valid:text-blue-600 dark:peer-valid:text-blue-400',
-  documentos: 'peer-valid:text-red-600 dark:peer-valid:text-red-400',
-  auditorias: 'peer-valid:text-blue-600 dark:peer-valid:text-blue-400',
-}
+/** Opciones que se eligen con un toque (chips, tarjetas, números) */
+export const OPCION = {
+  base: `border transition-colors ${FOCO}`,
+  libre:
+    'border-slate-300 bg-white text-slate-800 hover:border-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-800',
+  /** Chip o número elegido */
+  elegida:
+    'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900',
+  /** Tarjeta elegida: contorno negro para que su contenido siga legible */
+  tarjetaElegida:
+    'border-zinc-900 bg-slate-50 ring-1 ring-zinc-900 dark:border-white dark:bg-slate-800 dark:ring-white',
+  /** Ícono dentro de una tarjeta de opción */
+  icono:
+    'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
+  iconoElegido:
+    'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900',
+  grupoError: 'ring-2 ring-red-500/40 ring-offset-2 dark:ring-offset-slate-900',
+} as const
 
-const FIELD_FOCUS: Record<string, string> = {
-  proyectos:
-    'focus:border-green-500 focus:shadow-[0_0_0_3px] focus:shadow-green-500/15',
-  viviendas:
-    'focus:border-orange-500 focus:shadow-[0_0_0_3px] focus:shadow-orange-500/15',
-  clientes:
-    'focus:border-cyan-500 focus:shadow-[0_0_0_3px] focus:shadow-cyan-500/15',
-  negociaciones:
-    'focus:border-pink-500 focus:shadow-[0_0_0_3px] focus:shadow-pink-500/15',
-  abonos:
-    'focus:border-blue-500 focus:shadow-[0_0_0_3px] focus:shadow-blue-500/15',
-  documentos:
-    'focus:border-red-500 focus:shadow-[0_0_0_3px] focus:shadow-red-500/15',
-  auditorias:
-    'focus:border-blue-500 focus:shadow-[0_0_0_3px] focus:shadow-blue-500/15',
-}
+export const AVISO = {
+  ambar:
+    'flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-[13px] leading-snug text-amber-900 dark:bg-amber-500/10 dark:text-amber-200',
+  verde:
+    'flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-[13px] leading-snug text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200',
+  gris: 'flex items-start gap-2 rounded-lg bg-slate-100 px-3 py-2.5 text-[13px] leading-snug text-slate-700 dark:bg-slate-700/50 dark:text-slate-200',
+} as const
 
-const DOT_ACTIVE: Record<string, string> = {
-  proyectos: 'bg-green-500 w-6 rounded-full',
-  viviendas: 'bg-orange-500 w-6 rounded-full',
-  clientes: 'bg-cyan-500 w-6 rounded-full',
-  negociaciones: 'bg-pink-500 w-6 rounded-full',
-  abonos: 'bg-blue-500 w-6 rounded-full',
-  documentos: 'bg-red-500 w-6 rounded-full',
-  auditorias: 'bg-blue-500 w-6 rounded-full',
-}
+/** Botón de texto en rojo (Editar, Cancelar, volver a un valor…) */
+export const ENLACE = `inline-flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-[#c62828] transition-colors hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/10 ${FOCO}`
 
-// ============================================================
-// FUNCIÓN PRINCIPAL
-// ============================================================
+const BOTON = `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${FOCO}`
 
-export const getAccordionWizardStyles = (moduleName: ModuleName) => {
-  const theme = moduleThemes[moduleName]
-  const fallback = 'proyectos'
-
-  return {
-    page: {
-      container: PAGE_BG[moduleName] ?? PAGE_BG[fallback],
-      content: 'max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-3',
-    },
-    breadcrumbs: {
-      container: 'flex items-center justify-between gap-2 text-sm mb-6',
-      crumbs: 'flex items-center gap-2',
-      link: 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors',
-      separator: 'text-gray-300 dark:text-gray-600',
-      current: `${theme.classes.text.primary} font-medium`,
-      cancel:
-        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200',
-    },
-    section: {
-      base: 'rounded-2xl border-2 transition-all duration-200',
-      completed:
-        'group rounded-2xl border border-gray-200 bg-white px-4 py-3 sm:px-5 cursor-pointer transition-all hover:border-green-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900/70 dark:hover:border-green-800',
-      active: `rounded-2xl border-2 overflow-hidden ${SECTION_ACTIVE[moduleName] ?? SECTION_ACTIVE[fallback]}`,
-      pending:
-        'rounded-2xl border border-dashed border-gray-300 px-4 py-3 sm:px-5 opacity-60 dark:border-gray-700',
-    },
-    stepCircle: {
-      active: STEP_CIRCLE_ACTIVE[moduleName] ?? STEP_CIRCLE_ACTIVE[fallback],
-      completed:
-        'w-9 h-9 flex-shrink-0 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 shadow-sm shadow-green-500/30 flex items-center justify-center',
-      pending:
-        'w-9 h-9 flex-shrink-0 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center',
-    },
-    stepNumber: {
-      pending: 'text-sm font-medium text-gray-400 dark:text-gray-500',
-    },
-    progressBar: {
-      track: 'h-0.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden',
-      fill: `h-full bg-gradient-to-r ${theme.classes.gradient.primary} rounded-full`,
-    },
-    field: {
-      inputBase:
-        'w-full px-4 pt-5 pb-2 rounded-xl border-2 text-sm border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white placeholder-transparent transition-all duration-200 focus:outline-none',
-      inputFocus: FIELD_FOCUS[moduleName] ?? FIELD_FOCUS[fallback],
-      inputError:
-        'border-red-500 focus:border-red-500 focus:shadow-[0_0_0_3px] focus:shadow-red-500/15',
-      labelFloated: theme.classes.text.primary,
-      labelValid: FIELD_LABEL_VALID[moduleName] ?? FIELD_LABEL_VALID[fallback],
-    },
-    navigation: {
-      container:
-        'flex items-center justify-between mt-6 pt-4 border-t border-gray-100 dark:border-gray-800',
-      backButton:
-        'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors',
-      // Color plano del módulo (el mismo BotonPrincipal de los listados)
-      nextButton: `flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white ${colorDeModulo(moduleName).boton} shadow-sm hover:shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed`,
-      // Confirmar: verde plano (emerald-700, 5.5:1 con texto blanco)
-      submitButton:
-        'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm hover:shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed',
-      dot: 'h-2 rounded-full transition-all duration-300',
-      dotCompleted: 'w-2 bg-green-500',
-      dotActive: DOT_ACTIVE[moduleName] ?? DOT_ACTIVE[fallback],
-      dotPending: 'w-2 bg-gray-300 dark:bg-gray-600',
-    },
-    editButton: `${theme.classes.text.primary} flex flex-shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-gray-100 dark:hover:bg-gray-800`,
-  } as const
-}
+export const BOTONES = {
+  principal: `${BOTON} bg-[#c62828] text-white hover:bg-[#a81f22]`,
+  secundario: `${BOTON} border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-transparent dark:text-slate-100 dark:hover:bg-slate-700/50`,
+} as const

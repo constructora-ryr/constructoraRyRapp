@@ -30,14 +30,14 @@ export const PASOS_VIVIENDA: WizardStepConfig[] = [
   },
   {
     id: 3,
-    title: 'Información Legal',
+    title: 'Información legal',
     description:
       'Copia la matrícula y la nomenclatura del certificado de tradición.\nLa matrícula se verifica mientras escribes para evitar duplicados.\nEl área construida no puede ser mayor que la del lote.',
     icon: Scale,
   },
   {
     id: 4,
-    title: 'Información Financiera',
+    title: 'Información financiera',
     description:
       'Define el valor base: los gastos notariales se suman solos.\nSi la casa es esquinera, elige el recargo que le corresponde.',
     icon: DollarSign,

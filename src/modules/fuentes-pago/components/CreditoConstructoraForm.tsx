@@ -21,23 +21,21 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import {
-  AlertCircle,
-  Calendar,
-  ChevronDown,
-  ChevronUp,
-  DollarSign,
-  Info,
-  Percent,
-  TrendingUp,
-} from 'lucide-react'
+import { ChevronDown, ChevronUp, Info } from 'lucide-react'
 
+import { cn } from '@/lib/utils'
 import { formatDateCompact, getTodayDateString } from '@/lib/utils/date.utils'
 import type {
   ParametrosCredito,
   ResumenCredito,
 } from '@/modules/fuentes-pago/types'
 import { calcularTablaAmortizacion } from '@/modules/fuentes-pago/utils/calculos-credito'
+import {
+  AVISO,
+  BOTONES,
+  CAMPO,
+  OPCION,
+} from '@/shared/components/accordion-wizard/accordion-wizard.styles'
 
 interface CreditoConstructoraFormProps {
   parametrosIniciales?: ParametrosCredito | null
@@ -144,26 +142,17 @@ export function CreditoConstructoraForm({
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className='space-y-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-4 dark:border-indigo-800/50 dark:bg-indigo-900/10'>
-      <p className='flex items-center gap-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300'>
-        <TrendingUp className='h-4 w-4' />
-        Parámetros del Crédito con la Constructora
-      </p>
-
+    <div className='space-y-4'>
       {/* ── Inputs ────────────────────────────────────────────────────────── */}
-      <div className='space-y-3'>
+      <div className='space-y-4'>
         {/* Monto a financiar — fila completa */}
         <div>
-          <label className='mb-1.5 flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300'>
-            <DollarSign className='h-3.5 w-3.5 text-indigo-500' />
+          <label className={CAMPO.etiqueta}>
             Monto a financiar
-            <span className='ml-1 text-[10px] font-normal text-gray-400'>
-              (crédito que necesita el cliente)
-            </span>
-            <span className='text-red-500'>*</span>
+            <span className={CAMPO.obligatorio}>*</span>
           </label>
           <div className='relative'>
-            <span className='absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-500'>
+            <span className='absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-600 dark:text-slate-400'>
               $
             </span>
             <input
@@ -172,18 +161,17 @@ export function CreditoConstructoraForm({
               value={capitalStr}
               onChange={handleCapitalChange}
               placeholder='0'
-              className='w-full rounded-lg border-2 border-gray-200 bg-white py-2 pl-6 pr-3 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+              className={cn(CAMPO.control, 'pl-7 tabular-nums')}
             />
           </div>
         </div>
 
         {/* Tasa mensual + Mora diaria */}
-        <div className='grid grid-cols-2 gap-3'>
+        <div className='grid grid-cols-1 gap-4 min-[400px]:grid-cols-2'>
           {/* Tasa mensual */}
           <div>
-            <label className='mb-1.5 flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300'>
-              <Percent className='h-3.5 w-3.5 text-indigo-500' />
-              Tasa mensual (%) <span className='text-red-500'>*</span>
+            <label className={CAMPO.etiqueta}>
+              Tasa mensual (%) <span className={CAMPO.obligatorio}>*</span>
             </label>
             <input
               type='number'
@@ -193,18 +181,15 @@ export function CreditoConstructoraForm({
               value={tasa}
               onChange={e => setTasa(e.target.value)}
               placeholder='1.5'
-              className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+              className={CAMPO.control}
             />
           </div>
 
           {/* Tasa de mora diaria */}
           <div>
-            <label className='mb-1.5 flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300'>
-              <AlertCircle className='h-3.5 w-3.5 text-orange-500' />
+            <label className={CAMPO.etiqueta}>
               Mora diaria (%){' '}
-              <span className='text-[10px] font-normal text-gray-400'>
-                def: 0.1%
-              </span>
+              <span className={CAMPO.opcional}>por defecto 0,1</span>
             </label>
             <input
               type='number'
@@ -214,32 +199,30 @@ export function CreditoConstructoraForm({
               value={tasaMora}
               onChange={e => setTasaMora(e.target.value)}
               placeholder='0.1'
-              className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+              className={CAMPO.control}
             />
           </div>
         </div>
 
         {/* Fecha inicio + N° de cuotas */}
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
           {/* Fecha inicio */}
           <div>
-            <label className='mb-1.5 flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300'>
-              <Calendar className='h-3.5 w-3.5 text-indigo-500' />
-              Fecha de inicio <span className='text-red-500'>*</span>
+            <label className={CAMPO.etiqueta}>
+              Fecha de inicio <span className={CAMPO.obligatorio}>*</span>
             </label>
             <input
               type='date'
               value={fechaStr}
               onChange={e => setFechaStr(e.target.value)}
-              className='w-full rounded-lg border-2 border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+              className={CAMPO.control}
             />
           </div>
 
           {/* Número cuotas */}
           <div>
-            <label className='mb-1.5 flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300'>
-              <TrendingUp className='h-3.5 w-3.5 text-indigo-500' />
-              N° de cuotas <span className='text-red-500'>*</span>
+            <label className={CAMPO.etiqueta}>
+              N° de cuotas <span className={CAMPO.obligatorio}>*</span>
             </label>
             <div className='flex flex-wrap gap-1.5'>
               {OPCIONES_CUOTAS.map(n => (
@@ -247,13 +230,14 @@ export function CreditoConstructoraForm({
                   key={n}
                   type='button'
                   onClick={() => setCuotas(n)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
-                    cuotas === n
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30'
-                      : 'bg-gray-100 text-gray-600 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-gray-800 dark:text-gray-400'
-                  }`}
+                  className={cn(
+                    'min-h-10 min-w-10 rounded-lg px-2 text-sm font-medium tabular-nums',
+                    OPCION.base,
+                    cuotas === n ? OPCION.elegida : OPCION.libre
+                  )}
+                  aria-pressed={cuotas === n}
                 >
-                  {n}m
+                  {n}
                 </button>
               ))}
             </div>
@@ -264,51 +248,46 @@ export function CreditoConstructoraForm({
       {/* ── Vista previa de amortización ───────────────────────────────────── */}
       {calculo ? (
         <div className='space-y-3'>
-          {/* Resumen 3 tarjetas */}
-          <div className='grid grid-cols-3 gap-2 text-center text-xs'>
-            <div className='rounded-lg bg-white p-2 dark:bg-gray-800'>
-              <p className='text-gray-500 dark:text-gray-400'>A financiar</p>
-              <p className='font-bold text-gray-900 dark:text-white'>
-                ${calculo.capital.toLocaleString('es-CO')}
-              </p>
+          <dl className='space-y-1.5 rounded-lg bg-slate-100 px-4 py-3 text-sm dark:bg-slate-700/50'>
+            {[
+              ['A financiar', calculo.capital],
+              ['Intereses', calculo.interesTotal],
+              ['Total con intereses', calculo.montoTotal],
+            ].map(([etiqueta, valor]) => (
+              <div
+                key={etiqueta}
+                className='flex items-baseline justify-between gap-3'
+              >
+                <dt className='text-slate-700 dark:text-slate-300'>
+                  {etiqueta}
+                </dt>
+                <dd className='whitespace-nowrap font-medium tabular-nums text-slate-900 dark:text-white'>
+                  ${valor.toLocaleString('es-CO')}
+                </dd>
+              </div>
+            ))}
+            <div className='flex items-baseline justify-between gap-3 border-t border-slate-300 pt-2 dark:border-slate-600'>
+              <dt className='font-semibold text-slate-900 dark:text-white'>
+                Cuota mensual estimada
+              </dt>
+              <dd className='whitespace-nowrap font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums tracking-tight text-slate-900 dark:text-white'>
+                ${calculo.valorCuotaMensual.toLocaleString('es-CO')}
+              </dd>
             </div>
-            <div className='rounded-lg bg-white p-2 dark:bg-gray-800'>
-              <p className='text-gray-500 dark:text-gray-400'>Intereses</p>
-              <p className='font-bold text-orange-600 dark:text-orange-400'>
-                ${calculo.interesTotal.toLocaleString('es-CO')}
-              </p>
-            </div>
-            <div className='rounded-lg bg-white p-2 dark:bg-gray-800'>
-              <p className='text-gray-500 dark:text-gray-400'>Total</p>
-              <p className='font-bold text-indigo-700 dark:text-indigo-300'>
-                ${calculo.montoTotal.toLocaleString('es-CO')}
-              </p>
-            </div>
-          </div>
+          </dl>
 
-          {/* Cuota mensual banner */}
-          <div className='rounded-lg bg-indigo-600 px-4 py-2 text-center text-white'>
-            <p className='text-xs opacity-80'>Cuota mensual estimada</p>
-            <p className='text-lg font-bold'>
-              ${calculo.valorCuotaMensual.toLocaleString('es-CO')}
-            </p>
-          </div>
-
-          {/* Advertencia cierre financiero */}
-          <div className='flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 dark:border-amber-800/50 dark:bg-amber-900/10'>
-            <Info className='mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400' />
-            <p className='text-xs text-amber-800 dark:text-amber-200'>
-              <strong>Cierre financiero</strong>: se usa el capital ($
-              {calculo.capital.toLocaleString('es-CO')}) — los intereses no se
-              registran como deuda del cliente.
-            </p>
-          </div>
+          <p className='flex items-start gap-2 text-[13px] leading-snug text-slate-600 dark:text-slate-400'>
+            <Info className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
+            Para cubrir el total cuenta solo el capital ($
+            {calculo.capital.toLocaleString('es-CO')}); los intereses no se
+            registran como deuda del cliente.
+          </p>
 
           {/* Tabla de amortización colapsable */}
           <button
             type='button'
             onClick={() => setMostrarTabla(v => !v)}
-            className='flex w-full items-center justify-between rounded-lg bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400'
+            className={cn(BOTONES.secundario, 'w-full justify-between px-3')}
           >
             <span>
               Ver tabla de amortización ({calculo.cuotas.length} cuotas)
@@ -321,43 +300,43 @@ export function CreditoConstructoraForm({
           </button>
 
           {mostrarTabla && (
-            <div className='max-h-52 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700'>
-              <table className='w-full text-xs'>
-                <thead className='sticky top-0 bg-gray-50 dark:bg-gray-800'>
+            <div className='max-h-52 overflow-auto rounded-lg border border-slate-200 dark:border-slate-700'>
+              <table className='w-full text-[13px]'>
+                <thead className='sticky top-0 bg-slate-50 dark:bg-slate-800'>
                   <tr>
-                    <th className='px-3 py-2 text-left text-gray-600 dark:text-gray-400'>
+                    <th className='px-3 py-2 text-left text-slate-600 dark:text-slate-400'>
                       N°
                     </th>
-                    <th className='px-3 py-2 text-left text-gray-600 dark:text-gray-400'>
+                    <th className='px-3 py-2 text-left text-slate-600 dark:text-slate-400'>
                       Vencimiento
                     </th>
-                    <th className='px-3 py-2 text-right text-gray-600 dark:text-gray-400'>
+                    <th className='px-3 py-2 text-right text-slate-600 dark:text-slate-400'>
                       Cuota
                     </th>
-                    <th className='px-3 py-2 text-right text-gray-600 dark:text-gray-400'>
+                    <th className='px-3 py-2 text-right text-slate-600 dark:text-slate-400'>
                       Capital
                     </th>
-                    <th className='px-3 py-2 text-right text-gray-600 dark:text-gray-400'>
+                    <th className='px-3 py-2 text-right text-slate-600 dark:text-slate-400'>
                       Interés
                     </th>
                   </tr>
                 </thead>
-                <tbody className='divide-y divide-gray-100 bg-white dark:divide-gray-700 dark:bg-gray-900'>
+                <tbody className='divide-y divide-slate-100 bg-white dark:divide-slate-700 dark:bg-slate-900'>
                   {calculo.cuotas.map(c => (
                     <tr key={c.numero}>
-                      <td className='px-3 py-1.5 text-gray-700 dark:text-gray-300'>
+                      <td className='px-3 py-1.5 text-slate-700 dark:text-slate-300'>
                         {c.numero}
                       </td>
-                      <td className='px-3 py-1.5 text-gray-600 dark:text-gray-400'>
+                      <td className='px-3 py-1.5 text-slate-600 dark:text-slate-400'>
                         {formatDateCompact(c.fechaVencimiento.toISOString())}
                       </td>
-                      <td className='px-3 py-1.5 text-right font-medium text-gray-900 dark:text-white'>
+                      <td className='px-3 py-1.5 text-right font-medium text-slate-900 dark:text-white'>
                         ${c.valorCuota.toLocaleString('es-CO')}
                       </td>
-                      <td className='px-3 py-1.5 text-right text-blue-700 dark:text-blue-400'>
+                      <td className='px-3 py-1.5 text-right text-slate-700 dark:text-slate-300'>
                         ${c.capitalPorCuota.toLocaleString('es-CO')}
                       </td>
-                      <td className='px-3 py-1.5 text-right text-orange-600 dark:text-orange-400'>
+                      <td className='px-3 py-1.5 text-right text-slate-700 dark:text-slate-300'>
                         ${c.interesPorCuota.toLocaleString('es-CO')}
                       </td>
                     </tr>
@@ -368,11 +347,10 @@ export function CreditoConstructoraForm({
           )}
         </div>
       ) : (
-        <div className='flex items-center gap-2 rounded-lg border border-dashed border-indigo-300 p-3 text-xs text-indigo-500 dark:border-indigo-700 dark:text-indigo-400'>
-          <AlertCircle className='h-4 w-4 flex-shrink-0' />
-          Ingresa capital, tasa mensual y número de cuotas para ver la
-          amortización
-        </div>
+        <p className={AVISO.gris}>
+          <Info className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
+          Escribe el monto, la tasa y las cuotas para ver el valor de la cuota.
+        </p>
       )}
     </div>
   )

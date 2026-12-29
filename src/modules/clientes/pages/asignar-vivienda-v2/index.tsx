@@ -97,7 +97,6 @@ export function AsignarViviendaV2Page({
 
   return (
     <AccordionWizardLayout
-      moduleName='clientes'
       breadcrumbs={[
         { label: 'Clientes', href: '/clientes' },
         { label: clienteNombre, href: `/clientes/${clienteSlug ?? clienteId}` },
@@ -111,7 +110,6 @@ export function AsignarViviendaV2Page({
         icon={KeyRound}
         title='Asignar vivienda'
         subtitle={`Elige la casa para ${clienteNombre}, define cómo la va a pagar y confirma la venta.`}
-        moduleName='clientes'
         estimatedTime='~5 minutos'
         totalSteps={PASOS_ASIGNACION.length}
         currentStep={pasoActual}
@@ -125,9 +123,6 @@ export function AsignarViviendaV2Page({
         description={pasos[0].description}
         icon={pasos[0].icon}
         fieldCount={{ required: 3, optional: 2 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_ASIGNACION.length}
-        moduleName='clientes'
         summaryItems={summaryPaso1}
         onEdit={() => irAPaso(1)}
       >
@@ -154,12 +149,9 @@ export function AsignarViviendaV2Page({
         />
         <AvisoPaso mensajes={avisoPaso1} />
         <AccordionWizardNavigation
-          currentStep={1}
-          totalSteps={PASOS_ASIGNACION.length}
           isFirst
           isLast={false}
           isValidating={pasoActual === 1 && isValidating}
-          moduleName='clientes'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -173,9 +165,6 @@ export function AsignarViviendaV2Page({
         description={pasos[1].description}
         icon={pasos[1].icon}
         fieldCount={{ required: 1, optional: 0 }}
-        currentStep={pasoActual}
-        totalSteps={PASOS_ASIGNACION.length}
-        moduleName='clientes'
         summaryItems={summaryPaso2}
         onEdit={() => irAPaso(2)}
       >
@@ -194,12 +183,9 @@ export function AsignarViviendaV2Page({
         />
         <AvisoPaso mensajes={avisoPaso2} />
         <AccordionWizardNavigation
-          currentStep={2}
-          totalSteps={PASOS_ASIGNACION.length}
           isFirst={false}
           isLast={false}
           isValidating={pasoActual === 2 && isValidating}
-          moduleName='clientes'
           onBack={irAtras}
           onNext={irSiguiente}
         />
@@ -212,9 +198,6 @@ export function AsignarViviendaV2Page({
         title={pasos[2].title}
         description={pasos[2].description}
         icon={pasos[2].icon}
-        currentStep={pasoActual}
-        totalSteps={PASOS_ASIGNACION.length}
-        moduleName='clientes'
         onEdit={() => irAPaso(3)}
       >
         <SeccionRevision
@@ -240,13 +223,10 @@ export function AsignarViviendaV2Page({
           mensajes={errorApi ? [errorApi] : []}
         />
         <AccordionWizardNavigation
-          currentStep={3}
-          totalSteps={PASOS_ASIGNACION.length}
           isFirst={false}
           isLast
           isSubmitting={creando}
           isValidating={isValidating}
-          moduleName='clientes'
           submitLabel='Confirmar y asignar'
           onBack={irAtras}
           onNext={irSiguiente}
@@ -257,7 +237,6 @@ export function AsignarViviendaV2Page({
       {/* Success celebration */}
       <AccordionWizardSuccess
         isVisible={showSuccess}
-        moduleName='clientes'
         title='¡Vivienda asignada!'
         subtitle='Abriendo el detalle del cliente…'
       />

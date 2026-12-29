@@ -53,7 +53,7 @@ import type {
 export const PASOS_TRASLADO: WizardStepConfig[] = [
   {
     id: 1,
-    title: 'Negociación Actual',
+    title: 'Negociación actual',
     description:
       'Verifica que la negociación esté en estado Activa y sin desembolsos externos (hipotecario, subsidios). ' +
       'Las fuentes internas con abonos se trasladarán automáticamente y aparecerán marcadas como obligatorias. ' +
@@ -62,7 +62,7 @@ export const PASOS_TRASLADO: WizardStepConfig[] = [
   },
   {
     id: 2,
-    title: 'Nueva Vivienda y Fuentes de Pago',
+    title: 'Nueva vivienda y fuentes de pago',
     description: [
       'Selecciona el proyecto y la vivienda destino (solo aparecen las disponibles).',
       'Las fuentes marcadas como obligatorias deben incluirse con un monto ≥ al ya abonado en la negociación actual — no se acepta un monto menor.',
@@ -73,7 +73,7 @@ export const PASOS_TRASLADO: WizardStepConfig[] = [
   },
   {
     id: 3,
-    title: 'Revisión y Confirmación',
+    title: 'Revisión y confirmación',
     description:
       'Revisa la comparativa antes → después. Al confirmar se ejecutarán automáticamente: ' +
       'cierre de la negociación actual, liberación de la vivienda origen, creación de la nueva negociación, ' +

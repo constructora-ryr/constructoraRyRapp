@@ -7,7 +7,7 @@
 
 'use client'
 
-import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 
 import { formatCurrency } from '@/lib/utils/format.utils'
 import type {
@@ -74,47 +74,41 @@ export function SeccionRevisionTraslado({
   return (
     <div className='space-y-4'>
       {/* Comparativa antes / después */}
-      <div className='overflow-hidden rounded-xl border-2 border-gray-200 dark:border-gray-700'>
-        <div className='border-b border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800'>
-          <p className='text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400'>
-            Comparativa del Traslado
-          </p>
-        </div>
-
-        <div className='grid grid-cols-2 divide-x divide-gray-200 dark:divide-gray-700'>
+      <div className='overflow-hidden rounded-lg ring-1 ring-slate-200 dark:ring-slate-700'>
+        <div className='grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-700'>
           {/* ANTES */}
-          <div className='bg-red-50/30 p-4 dark:bg-red-950/10'>
-            <p className='mb-3 text-xs font-bold uppercase tracking-wide text-red-600 dark:text-red-400'>
+          <div className='min-w-0 p-3 sm:p-4'>
+            <p className='mb-3 text-sm font-semibold text-slate-900 dark:text-white'>
               Antes
             </p>
             <div className='space-y-2.5'>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Vivienda
                 </p>
-                <p className='text-sm font-bold text-gray-900 dark:text-white'>
+                <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                   {manzanaOrigen?.nombre as string} · Casa{' '}
                   {viviendaOrigen?.numero as string}
                 </p>
               </div>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Proyecto
                 </p>
-                <p className='text-sm font-semibold text-gray-900 dark:text-white'>
+                <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                   {proyectoOrigen?.nombre as string}
                 </p>
               </div>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Valor total
                 </p>
-                <p className='text-sm font-bold text-red-700 line-through dark:text-red-300'>
+                <p className='text-sm text-slate-600 line-through dark:text-slate-400'>
                   {formatCurrency((neg?.valor_total_pagar as number) ?? 0)}
                 </p>
               </div>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Fuentes
                 </p>
                 <div className='space-y-1'>
@@ -126,14 +120,14 @@ export function SeccionRevisionTraslado({
                       capitalBase < f.monto_aprobado
                     return (
                       <div key={f.id} className='space-y-0.5'>
-                        <p className='text-xs text-gray-700 dark:text-gray-300'>
+                        <p className='text-[13px] text-slate-700 dark:text-slate-300'>
                           • {f.tipo}:{' '}
                           <span className='font-semibold'>
                             {formatCurrency(f.monto_aprobado)}
                           </span>
                         </p>
                         {tieneDesglose ? (
-                          <p className='pl-3 text-[10px] text-gray-400 dark:text-gray-500'>
+                          <p className='pl-3 text-xs text-slate-600 dark:text-slate-400'>
                             Capital {formatCurrency(capitalBase)} + int.{' '}
                             {formatCurrency(f.monto_aprobado - capitalBase)}
                           </p>
@@ -147,38 +141,38 @@ export function SeccionRevisionTraslado({
           </div>
 
           {/* DESPUÉS */}
-          <div className='bg-green-50/30 p-4 dark:bg-green-950/10'>
-            <p className='mb-3 text-xs font-bold uppercase tracking-wide text-green-600 dark:text-green-400'>
+          <div className='min-w-0 bg-slate-100 p-3 dark:bg-slate-700/50 sm:p-4'>
+            <p className='mb-3 text-sm font-semibold text-slate-900 dark:text-white'>
               Después
             </p>
             <div className='space-y-2.5'>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Vivienda
                 </p>
-                <p className='text-sm font-bold text-gray-900 dark:text-white'>
+                <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                   {viviendaDestinoSeleccionada?.manzana_nombre} · Casa{' '}
                   {viviendaDestinoSeleccionada?.numero}
                 </p>
               </div>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Proyecto
                 </p>
-                <p className='text-sm font-semibold text-gray-900 dark:text-white'>
+                <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                   {proyectoDestinoNombre}
                 </p>
               </div>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Valor total
                 </p>
-                <p className='text-sm font-bold text-green-700 dark:text-green-300'>
+                <p className='text-sm font-semibold text-slate-900 dark:text-white'>
                   {formatCurrency(valorTotalDestino)}
                 </p>
               </div>
               <div>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                   Fuentes
                 </p>
                 <div className='space-y-1'>
@@ -204,14 +198,14 @@ export function SeccionRevisionTraslado({
                       capitalBase < montoTotal
                     return (
                       <div key={f.tipo} className='space-y-0.5'>
-                        <p className='text-xs text-gray-700 dark:text-gray-300'>
+                        <p className='text-[13px] text-slate-700 dark:text-slate-300'>
                           • {f.tipo}:{' '}
                           <span className='font-semibold'>
                             {formatCurrency(montoTotal)}
                           </span>
                         </p>
                         {tieneDesglose && capitalBase != null ? (
-                          <p className='pl-3 text-[10px] text-gray-400 dark:text-gray-500'>
+                          <p className='pl-3 text-xs text-slate-600 dark:text-slate-400'>
                             Capital {formatCurrency(capitalBase)} + int.{' '}
                             {formatCurrency(montoTotal - capitalBase)}
                           </p>
@@ -224,57 +218,39 @@ export function SeccionRevisionTraslado({
             </div>
           </div>
         </div>
-
-        {/* Flecha central */}
-        <div className='flex items-center justify-center border-t border-gray-200 bg-gray-50 py-2 dark:border-gray-700 dark:bg-gray-800'>
-          <div className='flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400'>
-            <span className='text-red-500'>Negociación actual</span>
-            <ArrowRight className='h-4 w-4' />
-            <span className='text-green-500'>Nueva negociación</span>
-          </div>
-        </div>
       </div>
 
       {/* Datos del traslado */}
-      <div className='rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800'>
-        <div className='grid grid-cols-2 gap-3 text-xs'>
+      <div className='border-t border-slate-200 pt-4 dark:border-slate-700/60'>
+        <div className='grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2'>
           <div>
-            <p className='text-gray-500 dark:text-gray-400'>Motivo</p>
-            <p className='mt-0.5 font-medium text-gray-900 dark:text-white'>
+            <p className='text-slate-600 dark:text-slate-400'>Motivo</p>
+            <p className='mt-0.5 break-words text-sm font-medium text-slate-900 dark:text-white'>
               {motivo}
             </p>
           </div>
           <div>
-            <p className='text-gray-500 dark:text-gray-400'>Autorizado por</p>
-            <p className='mt-0.5 font-medium text-gray-900 dark:text-white'>
+            <p className='text-slate-600 dark:text-slate-400'>Autorizado por</p>
+            <p className='mt-0.5 break-words text-sm font-medium text-slate-900 dark:text-white'>
               {autorizadoPor}
             </p>
           </div>
         </div>
 
-        <div className='mt-3 flex items-center gap-2'>
-          <button
-            type='button'
-            onClick={onEditarPaso1}
-            className='text-xs text-cyan-600 underline hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300'
-          >
+        <div className='-ml-2.5 mt-1 flex flex-wrap items-center'>
+          <button type='button' onClick={onEditarPaso1} className={s.enlace}>
             Editar motivo
           </button>
-          <span className='text-gray-300 dark:text-gray-600'>·</span>
-          <button
-            type='button'
-            onClick={onEditarPaso2}
-            className='text-xs text-cyan-600 underline hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300'
-          >
-            Editar vivienda/fuentes
+          <button type='button' onClick={onEditarPaso2} className={s.enlace}>
+            Editar vivienda y fuentes
           </button>
         </div>
       </div>
 
       {/* Acciones automáticas */}
-      <div className='rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800'>
-        <p className='mb-3 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400'>
-          Acciones automáticas al confirmar
+      <div className='border-t border-slate-200 pt-4 dark:border-slate-700/60'>
+        <p className='mb-2 text-sm font-semibold text-slate-900 dark:text-white'>
+          Al confirmar pasará esto
         </p>
         <div className='space-y-2'>
           {[
@@ -289,9 +265,14 @@ export function SeccionRevisionTraslado({
               : []),
             `Registro completo en auditoría`,
           ].map((accion, i) => (
-            <div key={i} className='flex items-center gap-2 text-xs'>
-              <CheckCircle2 className='h-3.5 w-3.5 shrink-0 text-emerald-500' />
-              <span className='text-gray-700 dark:text-gray-300'>{accion}</span>
+            <div
+              key={i}
+              className='flex items-start gap-2 text-[13px] leading-snug'
+            >
+              <CheckCircle2 className='mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600' />
+              <span className='text-slate-700 dark:text-slate-300'>
+                {accion}
+              </span>
             </div>
           ))}
         </div>
@@ -299,14 +280,10 @@ export function SeccionRevisionTraslado({
 
       {/* Advertencia */}
       <div className={s.alert.warning}>
-        <AlertTriangle className={`${s.alert.icon} text-amber-500`} />
+        <AlertTriangle className={s.alert.icon} />
         <div className={s.alert.content}>
-          <p className={`${s.alert.title} text-amber-800 dark:text-amber-200`}>
-            Acción irreversible
-          </p>
-          <p
-            className={`${s.alert.message} text-amber-700 dark:text-amber-300`}
-          >
+          <p className={s.alert.title}>Acción irreversible</p>
+          <p className={s.alert.message}>
             Una vez confirmado, la negociación actual quedará{' '}
             <strong>&ldquo;Cerrada por Traslado&rdquo;</strong> y no podrá ser
             reactivada. Esta acción queda registrada en la auditoría del
@@ -318,14 +295,10 @@ export function SeccionRevisionTraslado({
       {/* Error API */}
       {errorApi ? (
         <div className={s.alert.error}>
-          <AlertTriangle className={`${s.alert.icon} text-red-500`} />
+          <AlertTriangle className={s.alert.icon} />
           <div className={s.alert.content}>
-            <p className={`${s.alert.title} text-red-800 dark:text-red-200`}>
-              Error al ejecutar el traslado
-            </p>
-            <p className={`${s.alert.message} text-red-700 dark:text-red-300`}>
-              {errorApi}
-            </p>
+            <p className={s.alert.title}>Error al ejecutar el traslado</p>
+            <p className={s.alert.message}>{errorApi}</p>
           </div>
         </div>
       ) : null}

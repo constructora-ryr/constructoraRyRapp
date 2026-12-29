@@ -67,6 +67,8 @@ export function NuevoClienteAccordionView({
   const seccion = (paso: number, contenido: ReactNode) => {
     const info = PASOS_CLIENTE[paso - 1]
     const ultimo = paso === TOTAL
+    // En el resumen ya se ve (y se edita) cada paso: no se repiten arriba
+    if (!ultimo && v.pasoActual === TOTAL) return null
     return (
       <AccordionWizardSection
         key={paso}
@@ -76,21 +78,15 @@ export function NuevoClienteAccordionView({
         description={info.description}
         icon={info.icon}
         fieldCount={CAMPOS[paso]}
-        currentStep={v.pasoActual}
-        totalSteps={TOTAL}
-        moduleName='clientes'
         summaryItems={v.resumenes[paso] ?? []}
         onEdit={() => v.irAPaso(paso)}
       >
         {contenido}
         <AccordionWizardNavigation
-          currentStep={paso}
-          totalSteps={TOTAL}
           isFirst={paso === 1}
           isLast={ultimo}
           isSubmitting={ultimo && v.isSubmitting}
           isValidating={v.pasoActual === paso && v.isValidating}
-          moduleName='clientes'
           submitLabel={ultimo ? 'Crear cliente' : undefined}
           onBack={v.irAtras}
           onNext={v.irSiguiente}
@@ -102,7 +98,6 @@ export function NuevoClienteAccordionView({
 
   return (
     <AccordionWizardLayout
-      moduleName='clientes'
       breadcrumbs={[
         { label: 'Clientes', href: '/clientes' },
         { label: 'Nuevo cliente' },
@@ -114,7 +109,6 @@ export function NuevoClienteAccordionView({
         icon={UserRoundPlus}
         title='Nuevo cliente'
         subtitle='Registra a una persona interesada en comprar: sus datos, cómo contactarla y qué le interesa.'
-        moduleName='clientes'
         estimatedTime='~2 minutos'
         totalSteps={TOTAL}
         currentStep={v.pasoActual}
@@ -128,7 +122,6 @@ export function NuevoClienteAccordionView({
 
       <AccordionWizardSuccess
         isVisible={v.showSuccess}
-        moduleName='clientes'
         title='¡Cliente creado!'
         subtitle='Volviendo al listado de clientes…'
       />

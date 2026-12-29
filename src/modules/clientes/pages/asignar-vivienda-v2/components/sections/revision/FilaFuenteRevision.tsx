@@ -73,7 +73,7 @@ export function FilaFuenteRevision({
     <div className='flex gap-3 py-2.5'>
       <span
         className={cn(
-          'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
+          'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white',
           color.icon
         )}
       >
@@ -83,30 +83,21 @@ export function FilaFuenteRevision({
       <div className='min-w-0 flex-1'>
         <div className='flex items-start justify-between gap-3'>
           <div className='min-w-0'>
-            <p className='font-semibold text-gray-900 dark:text-white'>
+            <p className='text-sm font-semibold text-slate-900 dark:text-white'>
               {f.tipo}
             </p>
-            <p className='flex flex-wrap items-center gap-x-2 text-xs text-gray-500 dark:text-gray-400'>
-              <span
-                className={cn(
-                  'rounded-full px-1.5 py-0.5 font-semibold',
-                  color.badge
-                )}
-              >
-                {pct.toFixed(1)} %
-              </span>
+            <p className='flex flex-wrap items-center gap-x-2 text-[13px] text-slate-600 dark:text-slate-400'>
+              <span>{pct.toFixed(1)} %</span>
               {entidad ? <span>{entidad}</span> : null}
             </p>
           </div>
-          <span
-            className={cn('flex-shrink-0 font-bold tabular-nums', color.texto)}
-          >
+          <span className='flex-shrink-0 text-sm font-semibold tabular-nums text-slate-900 dark:text-white'>
             {formatCurrency(monto)}
           </span>
         </div>
 
         {credito ? (
-          <div className='mt-2 space-y-0.5 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600 ring-1 ring-gray-200 dark:bg-gray-800/60 dark:text-gray-300 dark:ring-gray-700'>
+          <div className='mt-2 space-y-0.5 rounded-lg bg-slate-100 px-3 py-2 text-[13px] text-slate-700 dark:bg-slate-700/50 dark:text-slate-300'>
             <div className='flex justify-between'>
               <span>Capital</span>
               <span className='tabular-nums'>
@@ -122,13 +113,13 @@ export function FilaFuenteRevision({
                 +{formatCurrency(credito.interesTotal)}
               </span>
             </div>
-            <div className='flex justify-between border-t border-gray-200 pt-1 font-semibold text-gray-800 dark:border-gray-700 dark:text-gray-100'>
+            <div className='flex justify-between border-t border-slate-300 pt-1 font-semibold text-slate-800 dark:border-slate-600 dark:text-slate-100'>
               <span>Total del crédito</span>
               <span className='tabular-nums'>
                 {formatCurrency(credito.montoTotal)}
               </span>
             </div>
-            <p className='pt-0.5 text-gray-500 dark:text-gray-400'>
+            <p className='pt-0.5 text-slate-600 dark:text-slate-400'>
               {params?.numCuotas ?? 0} cuotas de{' '}
               {formatCurrency(credito.valorCuotaMensual)}
               {credito.cuotas[0]

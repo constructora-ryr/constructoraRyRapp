@@ -16,12 +16,12 @@ import type {
   UseFormWatch,
 } from 'react-hook-form'
 
+import { cn } from '@/lib/utils'
+import { CAMPO } from '@/shared/components/accordion-wizard'
 import { FormSelect } from '@/shared/components/ui/form-select'
-import { cn } from '@/shared/utils/helpers'
 
 import { usePasoUbicacion } from '../hooks/usePasoUbicacion'
 import type { ViviendaSchemaType } from '../schemas/vivienda.schemas'
-import { nuevaViviendaStyles as styles } from '../styles/nueva-vivienda.styles'
 import type { Vivienda } from '../types'
 
 import { ErrorCampo, EtiquetaCampo } from './formulario/piezas'
@@ -69,15 +69,16 @@ export function PasoUbicacionNuevo({
     <div className='space-y-5'>
       <div>
         <EtiquetaCampo htmlFor='proyecto_id'>Proyecto</EtiquetaCampo>
-        <div className={styles.field.inputWrapper}>
-          <Building2 className={styles.field.inputIcon} />
+        <div className='relative'>
+          <Building2 className={CAMPO.icono} />
           <FormSelect
             {...register('proyecto_id')}
             id='proyecto_id'
             disabled={u.cargandoProyectos}
             className={cn(
-              styles.field.select,
-              errors.proyecto_id && styles.field.inputError
+              CAMPO.control,
+              CAMPO.conIcono,
+              errors.proyecto_id && CAMPO.controlError
             )}
           >
             <option value=''>
@@ -113,7 +114,7 @@ export function PasoUbicacionNuevo({
         <div>
           <EtiquetaCampo
             extra={
-              <span className='text-xs text-gray-500 dark:text-gray-400'>
+              <span className='mb-1.5 text-[13px] text-slate-600 dark:text-slate-400'>
                 {libres} libre{libres === 1 ? '' : 's'} en la Mz.{' '}
                 {u.manzana.nombre}
               </span>

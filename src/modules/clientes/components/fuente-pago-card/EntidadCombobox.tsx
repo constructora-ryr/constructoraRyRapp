@@ -165,16 +165,16 @@ export function EntidadCombobox({
   const borderColor = error
     ? 'border-red-500 dark:border-red-600 focus-within:ring-red-500/20'
     : isOpen
-      ? 'border-cyan-500 dark:border-cyan-600 ring-2 ring-cyan-500/20'
-      : 'border-gray-200 dark:border-gray-700 focus-within:border-cyan-500 focus-within:ring-2 focus-within:ring-cyan-500/20'
+      ? 'border-[#c62828] ring-2 ring-[#c62828]/20 dark:border-red-400'
+      : 'border-slate-300 dark:border-slate-600 focus-within:border-[#c62828] focus-within:ring-2 focus-within:ring-[#c62828]/20'
 
   return (
     <div ref={wrapperRef} className='relative'>
       {/* Trigger */}
       <div
-        className={`flex w-full items-center rounded-lg border-2 bg-white transition-all duration-200 dark:bg-gray-900 ${borderColor} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+        className={`flex min-h-11 w-full items-center rounded-lg border bg-white transition-all duration-200 dark:bg-slate-900 ${borderColor} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
       >
-        <Search className='ml-3 h-4 w-4 flex-shrink-0 text-gray-400' />
+        <Search className='ml-3 h-4 w-4 flex-shrink-0 text-slate-500 dark:text-slate-400' />
         <input
           ref={inputRef}
           type='text'
@@ -190,26 +190,26 @@ export function EntidadCombobox({
           onKeyDown={handleKeyDown}
           placeholder={loading ? 'Cargando...' : placeholder}
           disabled={disabled || loading}
-          className='flex-1 bg-transparent px-2 py-2 text-sm font-medium text-gray-900 outline-none placeholder:text-gray-400 dark:text-white dark:placeholder:text-gray-500'
+          className='min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-slate-900 outline-none placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-500 sm:text-sm'
         />
         <div className='flex items-center gap-0.5 pr-2'>
           {value && !disabled && (
             <button
               type='button'
               onClick={handleClear}
-              className='rounded p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800'
+              className='rounded p-1.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800'
             >
-              <X className='h-3.5 w-3.5 text-gray-400' />
+              <X className='h-3.5 w-3.5 text-slate-500 dark:text-slate-400' />
             </button>
           )}
           <button
             type='button'
             onClick={() => !disabled && setIsOpen(!isOpen)}
             disabled={disabled}
-            className='rounded p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800'
+            className='rounded p-1.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800'
           >
             <ChevronDown
-              className={`h-3.5 w-3.5 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+              className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
             />
           </button>
         </div>
@@ -234,12 +234,12 @@ export function EntidadCombobox({
                   width: dropdownPos.width,
                   zIndex: 99999,
                 }}
-                className='overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-600 dark:bg-gray-800'
+                className='overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-600 dark:bg-slate-800'
               >
                 {filtered.length > 0 ? (
                   <>
-                    <div className='border-b border-gray-100 bg-gray-50 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-900'>
-                      <p className='text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500'>
+                    <div className='border-b border-slate-100 bg-slate-50 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-900'>
+                      <p className='text-xs text-slate-600 dark:text-slate-400'>
                         {filtered.length} entidad
                         {filtered.length !== 1 ? 'es' : ''}
                       </p>
@@ -260,22 +260,22 @@ export function EntidadCombobox({
                             onMouseEnter={() => setHighlightedIndex(index)}
                             className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
                               isSelected
-                                ? 'bg-cyan-50 dark:bg-cyan-950/60'
+                                ? 'bg-slate-100 dark:bg-slate-700'
                                 : isHighlighted
-                                  ? 'bg-gray-100 dark:bg-gray-700'
-                                  : 'hover:bg-gray-50 dark:hover:bg-gray-700/60'
+                                  ? 'bg-slate-100 dark:bg-slate-700'
+                                  : 'hover:bg-slate-50 dark:hover:bg-slate-700/60'
                             }`}
                           >
                             <Building2
-                              className={`h-4 w-4 flex-shrink-0 ${isSelected ? 'text-cyan-500' : 'text-gray-400 dark:text-gray-500'}`}
+                              className={`h-4 w-4 flex-shrink-0 ${isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}
                             />
                             <span
-                              className={`flex-1 text-sm ${isSelected ? 'font-semibold text-cyan-600 dark:text-cyan-400' : 'font-medium text-gray-800 dark:text-gray-100'}`}
+                              className={`flex-1 text-sm ${isSelected ? 'font-semibold text-slate-900 dark:text-white' : 'font-medium text-slate-800 dark:text-slate-100'}`}
                             >
                               {opt.label}
                             </span>
                             {isSelected && (
-                              <Check className='ml-auto h-4 w-4 flex-shrink-0 text-cyan-500' />
+                              <Check className='ml-auto h-4 w-4 flex-shrink-0 text-slate-900 dark:text-white' />
                             )}
                           </button>
                         )
@@ -284,8 +284,8 @@ export function EntidadCombobox({
                   </>
                 ) : (
                   <div className='p-4 text-center'>
-                    <Building2 className='mx-auto mb-1 h-8 w-8 text-gray-300 dark:text-gray-600' />
-                    <p className='text-xs text-gray-500 dark:text-gray-400'>
+                    <Building2 className='mx-auto mb-1 h-8 w-8 text-slate-300 dark:text-slate-600' />
+                    <p className='text-[13px] text-slate-600 dark:text-slate-400'>
                       {searchTerm
                         ? 'No se encontraron entidades'
                         : 'Sin opciones'}

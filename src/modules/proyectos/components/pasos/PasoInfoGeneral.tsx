@@ -81,11 +81,10 @@ export function PasoInfoGeneral({
   }, [ciudades, setValue, watch])
 
   return (
-    <div className='space-y-4 pt-4'>
+    <div className='space-y-4'>
       <motion.div {...fieldStaggerAnim(0)}>
         <AccordionWizardField
           label='Nombre del proyecto'
-          moduleName='proyectos'
           required
           error={errors.nombre?.message as string}
           {...register('nombre')}
@@ -97,7 +96,6 @@ export function PasoInfoGeneral({
         <motion.div {...fieldStaggerAnim(1)}>
           <AccordionWizardSelect
             label='Departamento'
-            moduleName='proyectos'
             required
             error={errors.departamento?.message as string}
             {...register('departamento')}
@@ -113,7 +111,6 @@ export function PasoInfoGeneral({
         <motion.div {...fieldStaggerAnim(2)}>
           <AccordionWizardSelect
             label='Ciudad / Municipio'
-            moduleName='proyectos'
             required
             error={errors.ciudad?.message as string}
             disabled={!departamentoSeleccionado}
@@ -136,7 +133,6 @@ export function PasoInfoGeneral({
       <motion.div {...fieldStaggerAnim(3)}>
         <AccordionWizardField
           label='Dirección'
-          moduleName='proyectos'
           required
           placeholder='Ej: Calle 48 Norte #4E-07'
           error={errors.direccion?.message as string}
@@ -147,7 +143,6 @@ export function PasoInfoGeneral({
       <motion.div {...fieldStaggerAnim(4)}>
         <AccordionWizardTextarea
           label='Descripción'
-          moduleName='proyectos'
           required
           error={errors.descripcion?.message as string}
           {...register('descripcion')}

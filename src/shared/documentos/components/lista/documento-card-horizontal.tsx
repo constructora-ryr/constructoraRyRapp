@@ -620,7 +620,6 @@ export function DocumentoCardHorizontal({
           documento={documento}
           categorias={categorias}
           tipoEntidad={tipoEntidad}
-          moduleName={moduleName}
           onClose={cerrarModalEditar}
           onEditado={async () => {
             cerrarModalEditar()

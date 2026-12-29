@@ -1,204 +1,190 @@
 'use client'
 
-import { forwardRef } from 'react'
+import {
+  Children,
+  forwardRef,
+  isValidElement,
+  useId,
+  type ReactNode,
+} from 'react'
 
 import { motion } from 'framer-motion'
+import { AlertCircle, ChevronDown } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
 import { errorShakeAnim } from './accordion-wizard.animations'
-import { getAccordionWizardStyles } from './accordion-wizard.styles'
+import { CAMPO } from './accordion-wizard.styles'
 import type {
   AccordionWizardFieldProps,
   AccordionWizardSelectProps,
   AccordionWizardTextareaProps,
 } from './accordion-wizard.types'
 
-// ============================================================
-// INPUT (Floating Label)
-// ============================================================
+const OPCIONAL = ' (opcional)'
+
+/** Etiqueta encima, control y debajo el error o la ayuda */
+function Marco({
+  id,
+  label,
+  required,
+  extra,
+  ayuda,
+  error,
+  children,
+}: {
+  id: string
+  label: string
+  required?: boolean
+  extra?: ReactNode
+  ayuda?: ReactNode
+  error?: string
+  children: ReactNode
+}) {
+  // "Dirección (opcional)": lo opcional va en gris, sin competir con el nombre
+  const opcional = label.endsWith(OPCIONAL)
+
+  return (
+    <motion.div
+      animate={error ? errorShakeAnim.animate : undefined}
+      transition={error ? errorShakeAnim.transition : undefined}
+    >
+      <div className='flex items-baseline justify-between gap-2'>
+        <label htmlFor={id} className={CAMPO.etiqueta}>
+          {opcional ? label.slice(0, -OPCIONAL.length) : label}
+          {opcional ? <span className={CAMPO.opcional}>{OPCIONAL}</span> : null}
+          {required ? <span className={CAMPO.obligatorio}>*</span> : null}
+        </label>
+        {extra}
+      </div>
+      {children}
+      {error ? (
+        <p id={`${id}-error`} role='alert' className={CAMPO.error}>
+          <AlertCircle className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
+          {error}
+        </p>
+      ) : null}
+      {ayuda ? <div className={CAMPO.ayuda}>{ayuda}</div> : null}
+    </motion.div>
+  )
+}
+
+/** id del control (sirve para enlazar la etiqueta) y sus atributos de error */
+function useControl(id?: string, name?: string, error?: string) {
+  const generado = useId()
+  const propio = id ?? name ?? generado
+  return {
+    id: propio,
+    'aria-invalid': error ? (true as const) : undefined,
+    'aria-describedby': error ? `${propio}-error` : undefined,
+  }
+}
 
 export const AccordionWizardField = forwardRef<
   HTMLInputElement,
   AccordionWizardFieldProps
 >(function AccordionWizardField(
-  { label, type = 'text', error, required, moduleName, className, ...rest },
+  {
+    label,
+    type = 'text',
+    error,
+    required,
+    extra,
+    ayuda,
+    icon: Icono,
+    id,
+    className,
+    ...rest
+  },
   ref
 ) {
-  const styles = getAccordionWizardStyles(moduleName)
-
+  const control = useControl(id, rest.name, error)
   return (
-    <motion.div
-      className='relative'
-      animate={error ? errorShakeAnim.animate : undefined}
-      transition={error ? errorShakeAnim.transition : undefined}
-    >
-      <input
-        ref={ref}
-        type={type}
-        placeholder=' '
-        className={cn(
-          'peer',
-          styles.field.inputBase,
-          styles.field.inputFocus,
-          error ? styles.field.inputError : '',
-          className
-        )}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={error ? `${rest.id ?? rest.name}-error` : undefined}
-        {...rest}
-      />
-      <label
-        htmlFor={rest.id ?? rest.name}
-        className={cn(
-          'pointer-events-none absolute left-4 top-3.5 text-sm transition-all duration-200',
-          'text-gray-400 dark:text-gray-500',
-          'peer-focus:top-1.5 peer-focus:text-[11px] peer-focus:font-medium',
-          'peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-medium'
-        )}
-      >
-        {label}
-        {required ? <span className='ml-0.5 text-red-400'>*</span> : null}
-      </label>
-      {error ? (
-        <p
-          id={`${rest.id ?? rest.name}-error`}
-          className='mt-1.5 flex items-center gap-1 text-xs text-red-500 dark:text-red-400'
-        >
-          <span className='inline-block h-1 w-1 rounded-full bg-red-500' />
-          {error}
-        </p>
-      ) : null}
-    </motion.div>
+    <Marco id={control.id} {...{ label, required, extra, ayuda, error }}>
+      <div className='relative'>
+        {Icono ? <Icono className={CAMPO.icono} aria-hidden /> : null}
+        <input
+          ref={ref}
+          type={type}
+          {...rest}
+          {...control}
+          className={cn(
+            CAMPO.control,
+            Icono && CAMPO.conIcono,
+            error && CAMPO.controlError,
+            className
+          )}
+        />
+      </div>
+    </Marco>
   )
 })
-
-// ============================================================
-// SELECT (Floating Label)
-// ============================================================
 
 export const AccordionWizardSelect = forwardRef<
   HTMLSelectElement,
   AccordionWizardSelectProps
 >(function AccordionWizardSelect(
-  { label, error, required, moduleName, children, className, ...rest },
+  { label, error, required, ayuda, children, id, className, ...rest },
   ref
 ) {
-  const styles = getAccordionWizardStyles(moduleName)
-
+  const control = useControl(id, rest.name, error)
+  // Si las opciones ya traen una vacía ("Aún no tiene casa"), se respeta
+  const traeVacia = Children.toArray(children).some(
+    c => isValidElement<{ value?: string }>(c) && c.props.value === ''
+  )
   return (
-    <motion.div
-      className='relative'
-      animate={error ? errorShakeAnim.animate : undefined}
-      transition={error ? errorShakeAnim.transition : undefined}
-    >
-      <select
-        ref={ref}
-        required={required}
-        className={cn(
-          'peer appearance-none',
-          styles.field.inputBase,
-          styles.field.inputFocus,
-          error ? styles.field.inputError : '',
-          'pb-2 pt-5',
-          className
-        )}
-        aria-invalid={error ? 'true' : undefined}
-        {...rest}
-      >
-        <option value='' disabled hidden />
-        {children}
-      </select>
-      <label
-        htmlFor={rest.id ?? rest.name}
-        className={cn(
-          'pointer-events-none absolute left-4 top-1.5 text-[11px] font-medium transition-all duration-200',
-          'text-gray-400 dark:text-gray-500',
-          // When the select has a real value (valid), show module color
-          // The select must have `required` attribute for :invalid/:valid to work
-          styles.field.labelValid
-        )}
-      >
-        {label}
-        {required ? <span className='ml-0.5 text-red-400'>*</span> : null}
-      </label>
-      {/* Chevron */}
-      <div className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2'>
-        <svg
-          className='h-4 w-4 text-gray-400'
-          fill='none'
-          viewBox='0 0 24 24'
-          stroke='currentColor'
+    <Marco id={control.id} {...{ label, required, ayuda, error }}>
+      <div className='relative'>
+        <select
+          ref={ref}
+          required={required}
+          {...rest}
+          {...control}
+          className={cn(
+            CAMPO.control,
+            'appearance-none pr-10 required:invalid:text-slate-500 dark:required:invalid:text-slate-400',
+            error && CAMPO.controlError,
+            className
+          )}
         >
-          <path
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            strokeWidth={2}
-            d='M19 9l-7 7-7-7'
-          />
-        </svg>
+          {traeVacia ? null : (
+            <option value='' disabled hidden>
+              Selecciona…
+            </option>
+          )}
+          {children}
+        </select>
+        <ChevronDown
+          aria-hidden
+          className='pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400'
+        />
       </div>
-      {error ? (
-        <p className='mt-1.5 flex items-center gap-1 text-xs text-red-500 dark:text-red-400'>
-          <span className='inline-block h-1 w-1 rounded-full bg-red-500' />
-          {error}
-        </p>
-      ) : null}
-    </motion.div>
+    </Marco>
   )
 })
-
-// ============================================================
-// TEXTAREA (Floating Label)
-// ============================================================
 
 export const AccordionWizardTextarea = forwardRef<
   HTMLTextAreaElement,
   AccordionWizardTextareaProps
 >(function AccordionWizardTextarea(
-  { label, error, required, moduleName, className, ...rest },
+  { label, error, required, ayuda, id, className, ...rest },
   ref
 ) {
-  const styles = getAccordionWizardStyles(moduleName)
-
+  const control = useControl(id, rest.name, error)
   return (
-    <motion.div
-      className='relative'
-      animate={error ? errorShakeAnim.animate : undefined}
-      transition={error ? errorShakeAnim.transition : undefined}
-    >
+    <Marco id={control.id} {...{ label, required, ayuda, error }}>
       <textarea
         ref={ref}
-        placeholder=' '
         rows={3}
+        {...rest}
+        {...control}
         className={cn(
-          'peer resize-none',
-          styles.field.inputBase,
-          styles.field.inputFocus,
-          error ? styles.field.inputError : '',
+          CAMPO.control,
+          'block resize-y',
+          error && CAMPO.controlError,
           className
         )}
-        aria-invalid={error ? 'true' : undefined}
-        {...rest}
       />
-      <label
-        htmlFor={rest.id ?? rest.name}
-        className={cn(
-          'pointer-events-none absolute left-4 top-3.5 text-sm transition-all duration-200',
-          'text-gray-400 dark:text-gray-500',
-          'peer-focus:top-1.5 peer-focus:text-[11px] peer-focus:font-medium',
-          'peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-medium'
-        )}
-      >
-        {label}
-        {required ? <span className='ml-0.5 text-red-400'>*</span> : null}
-      </label>
-      {error ? (
-        <p className='mt-1.5 flex items-center gap-1 text-xs text-red-500 dark:text-red-400'>
-          <span className='inline-block h-1 w-1 rounded-full bg-red-500' />
-          {error}
-        </p>
-      ) : null}
-    </motion.div>
+    </Marco>
   )
 })

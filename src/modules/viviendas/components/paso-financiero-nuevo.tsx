@@ -8,7 +8,7 @@
 
 import { useEffect } from 'react'
 
-import { DollarSign, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import type {
   FieldErrors,
   UseFormRegister,
@@ -16,7 +16,8 @@ import type {
   UseFormWatch,
 } from 'react-hook-form'
 
-import { cn } from '@/shared/utils/helpers'
+import { cn } from '@/lib/utils'
+import { AVISO, CAMPO, OPCION } from '@/shared/components/accordion-wizard'
 
 import type { ViviendaSchemaType } from '../schemas/vivienda.schemas'
 import type {
@@ -71,9 +72,9 @@ export function PasoFinancieroNuevo({
   return (
     <div className='space-y-4'>
       {bloqueado ? (
-        <div className='flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-800/40 dark:bg-amber-950/20'>
-          <Lock className='mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400' />
-          <p className='text-xs text-amber-800 dark:text-amber-300'>
+        <div className={AVISO.ambar}>
+          <Lock className='mt-px h-4 w-4 flex-shrink-0' aria-hidden />
+          <p>
             <strong>Valores bloqueados.</strong> La vivienda está en estado{' '}
             <strong>{estadoVivienda}</strong> y sus valores ya no se pueden
             cambiar.
@@ -84,7 +85,6 @@ export function PasoFinancieroNuevo({
       <div>
         <EtiquetaCampo htmlFor='valor_base'>Valor base</EtiquetaCampo>
         <div className='relative'>
-          <DollarSign className='pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-orange-500' />
           <input
             id='valor_base'
             type='text'
@@ -100,9 +100,9 @@ export function PasoFinancieroNuevo({
             placeholder='$ 120.000.000'
             disabled={bloqueado}
             className={cn(
-              'h-12 w-full rounded-xl border-2 border-gray-300 bg-white pl-10 pr-3 text-lg font-bold tabular-nums text-gray-900 outline-none transition-all placeholder:font-normal placeholder:text-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-900 dark:text-white',
-              errors.valor_base &&
-                'border-red-500 focus:border-red-500 focus:ring-red-500/20'
+              CAMPO.control,
+              'font-semibold tabular-nums placeholder:font-normal',
+              errors.valor_base && CAMPO.controlError
             )}
           />
         </div>
@@ -111,18 +111,17 @@ export function PasoFinancieroNuevo({
 
       <label
         className={cn(
-          'flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-orange-500/50',
-          esEsquinera
-            ? 'border-orange-400 bg-orange-50/60 dark:border-orange-700 dark:bg-orange-950/20'
-            : 'border-gray-200 dark:border-gray-700',
+          'flex cursor-pointer items-center justify-between gap-3 rounded-lg p-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#c62828]',
+          OPCION.base,
+          esEsquinera ? OPCION.tarjetaElegida : OPCION.libre,
           bloqueado && 'cursor-not-allowed opacity-60'
         )}
       >
         <span>
-          <span className='block text-sm font-bold text-gray-900 dark:text-white'>
+          <span className='block text-sm font-semibold text-slate-900 dark:text-white'>
             Vivienda esquinera
           </span>
-          <span className='block text-xs text-gray-500 dark:text-gray-400'>
+          <span className='block text-[13px] leading-snug text-slate-600 dark:text-slate-400'>
             Las esquineras llevan un recargo adicional
           </span>
         </span>
@@ -132,7 +131,7 @@ export function PasoFinancieroNuevo({
           disabled={bloqueado}
           className='peer sr-only'
         />
-        <span className='relative h-6 w-11 flex-shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-gradient-to-r peer-checked:from-orange-500 peer-checked:to-amber-500 peer-checked:after:translate-x-5 dark:bg-gray-600' />
+        <span className='relative h-6 w-11 flex-shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-zinc-900 peer-checked:after:translate-x-5 dark:bg-slate-600 dark:peer-checked:bg-white dark:peer-checked:after:bg-zinc-900' />
       </label>
 
       {esEsquinera ? (

@@ -24,13 +24,13 @@ export const PASOS_VIVIENDA_EDICION: WizardStepConfig[] = [
   },
   {
     id: 3,
-    title: 'Información Legal',
+    title: 'Información legal',
     description: 'Matrícula inmobiliaria, nomenclatura y áreas del predio.',
     icon: Scale,
   },
   {
     id: 4,
-    title: 'Información Financiera',
+    title: 'Información financiera',
     description:
       'Valor base, tipo y recargos. Cambios pueden impactar negociaciones activas.',
     icon: DollarSign,

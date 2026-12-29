@@ -1,202 +1,146 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Pencil } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Check, ListChecks, Pencil } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import { moduleThemes } from '@/shared/config/module-themes'
-
 import {
-  checkAppearAnim,
-  progressBarTransition,
-  sectionExpandAnim,
-} from './accordion-wizard.animations'
-import { getAccordionWizardStyles } from './accordion-wizard.styles'
+  CabeceraTarjeta,
+  SUPERFICIE,
+} from '@/shared/components/detalle/TarjetaDetalle'
+
+import { sectionExpandAnim } from './accordion-wizard.animations'
+import { ENLACE } from './accordion-wizard.styles'
 import type { AccordionWizardSectionProps } from './accordion-wizard.types'
-import { AccordionWizardGuia } from './AccordionWizardGuia'
 import { AccordionWizardSummary } from './AccordionWizardSummary'
 
-const CHIP =
-  'inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+const MARCA =
+  'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums'
 
 /**
- * Sección del accordion con 3 estados visuales:
- * - completed: tarjeta compacta con check, resumen en chips y "Editar"
- * - active: expandida con ícono del módulo, guía del paso y contenido
- * - pending: contorno punteado, atenuada, sin interacción
+ * Un paso del asistente:
+ * - completed: renglón con visto bueno, resumen y "Editar"
+ * - active: tarjeta abierta con la indicación del paso y sus campos
+ * - pending: renglón con el número del paso, sin interacción
+ *
+ * `description`: la primera línea es la indicación; las siguientes (\n), consejos.
  */
 export function AccordionWizardSection({
   status,
   stepNumber,
   title,
   description,
-  icon: StepIcon,
+  icon,
   fieldCount,
-  currentStep,
-  totalSteps,
-  progress,
-  moduleName,
   summaryItems,
   onEdit,
   changeCount,
   children,
 }: AccordionWizardSectionProps) {
-  const styles = getAccordionWizardStyles(moduleName)
-
-  // ── Completed ──────────────────────────────────────────
   if (status === 'completed') {
     return (
-      <motion.div
-        className={styles.section.completed}
+      <section
+        className={cn(
+          SUPERFICIE,
+          'flex items-center gap-3 px-4 py-2.5 sm:px-5',
+          onEdit && 'cursor-pointer transition-shadow hover:shadow-md'
+        )}
         onClick={onEdit}
-        role='button'
-        tabIndex={0}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') onEdit?.()
-        }}
-        layout
       >
-        <div className='flex items-center gap-3'>
-          <motion.div
-            className={styles.stepCircle.completed}
-            initial={checkAppearAnim.initial}
-            animate={checkAppearAnim.animate}
-            transition={checkAppearAnim.transition}
-          >
-            <Check className='h-4 w-4 text-white' strokeWidth={3} />
-          </motion.div>
-
-          <div className='min-w-0 flex-1'>
-            <p className='text-sm font-semibold text-gray-900 dark:text-white'>
+        <span
+          className={cn(
+            MARCA,
+            'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+          )}
+        >
+          <Check className='h-4 w-4' strokeWidth={3} aria-label='Completado' />
+        </span>
+        <div className='min-w-0 flex-1'>
+          <div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
+            <h2 className='text-sm font-semibold text-slate-900 dark:text-white'>
               {title}
-            </p>
-            {summaryItems ? (
-              <AccordionWizardSummary items={summaryItems} />
+            </h2>
+            {changeCount ? (
+              <span className='inline-flex items-center rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-500/15 dark:text-amber-200'>
+                {changeCount} {changeCount === 1 ? 'cambio' : 'cambios'}
+              </span>
             ) : null}
           </div>
-
-          {changeCount != null && changeCount > 0 ? (
-            <span className='inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:border-amber-800/50 dark:bg-amber-900/30 dark:text-amber-400'>
-              <Pencil className='h-3 w-3' />
-              {changeCount} {changeCount === 1 ? 'cambio' : 'cambios'}
-            </span>
-          ) : null}
-
-          {onEdit ? (
-            <button
-              type='button'
-              onClick={e => {
-                e.stopPropagation()
-                onEdit()
-              }}
-              className={styles.editButton}
-              aria-label={`Editar ${title}`}
-            >
-              <Pencil className='h-3.5 w-3.5' />
-              <span className='hidden sm:inline'>Editar</span>
-            </button>
+          {summaryItems ? (
+            <AccordionWizardSummary items={summaryItems} />
           ) : null}
         </div>
-      </motion.div>
+        {onEdit ? (
+          <button
+            type='button'
+            onClick={e => {
+              e.stopPropagation()
+              onEdit()
+            }}
+            className={cn(ENLACE, '-mr-2.5 min-w-10 justify-center')}
+            aria-label={`Editar ${title}`}
+          >
+            <Pencil className='h-4 w-4' aria-hidden />
+            <span className='hidden sm:inline'>Editar</span>
+          </button>
+        ) : null}
+      </section>
     )
   }
 
-  // ── Active ─────────────────────────────────────────────
   if (status === 'active') {
-    const degradado = moduleThemes[moduleName].classes.gradient.primary
+    const [indicacion, ...consejos] = (description ?? '')
+      .split('\n')
+      .filter(Boolean)
+    const todoOpcional = fieldCount?.required === 0 && fieldCount.optional > 0
+
     return (
-      <motion.div className={styles.section.active} layout>
-        <div className='flex items-center gap-3 px-4 pb-3 pt-4 sm:px-6 sm:pt-5'>
-          <div
-            className={cn(
-              'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md',
-              degradado
-            )}
-          >
-            {StepIcon ? (
-              <StepIcon className='h-5 w-5' />
-            ) : (
-              <span className='text-sm font-bold'>{stepNumber}</span>
-            )}
-          </div>
-          <div className='min-w-0 flex-1'>
-            <p className='text-base font-bold text-gray-900 dark:text-white'>
-              {title}
-            </p>
-            <div className='mt-1 flex flex-wrap items-center gap-1.5'>
-              {currentStep != null && totalSteps != null ? (
-                <span className={CHIP}>
-                  Paso {currentStep} de {totalSteps}
-                </span>
-              ) : null}
-              {fieldCount?.required ? (
-                <span className={CHIP}>
-                  {fieldCount.required} obligatorio
-                  {fieldCount.required !== 1 ? 's' : ''}
-                </span>
-              ) : null}
-              {fieldCount?.optional ? (
-                <span className={CHIP}>
-                  {fieldCount.optional} opcional
-                  {fieldCount.optional !== 1 ? 'es' : ''}
-                </span>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        {description ? (
-          <div className='px-4 pb-4 sm:px-6'>
-            <AccordionWizardGuia texto={description} moduleName={moduleName} />
-          </div>
-        ) : null}
-
-        {/* Progreso del paso, solo si hay progreso real (> 0%) */}
-        {progress != null && progress > 0 ? (
-          <div className={cn('mx-4 sm:mx-6', styles.progressBar.track)}>
-            <motion.div
-              className={styles.progressBar.fill}
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }}
-              transition={progressBarTransition}
-            />
-          </div>
-        ) : null}
-
-        <AnimatePresence mode='wait'>
-          <motion.div
-            key={`section-content-${stepNumber}`}
-            initial={sectionExpandAnim.initial}
-            animate={sectionExpandAnim.animate}
-            exit={sectionExpandAnim.exit}
-            transition={sectionExpandAnim.transition}
-            className='px-4 pb-5 sm:px-6'
-          >
-            {children}
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
+      <section className={SUPERFICIE} aria-current='step'>
+        <CabeceraTarjeta
+          icon={icon ?? ListChecks}
+          titulo={title}
+          descripcion={indicacion}
+          accion={
+            todoOpcional ? (
+              <span className='rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200'>
+                Opcional
+              </span>
+            ) : null
+          }
+        />
+        <motion.div
+          key={`paso-${stepNumber}`}
+          initial={sectionExpandAnim.initial}
+          animate={sectionExpandAnim.animate}
+          transition={sectionExpandAnim.transition}
+          className='px-4 pb-4 pt-4 sm:px-5 sm:pb-5'
+        >
+          {consejos.length ? (
+            <ul className='mb-4 list-disc space-y-1 pl-4 text-[13px] leading-snug text-slate-600 marker:text-slate-400 dark:text-slate-400'>
+              {consejos.map(c => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          ) : null}
+          {children}
+        </motion.div>
+      </section>
     )
   }
 
-  // ── Pending ────────────────────────────────────────────
   return (
-    <motion.div className={styles.section.pending} layout>
-      <div className='flex items-center gap-3'>
-        <div className={styles.stepCircle.pending}>
-          <span className={styles.stepNumber.pending}>{stepNumber}</span>
-        </div>
-        <div className='min-w-0'>
-          <p className='text-sm font-semibold text-gray-500 dark:text-gray-400'>
-            {title}
-          </p>
-          {totalSteps != null ? (
-            <p className='text-[11px] text-gray-400 dark:text-gray-500'>
-              Paso {stepNumber} de {totalSteps}
-            </p>
-          ) : null}
-        </div>
-      </div>
-    </motion.div>
+    <section className='flex items-center gap-3 rounded-2xl px-4 py-2 ring-1 ring-slate-200 dark:ring-slate-700/60 sm:px-5'>
+      <span
+        className={cn(
+          MARCA,
+          'bg-slate-200/70 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+        )}
+      >
+        {stepNumber}
+      </span>
+      <h2 className='text-sm font-medium text-slate-600 dark:text-slate-300'>
+        {title}
+      </h2>
+    </section>
   )
 }
