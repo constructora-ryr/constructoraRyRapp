@@ -7,7 +7,7 @@
  * Reglas de negocio:
  * 1. Negociación debe estar 'Activa'
  * 2. Sin desembolsos externos (hipotecario, subsidios)
- * 3. Vivienda actual no 'Entregada'
+ * 3. Vivienda actual sin entregar (acta) ni escriturar
  * 4. Sin escritura firmada
  * 5. Vivienda destino 'Disponible'
  * 6. Cliente no en proceso de renuncia
@@ -19,6 +19,7 @@ import type { Json } from '@/lib/supabase/database.types'
 import { logger } from '@/lib/utils/logger'
 import { fuenteParaRpc } from '@/modules/clientes/services/negociaciones.service'
 import type { FuentePago, Negociacion } from '@/modules/clientes/types'
+import { estadoEscritura } from '@/modules/viviendas/utils/escritura'
 import {
   esCreditoConstructora,
   esDesembolsoExterno,
@@ -100,7 +101,7 @@ class TrasladoViviendaService {
       .select(
         `
         *,
-        viviendas!negociaciones_vivienda_id_fkey(id, estado, numero, manzanas(nombre, proyectos(id, nombre))),
+        viviendas!negociaciones_vivienda_id_fkey(id, estado, numero, escriturada, fecha_acta_entrega, manzanas(nombre, proyectos(id, nombre))),
         fuentes_pago(*)
       `
       )
@@ -129,13 +130,21 @@ class TrasladoViviendaService {
       )
     }
 
-    // Regla 3: Vivienda no entregada
+    // Regla 3: vivienda sin entregar ni escriturar
     const vivienda = negociacion.viviendas as unknown as {
       id: string
       estado: string
-    }
-    if (['Entregada', 'Propietario'].includes(vivienda?.estado)) {
-      errores.push('La vivienda actual ya fue entregada o escriturada')
+      escriturada: boolean | null
+      fecha_acta_entrega: string | null
+    } | null
+    if (vivienda?.fecha_acta_entrega) {
+      errores.push('La vivienda actual ya fue entregada al cliente')
+    } else if (
+      vivienda &&
+      (vivienda.estado === 'Propietario' ||
+        estadoEscritura(vivienda) === 'firmada')
+    ) {
+      errores.push('La vivienda actual ya está escriturada o pagada')
     }
 
     // Regla 6: Cliente no en renuncia

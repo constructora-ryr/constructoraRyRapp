@@ -2,10 +2,11 @@
 
 /** Estados del panel de vista previa: cargando y avisos (error / sin archivo) */
 
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
-import { ImageIcon, type LucideIcon } from 'lucide-react'
+import { FileText, ImageIcon, type LucideIcon } from 'lucide-react'
 
+import { Cargador } from '@/shared/components/carga'
 import { cn } from '@/shared/utils/helpers'
 
 const btnAviso =
@@ -15,7 +16,16 @@ export const btnAvisoSecundario = `${btnAviso} border border-slate-300 bg-white 
 
 const RENGLONES = ['w-2/3', 'w-full', 'w-11/12', 'w-full', 'w-3/4']
 
-/** Silueta de lo que está por aparecer: una hoja o una imagen */
+const BRILLO =
+  'relative overflow-hidden after:absolute after:inset-0 after:-translate-x-full after:bg-gradient-to-r after:from-transparent after:to-transparent motion-safe:after:animate-cargar-brillo'
+
+/** Segundos tras los que se avisa que el archivo sigue en camino */
+const DEMORA_MS = 6000
+
+/**
+ * Silueta de lo que está por aparecer (una hoja o una imagen) con un brillo que
+ * la recorre y el indicador de carga de la app en el centro.
+ */
 export function VisorCargando({
   label,
   forma = 'hoja',
@@ -23,32 +33,35 @@ export function VisorCargando({
   label: string
   forma?: 'hoja' | 'imagen'
 }) {
+  const [demorado, setDemorado] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setDemorado(true), DEMORA_MS)
+    return () => clearTimeout(t)
+  }, [])
+
+  const esHoja = forma === 'hoja'
   return (
-    <div
-      role='status'
-      className='absolute inset-0 flex flex-col items-center gap-4 overflow-hidden px-6 pb-20 pt-6'
-    >
+    <div className='pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden px-6 pb-24 pt-6 md:px-20'>
       <div
         aria-hidden
         className={cn(
-          'min-h-0 max-w-full flex-1 rounded-sm bg-white shadow-lg shadow-slate-900/10 ring-1 ring-slate-900/5 dark:bg-slate-800 dark:ring-white/10',
-          forma === 'hoja' ? 'aspect-[1/1.3]' : 'aspect-[4/3]'
+          BRILLO,
+          'h-full max-w-full',
+          esHoja
+            ? 'aspect-[1/1.3] rounded-sm bg-white shadow-lg shadow-slate-900/10 ring-1 ring-slate-900/5 after:via-slate-200/70 dark:bg-slate-800 dark:ring-white/10 dark:after:via-white/10'
+            : 'w-full max-w-4xl rounded-2xl bg-gradient-to-br from-slate-200 to-slate-300/80 after:via-white/70 dark:from-slate-800 dark:to-slate-900 dark:after:via-white/10'
         )}
       >
-        {forma === 'imagen' ? (
-          <div className='flex h-full items-center justify-center text-slate-300 motion-safe:animate-pulse dark:text-slate-600'>
-            <ImageIcon className='h-14 w-14' />
-          </div>
-        ) : (
-          <div className='space-y-[8%] p-[9%] motion-safe:animate-pulse'>
-            <div className='h-6 w-2/5 rounded bg-slate-300 dark:bg-slate-600' />
-            {[0, 1].map(b => (
+        {esHoja ? (
+          <div className='space-y-[8%] p-[9%]'>
+            <div className='h-6 w-2/5 rounded bg-slate-200 dark:bg-slate-700' />
+            {[0, 1, 2].map(b => (
               <div key={b} className='space-y-3'>
                 {RENGLONES.map((w, i) => (
                   <div
                     key={i}
                     className={cn(
-                      'h-2.5 rounded-full bg-slate-200 dark:bg-slate-700',
+                      'h-2.5 rounded-full bg-slate-100 dark:bg-slate-700/60',
                       w
                     )}
                   />
@@ -56,11 +69,23 @@ export function VisorCargando({
               </div>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
-      <p className='flex-shrink-0 text-sm font-medium text-slate-700 dark:text-slate-300'>
-        {label}
-      </p>
+
+      <div className='absolute inset-x-0 bottom-24 top-6 flex items-center justify-center px-6'>
+        <div className='flex flex-col items-center rounded-2xl bg-white px-8 py-6 text-center shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10'>
+          <Cargador
+            modulo='marca'
+            icon={esHoja ? FileText : ImageIcon}
+            label={label}
+          />
+          {demorado ? (
+            <p className='mt-2 max-w-[15rem] text-sm text-slate-600 dark:text-slate-400'>
+              Está tardando un poco más, puede ser un archivo pesado.
+            </p>
+          ) : null}
+        </div>
+      </div>
     </div>
   )
 }

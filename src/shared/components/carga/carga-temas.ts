@@ -6,7 +6,7 @@
 
 import type { ModuleName } from '@/shared/config/module-themes'
 
-export type TemaCarga = ModuleName | 'app'
+export type TemaCarga = ModuleName | 'app' | 'marca'
 
 interface ColoresCarga {
   gradient: string
@@ -19,6 +19,12 @@ export const COLORES_CARGA: Record<TemaCarga, ColoresCarga> = {
     gradient: 'from-indigo-600 via-violet-600 to-purple-600',
     sombra: 'shadow-indigo-500/40',
     anillo: ['#6366F1', '#A855F7'],
+  },
+  // Rojo de la constructora (encabezados y visores)
+  marca: {
+    gradient: 'from-[#d42f2f] via-[#c62828] to-[#8e1620]',
+    sombra: 'shadow-red-700/30',
+    anillo: ['#EF5350', '#C62828'],
   },
   clientes: {
     gradient:

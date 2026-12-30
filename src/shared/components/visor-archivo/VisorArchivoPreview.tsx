@@ -9,7 +9,7 @@
  *   Abrir en pestaña nueva, y marca de agua opcional.
  */
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import {
   AlertCircle,
@@ -94,12 +94,16 @@ export function VisorArchivoPreview({
   const vista = useVistaImagen(url, estado === 'listo', tipo === 'pdf')
   const conFlechas = !!navegacion && navegacion.total > 1
 
-  useEffect(() => {
+  // Otro archivo: se reinicia al renderizar y no en un efecto, que podía correr
+  // después del onLoad de una imagen ya descargada y dejarla "cargando"
+  const [urlVista, setUrlVista] = useState(url)
+  if (urlVista !== url) {
+    setUrlVista(url)
     setEstado('cargando')
     setIntento(0)
     setNativo(false)
     setPagina({ actual: 1, total: 0 })
-  }, [url])
+  }
 
   const reintentar = () => {
     setEstado('cargando')
@@ -224,41 +228,43 @@ export function VisorArchivoPreview({
         </>
       )
     return (
-      <div
-        ref={vista.contenedorRef}
-        {...vista.handlers}
-        className={cn(
-          'absolute inset-4 bottom-20 touch-none',
-          conFlechas && 'md:inset-x-20',
-          vista.zoom > 1 && 'cursor-grab active:cursor-grabbing'
-        )}
-      >
+      <>
+        <div
+          ref={vista.contenedorRef}
+          {...vista.handlers}
+          className={cn(
+            'absolute inset-4 bottom-20 touch-none',
+            conFlechas && 'md:inset-x-20',
+            vista.zoom > 1 && 'cursor-grab active:cursor-grabbing'
+          )}
+        >
+          <div
+            className={cn(
+              'absolute inset-0',
+              !vista.arrastrando && 'transition-transform duration-150 ease-out'
+            )}
+            style={{ transform: vista.transform }}
+          >
+            <NextImage
+              key={`${url}-${intento}`}
+              src={url}
+              alt={titulo}
+              fill
+              unoptimized
+              draggable={false}
+              className={cn(
+                'select-none object-contain drop-shadow-xl transition-opacity duration-300',
+                estado === 'listo' ? 'opacity-100' : 'opacity-0'
+              )}
+              onLoad={() => setEstado('listo')}
+              onError={() => setEstado('error')}
+            />
+          </div>
+        </div>
         {estado === 'cargando' ? (
           <VisorCargando label='Cargando imagen…' forma='imagen' />
         ) : null}
-        <div
-          className={cn(
-            'absolute inset-0',
-            !vista.arrastrando && 'transition-transform duration-150 ease-out'
-          )}
-          style={{ transform: vista.transform }}
-        >
-          <NextImage
-            key={`${url}-${intento}`}
-            src={url}
-            alt={titulo}
-            fill
-            unoptimized
-            draggable={false}
-            className={cn(
-              'select-none object-contain drop-shadow-xl transition-opacity duration-300',
-              estado === 'listo' ? 'opacity-100' : 'opacity-0'
-            )}
-            onLoad={() => setEstado('listo')}
-            onError={() => setEstado('error')}
-          />
-        </div>
-      </div>
+      </>
     )
   }
 

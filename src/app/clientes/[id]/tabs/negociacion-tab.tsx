@@ -309,8 +309,11 @@ export function NegociacionTab({
           puedeMarcarEscritura ? () => void confirmarSinEscriturar() : undefined
         }
         onTrasladar={
-          // Escriturada: el servicio de traslados la rechaza
-          puedeTrasladar && esActiva && !escriturada
+          // Escriturada o entregada: el servicio de traslados la rechaza
+          puedeTrasladar &&
+          esActiva &&
+          !escriturada &&
+          !vivienda?.fecha_acta_entrega
             ? () =>
                 router.push(
                   `/clientes/${cliente.id}/traslado-vivienda?negociacion_id=${negociacion.id}&nombre=${encodeURIComponent(`${cliente.nombres} ${cliente.apellidos}`)}`
