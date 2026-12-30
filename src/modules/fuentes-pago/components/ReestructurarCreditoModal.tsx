@@ -40,6 +40,8 @@ interface ReestructurarCreditoModalProps {
   fuentePagoId: string
   creditoActual: CreditoConstructora
   capitalPendiente: number
+  /** Lo que falta del plan vigente, con sus intereses */
+  saldoConIntereses: number
   cuotasPendientes: number
   procesando: boolean
   onConfirmar: (params: ParametrosReestructuracion) => Promise<void>
@@ -50,6 +52,7 @@ export function ReestructurarCreditoModal({
   fuentePagoId,
   creditoActual,
   capitalPendiente,
+  saldoConIntereses,
   cuotasPendientes,
   procesando,
   onConfirmar,
@@ -229,10 +232,15 @@ export function ReestructurarCreditoModal({
               </div>
               <div className='mt-2 border-t border-slate-200 pt-2 dark:border-slate-700'>
                 <p className='text-xs text-slate-500 dark:text-slate-400'>
-                  Capital pendiente estimado:{' '}
+                  Capital pendiente:{' '}
                   <strong className='text-slate-900 dark:text-white'>
                     ${capitalPendiente.toLocaleString('es-CO')}
                   </strong>
+                </p>
+                <p className='mt-1 text-xs text-slate-500 dark:text-slate-400'>
+                  Con los intereses del plan actual faltan $
+                  {saldoConIntereses.toLocaleString('es-CO')}. Lo ya pagado se
+                  repartió entre capital e interés en la proporción del crédito.
                 </p>
               </div>
             </div>

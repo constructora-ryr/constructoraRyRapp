@@ -106,21 +106,6 @@ export function calcularMoraSugerida(
   return Math.round(valorCuota * tasaMoraDiaria * diasVencido)
 }
 
-// ============================================================
-// CÁLCULO DE CAPITAL PENDIENTE
-// ============================================================
-
-/**
- * Calcula el capital pendiente para reestructurar un crédito.
- *
- * Principio: cuotas pagadas cubrieron capitalPorCuota × n_pagadas.
- * El resto es el capital que queda por pagar.
- *
- * @param capitalOriginal   - Capital del crédito original
- * @param numCuotasTotal    - Total de cuotas del plan original
- * @param numCuotasPagadas  - Cuántas cuotas se han marcado como Pagadas
- * @returns Capital pendiente para el nuevo plan
- */
 /**
  * Suma N meses a una fecha preservando el día del mes.
  */
@@ -130,16 +115,6 @@ export function sumarMeses(fecha: Date, meses: number): Date {
     fecha.getMonth() + meses,
     fecha.getDate()
   )
-}
-
-export function calcularCapitalPendiente(
-  capitalOriginal: number,
-  numCuotasTotal: number,
-  numCuotasPagadas: number
-): number {
-  const capitalPorCuota = Math.round(capitalOriginal / numCuotasTotal)
-  const capitalPagado = capitalPorCuota * numCuotasPagadas
-  return Math.max(0, capitalOriginal - capitalPagado)
 }
 
 // ============================================================
@@ -171,4 +146,21 @@ export function saldoCredito(
     0,
     credito.monto_total + (credito.abonado_previo ?? 0) - montoRecibido
   )
+}
+
+/**
+ * Capital del que parte una reestructuración.
+ *
+ * Cada pago cubre capital e interés en la misma proporción que tiene el plan
+ * vigente: ni se perdona el interés ya pagado en las cuotas, ni se vuelve a
+ * cobrar interés sobre el interés pendiente.
+ *
+ * Ej: 20M de capital (24M con intereses) y 2M pagados → 20M × 22/24 = 18,33M.
+ */
+export function calcularCapitalPendiente(
+  credito: { capital: number; monto_total: number },
+  saldo: number
+): number {
+  if (credito.monto_total <= 0) return 0
+  return Math.round((credito.capital * saldo) / credito.monto_total)
 }

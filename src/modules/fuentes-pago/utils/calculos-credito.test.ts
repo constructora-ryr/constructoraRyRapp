@@ -143,26 +143,30 @@ describe('calcularMoraSugerida', () => {
 // ========================================================
 
 describe('calcularCapitalPendiente', () => {
-  it('sin cuotas pagadas devuelve el capital original', () => {
-    expect(calcularCapitalPendiente(12_000_000, 12, 0)).toBe(12_000_000)
+  const credito = { capital: 20_000_000, monto_total: 24_000_000 }
+
+  it('sin pagos queda todo el capital', () => {
+    expect(calcularCapitalPendiente(credito, 24_000_000)).toBe(20_000_000)
   })
 
-  it('con todas las cuotas pagadas devuelve 0', () => {
-    const resultado = calcularCapitalPendiente(12_000_000, 12, 12)
-    // Puede no ser exactamente 0 por el redondeo de capitalPorCuota
-    expect(resultado).toBeLessThanOrEqual(12_000_000 % 12)
+  it('reparte lo pagado entre capital e interés', () => {
+    expect(calcularCapitalPendiente(credito, 22_000_000)).toBe(18_333_333)
   })
 
-  it('calcula capital pendiente a la mitad del crédito', () => {
-    // 12M en 12 cuotas → capital/cuota = 1M. A la mitad (6 pagadas) → 6M pendiente
-    const resultado = calcularCapitalPendiente(12_000_000, 12, 6)
-    expect(resultado).toBe(6_000_000)
+  it('crédito pagado: no queda capital', () => {
+    expect(calcularCapitalPendiente(credito, 0)).toBe(0)
   })
 
-  it('nunca retorna valor negativo', () => {
-    // Si se pasan más cuotas de las del plan (edge case)
-    const resultado = calcularCapitalPendiente(1_000_000, 12, 15)
-    expect(resultado).toBeGreaterThanOrEqual(0)
+  it('tras reestructurar solo cuentan los pagos del plan nuevo', () => {
+    const nuevo = {
+      capital: 18_000_000,
+      monto_total: 20_000_000,
+      abonado_previo: 6_000_000,
+    }
+    // 8M recibidos en total, 2M de ellos en el plan nuevo
+    expect(
+      calcularCapitalPendiente(nuevo, saldoCredito(nuevo, 8_000_000))
+    ).toBe(16_200_000)
   })
 })
 

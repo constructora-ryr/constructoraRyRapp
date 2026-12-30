@@ -51,8 +51,6 @@ interface UseCreditoConstructoraReturn {
   corregirFechaInicio: (nuevaFechaInicio: Date) => Promise<boolean>
   /**
    * Saldo pendiente real de la deuda (capital + intereses), sin mora.
-   * Cuando hay abonos pagados, es el valor correcto para reestructurar
-   * (interés simple), mejor que el capital amortizado proporcionalmente.
    */
   saldoPendienteReal: number | null
 }

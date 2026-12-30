@@ -15,6 +15,7 @@ import { CreditCard } from 'lucide-react'
 import { SectionLoadingSpinner } from '@/shared/components/ui'
 
 import { useCuotasCredito } from '../hooks/useCuotasCredito'
+import { calcularCapitalPendiente } from '../utils/calculos-credito'
 
 import { ConfigurarPlanCredito } from './ConfigurarPlanCredito'
 import { CorregirFechaInicioModal } from './CorregirFechaInicioModal'
@@ -73,31 +74,10 @@ export function CuotasCreditoTab({
     if (refreshKey && refreshKey > 0) recargar()
   }, [refreshKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Capital pendiente real: capital original - capital efectivamente aplicado (desde períodos)
-  const capitalPendienteReal = useMemo(() => {
-    if (!credito || periodos.length === 0) return 0
-    const capitalAplicado = periodos.reduce(
-      (s, p) => s + (p.capital_aplicado ?? 0),
-      0
-    )
-    return Math.max(0, Math.round(credito.capital - capitalAplicado))
-  }, [credito, periodos])
-
-  /**
-   * Saldo a usar como base para reestructuración:
-   * - Si hay abonos recibidos → usar saldo real de la BD (monto_aprobado - monto_recibido)
-   *   → interés simple, correcto para créditos con historial de pagos (ej: traslado)
-   * - Si no hay abonos → usar capital amortizado (comportamiento original)
-   */
-  const capitalParaReestructurar = useMemo(() => {
-    if (saldoPendienteReal !== null && saldoPendienteReal > 0) {
-      // Solo usar saldo real cuando es menor que el capital (hay abonos que lo reducen)
-      if (credito && saldoPendienteReal < credito.capital) {
-        return saldoPendienteReal
-      }
-    }
-    return capitalPendienteReal
-  }, [saldoPendienteReal, capitalPendienteReal, credito])
+  const capitalPendiente =
+    credito && saldoPendienteReal !== null
+      ? calcularCapitalPendiente(credito, saldoPendienteReal)
+      : 0
 
   // Cuotas no cubiertas: Atrasado + En curso + Futuro
   const cuotasNoCubiertas = useMemo(() => {
@@ -184,7 +164,8 @@ export function CuotasCreditoTab({
         <ReestructurarCreditoModal
           fuentePagoId={fuentePagoId}
           creditoActual={credito}
-          capitalPendiente={capitalParaReestructurar}
+          capitalPendiente={capitalPendiente}
+          saldoConIntereses={saldoPendienteReal ?? 0}
           cuotasPendientes={cuotasNoCubiertas}
           procesando={procesando}
           onConfirmar={async params => {
