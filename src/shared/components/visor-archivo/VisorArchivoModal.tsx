@@ -41,7 +41,6 @@ interface VisorArchivoModalProps {
   /** Botones del encabezado (usar visorArchivoStyles.accion) */
   acciones?: ReactNode
   /** Solo teclado (← →); los botones van en la barra de VisorArchivoPreview */
-  /** Solo teclado (← →); los botones van en la barra de VisorArchivoPreview */
   navegacion?: VisorNavegacion
   /** false mientras hay un modal hijo abierto: el teclado es suyo */
   tecladoActivo?: boolean
@@ -119,13 +118,14 @@ export function VisorArchivoModal({
             aria-modal='true'
             aria-label={ariaLabel}
           >
-            <div className={cn(s.header.container, gradient)}>
-              <span aria-hidden className={s.header.glow} />
+            <header className={s.header.container}>
               <div className={s.header.left}>
-                <div className={s.header.iconWrap}>{icono}</div>
-                <div className='min-w-0'>
-                  <div className='flex min-w-0 items-center gap-2'>
-                    <p className={s.header.title}>{titulo}</p>
+                <span aria-hidden className={cn(s.header.fondo, gradient)} />
+                <span aria-hidden className={s.header.franja} />
+                <span className={s.header.iconWrap}>{icono}</span>
+                <div className='relative min-w-0'>
+                  <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1'>
+                    <h2 className={s.header.title}>{titulo}</h2>
                     {insignia}
                   </div>
                   {subtitulo ? (
@@ -134,9 +134,8 @@ export function VisorArchivoModal({
                 </div>
               </div>
 
-              <div className={s.header.actions}>
-                {acciones}
-
+              <div className={s.header.actions}>{acciones}</div>
+              <div className={cn(s.header.cerrar, !acciones && 'md:ml-auto')}>
                 <button
                   ref={closeRef}
                   type='button'
@@ -145,10 +144,10 @@ export function VisorArchivoModal({
                   aria-label='Cerrar (Esc)'
                   title='Cerrar (Esc)'
                 >
-                  <X className='h-4 w-4' />
+                  <X className='h-5 w-5' />
                 </button>
               </div>
-            </div>
+            </header>
 
             <div className={s.body}>{children}</div>
 

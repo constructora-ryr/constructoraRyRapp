@@ -96,7 +96,7 @@ export function AbonoDetalleModal({
           title='Descargar comprobante original'
         >
           <Download className='h-4 w-4' />
-          <span className={v.accion.label}>Comprobante</span>
+          Comprobante
         </button>
       ) : null}
 
@@ -104,7 +104,7 @@ export function AbonoDetalleModal({
         type='button'
         onClick={handleGenerarRecibo}
         disabled={generandoRecibo}
-        className={v.accion.btn}
+        className={v.accion.btnPrimario}
         title='Generar recibo oficial en PDF'
       >
         {generandoRecibo ? (
@@ -112,7 +112,7 @@ export function AbonoDetalleModal({
         ) : (
           <FileText className='h-4 w-4' />
         )}
-        <span className={v.accion.label}>Generar recibo</span>
+        Generar recibo
       </button>
 
       {esNegociacionActiva && !estaAnulado ? (
@@ -128,7 +128,7 @@ export function AbonoDetalleModal({
               title='Editar este abono'
             >
               <Pencil className='h-4 w-4' />
-              <span className={v.accion.label}>Editar</span>
+              Editar
             </button>
           ) : null}
           {esAdmin || canAnular ? (
@@ -139,7 +139,7 @@ export function AbonoDetalleModal({
               title='Anular este abono'
             >
               <Ban className='h-4 w-4' />
-              <span className={v.accion.label}>Anular</span>
+              Anular
             </button>
           ) : null}
         </>
@@ -214,7 +214,6 @@ export function AbonoDetalleModal({
         }
         marcaAgua={estaAnulado ? 'ANULADO' : undefined}
         onDescargar={handleDescargarComprobante}
-        acento={ROJO_MARCA}
         // En celular, sin archivo que mostrar, los datos suben
         className={tieneComprobante ? undefined : 'min-h-[17rem]'}
         navegacion={nav}

@@ -3,8 +3,8 @@
 /**
  * Vista previa de un archivo (imagen, PDF u otro) para los visores de la app.
  * - Imagen: zoom, rotación, arrastre y doble clic (useVistaImagen).
- * - PDF: antes de montar el iframe verifica que el archivo exista; si no, el
- *   iframe mostraría el JSON de error de Storage.
+ * - PDF: VisorPdf (hojas, zoom, giro). Si no puede abrirlo, queda el visor del
+ *   navegador en un iframe.
  * - Avisos de error / sin archivo / no previsualizable, con Reintentar y
  *   Abrir en pestaña nueva, y marca de agua opcional.
  */
@@ -31,8 +31,12 @@ import {
   btnAvisoPrimario,
   btnAvisoSecundario,
 } from './VisorArchivoEstados'
-import { VisorArchivoHerramientas } from './VisorArchivoHerramientas'
+import {
+  FlechasLaterales,
+  VisorArchivoHerramientas,
+} from './VisorArchivoHerramientas'
 import type { VisorNavegacion } from './VisorArchivoModal'
+import { VisorPdf } from './VisorPdf'
 
 export type TipoArchivo = 'imagen' | 'pdf' | 'otro'
 
@@ -62,8 +66,6 @@ interface VisorArchivoPreviewProps {
   marcaAgua?: string
   /** Botón de descarga cuando el archivo no se puede previsualizar */
   onDescargar?: () => void
-  /** Degradado del ícono de carga */
-  acento?: string
   /** Anterior/siguiente en la barra flotante (el teclado lo maneja la carcasa) */
   navegacion?: VisorNavegacion
   /** Tamaño del contenedor (por defecto llena el cuerpo de un visor) */
@@ -80,40 +82,28 @@ export function VisorArchivoPreview({
   sinArchivo,
   marcaAgua,
   onDescargar,
-  acento = 'from-slate-600 to-slate-800',
   navegacion,
   className,
 }: VisorArchivoPreviewProps) {
   const [estado, setEstado] = useState<Estado>('cargando')
   // Cambiar la key fuerza a recargar imagen/iframe
   const [intento, setIntento] = useState(0)
-  const vista = useVistaImagen(url, tipo === 'imagen' && estado === 'listo')
+  // VisorPdf no pudo con el archivo: lo muestra el navegador
+  const [nativo, setNativo] = useState(false)
+  const [pagina, setPagina] = useState({ actual: 1, total: 0 })
+  const vista = useVistaImagen(url, estado === 'listo', tipo === 'pdf')
+  const conFlechas = !!navegacion && navegacion.total > 1
 
   useEffect(() => {
     setEstado('cargando')
     setIntento(0)
+    setNativo(false)
+    setPagina({ actual: 1, total: 0 })
   }, [url])
-
-  // PDF: comprobar que exista. Storage responde 400/404 si falta; cualquier
-  // otra respuesta (o un fallo de red/CORS) deja que el iframe lo intente.
-  useEffect(() => {
-    if (!url || tipo !== 'pdf') return
-    let cancelado = false
-    fetch(url, { method: 'HEAD' })
-      .then(r => {
-        if (!cancelado)
-          setEstado(r.status === 400 || r.status === 404 ? 'error' : 'listo')
-      })
-      .catch(() => {
-        if (!cancelado) setEstado('listo')
-      })
-    return () => {
-      cancelado = true
-    }
-  }, [url, tipo, intento])
 
   const reintentar = () => {
     setEstado('cargando')
+    setNativo(false)
     setIntento(i => i + 1)
   }
   const abrirEnPestana = () => {
@@ -187,18 +177,51 @@ export function VisorArchivoPreview({
         </VisorAviso>
       )
     if (!url)
-      return <VisorCargando label='Preparando el archivo…' acento={acento} />
+      return (
+        <VisorCargando
+          label='Preparando el archivo…'
+          forma={tipo === 'imagen' ? 'imagen' : 'hoja'}
+        />
+      )
     if (tipo === 'pdf')
-      return estado === 'listo' ? (
+      return nativo ? (
         <iframe
           key={`${url}-${intento}`}
           // Sin el panel de miniaturas de Chrome y ajustado al ancho
           src={`${url}#navpanes=0&view=FitH`}
           title={titulo}
-          className='absolute inset-0 h-full w-full border-0 bg-white'
+          className={cn(
+            'absolute inset-x-0 bottom-20 top-0 h-[calc(100%-5rem)] w-full border-0 bg-white',
+            conFlechas && 'md:inset-x-20 md:w-[calc(100%-10rem)]'
+          )}
         />
       ) : (
-        <VisorCargando label='Cargando documento…' acento={acento} />
+        <>
+          <VisorPdf
+            key={`${url}-${intento}`}
+            url={url}
+            titulo={titulo}
+            zoom={vista.zoom}
+            rotacion={vista.rotacion}
+            contenedorRef={vista.contenedorRef}
+            conFlechas={conFlechas}
+            onListo={total => {
+              setPagina({ actual: 1, total })
+              setEstado('listo')
+            }}
+            onPagina={actual =>
+              setPagina(p => (p.actual === actual ? p : { ...p, actual }))
+            }
+            onError={motivo => {
+              if (motivo === 'inexistente') return setEstado('error')
+              setNativo(true)
+              setEstado('listo')
+            }}
+          />
+          {estado === 'cargando' ? (
+            <VisorCargando label='Cargando documento…' />
+          ) : null}
+        </>
       )
     return (
       <div
@@ -206,11 +229,12 @@ export function VisorArchivoPreview({
         {...vista.handlers}
         className={cn(
           'absolute inset-4 bottom-20 touch-none',
+          conFlechas && 'md:inset-x-20',
           vista.zoom > 1 && 'cursor-grab active:cursor-grabbing'
         )}
       >
         {estado === 'cargando' ? (
-          <VisorCargando label='Cargando imagen…' acento={acento} />
+          <VisorCargando label='Cargando imagen…' forma='imagen' />
         ) : null}
         <div
           className={cn(
@@ -227,7 +251,7 @@ export function VisorArchivoPreview({
             unoptimized
             draggable={false}
             className={cn(
-              'select-none object-contain drop-shadow-2xl transition-opacity duration-500',
+              'select-none object-contain drop-shadow-xl transition-opacity duration-300',
               estado === 'listo' ? 'opacity-100' : 'opacity-0'
             )}
             onLoad={() => setEstado('listo')}
@@ -241,16 +265,10 @@ export function VisorArchivoPreview({
   return (
     <div
       className={cn(
-        'relative min-h-[55vh] flex-shrink-0 overflow-hidden bg-slate-950 md:min-h-0 md:flex-1 md:flex-shrink',
+        'relative min-h-[55vh] flex-shrink-0 overflow-hidden bg-slate-200/70 dark:bg-slate-950 md:min-h-0 md:flex-1 md:flex-shrink',
         className
       )}
     >
-      {/* Retícula de puntos */}
-      <div
-        aria-hidden
-        className='pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(148,163,184,0.25)_1px,transparent_1px)] [background-size:22px_22px]'
-      />
-
       {contenido()}
 
       {marcaAgua && mostrarArchivo ? (
@@ -258,16 +276,18 @@ export function VisorArchivoPreview({
           aria-hidden
           className='pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden'
         >
-          <span className='-rotate-[24deg] select-none rounded-2xl border-[6px] border-rose-500/60 px-10 py-3 text-6xl font-black tracking-[0.3em] text-rose-500/50 sm:text-8xl'>
+          <span className='-rotate-[24deg] select-none rounded-2xl border-[6px] border-rose-500/60 px-10 py-3 text-4xl font-black tracking-[0.2em] text-rose-600/50 sm:text-7xl'>
             {marcaAgua}
           </span>
         </div>
       ) : null}
 
+      {conFlechas ? <FlechasLaterales navegacion={navegacion} /> : null}
       <VisorArchivoHerramientas
         navegacion={navegacion}
         herramientas={mostrarArchivo && tipo !== 'otro'}
-        vista={tipo === 'imagen' ? vista : undefined}
+        vista={nativo || tipo === 'otro' ? undefined : vista}
+        pagina={estado === 'listo' && !nativo ? pagina : undefined}
         lista={estado === 'listo'}
         onAbrirEnPestana={abrirEnPestana}
       />

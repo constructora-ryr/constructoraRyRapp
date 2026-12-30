@@ -1,7 +1,8 @@
 'use client'
 
 /**
- * Zoom (botones y rueda), rotación y arrastre de una imagen en el visor.
+ * Zoom (botones y rueda), rotación y arrastre del archivo en el visor. En un
+ * PDF la rueda sola desplaza las páginas: el zoom es con Ctrl.
  * Se reinicia cada vez que cambia `clave` (otro archivo).
  */
 
@@ -17,7 +18,11 @@ export const ZOOM_MIN = 0.5
 export const ZOOM_MAX = 4
 const ZOOM_PASO = 0.25
 
-export function useVistaImagen(clave: string | null, activa: boolean) {
+export function useVistaImagen(
+  clave: string | null,
+  activa: boolean,
+  zoomConCtrl = false
+) {
   const [zoom, setZoom] = useState(1)
   const [rotacion, setRotacion] = useState(0)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
@@ -49,12 +54,13 @@ export function useVistaImagen(clave: string | null, activa: boolean) {
     const el = contenedorRef.current
     if (!el || !activa) return
     const onWheel = (e: WheelEvent) => {
+      if (zoomConCtrl && !e.ctrlKey) return
       e.preventDefault()
       cambiarZoom(e.deltaY < 0 ? ZOOM_PASO : -ZOOM_PASO)
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [activa, cambiarZoom, clave])
+  }, [activa, cambiarZoom, clave, zoomConCtrl])
 
   const handlers = {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
@@ -81,6 +87,7 @@ export function useVistaImagen(clave: string | null, activa: boolean) {
     contenedorRef,
     handlers,
     zoom,
+    rotacion,
     arrastrando,
     transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotate(${rotacion}deg)`,
     acercar: () => cambiarZoom(ZOOM_PASO),

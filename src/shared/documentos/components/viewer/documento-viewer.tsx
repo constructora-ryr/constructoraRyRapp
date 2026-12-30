@@ -64,11 +64,11 @@ export function DocumentoViewer({
         <button
           type='button'
           onClick={descargar}
-          className={v.accion.btn}
+          className={v.accion.btnPrimario}
           title='Descargar'
         >
           <Download className='h-4 w-4' />
-          <span className={v.accion.label}>Descargar</span>
+          Descargar
         </button>
       ) : null}
       {onEdit ? (
@@ -79,7 +79,7 @@ export function DocumentoViewer({
           title='Editar'
         >
           <Edit className='h-4 w-4' />
-          <span className={v.accion.label}>Editar</span>
+          Editar
         </button>
       ) : null}
       {onDelete ? (
@@ -90,7 +90,7 @@ export function DocumentoViewer({
           title='Eliminar'
         >
           <Trash2 className='h-4 w-4' />
-          <span className={v.accion.label}>Eliminar</span>
+          Eliminar
         </button>
       ) : null}
     </>
@@ -128,7 +128,6 @@ export function DocumentoViewer({
         titulo={documento.titulo}
         errorUrl={errorPreview}
         onDescargar={descargar}
-        acento={tema.gradient}
         navegacion={navegacion}
       />
       <DocumentoViewerSidebar documento={documento} />

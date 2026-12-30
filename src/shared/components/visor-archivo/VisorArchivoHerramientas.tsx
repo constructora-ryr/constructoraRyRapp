@@ -1,6 +1,6 @@
 'use client'
 
-/** Barra flotante del visor: navegación, zoom/rotar y abrir aparte */
+/** Controles del visor: flechas laterales y barra flotante de herramientas */
 
 import type { ReactNode } from 'react'
 
@@ -15,19 +15,27 @@ import {
 } from 'lucide-react'
 
 import { Tooltip } from '@/shared/components/ui/Tooltip'
+import { cn } from '@/shared/utils/helpers'
 
 import { ZOOM_MAX, ZOOM_MIN, type useVistaImagen } from './useVistaImagen'
 import type { VisorNavegacion } from './VisorArchivoModal'
+
+const FLOTANTE =
+  'border border-slate-200 bg-white text-slate-700 shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+const FOCO =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] dark:focus-visible:ring-red-400'
 
 function BotonHerramienta({
   label,
   onClick,
   disabled,
+  className,
   children,
 }: {
   label: string
   onClick: () => void
   disabled?: boolean
+  className?: string
   children: ReactNode
 }) {
   return (
@@ -37,7 +45,11 @@ function BotonHerramienta({
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
-        className='flex h-9 w-9 items-center justify-center rounded-xl text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent'
+        className={cn(
+          'flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:hover:bg-slate-700 dark:hover:text-white',
+          FOCO,
+          className
+        )}
       >
         {children}
       </button>
@@ -45,30 +57,78 @@ function BotonHerramienta({
   )
 }
 
-const Separador = () => <span className='mx-1 h-5 w-px bg-white/15' />
+const Separador = ({ className }: { className?: string }) => (
+  <span
+    aria-hidden
+    className={cn('mx-1 h-5 w-px bg-slate-200 dark:bg-slate-600', className)}
+  />
+)
+
+/** Anterior / siguiente a los lados del archivo; en celular van en la barra */
+export function FlechasLaterales({
+  navegacion,
+}: {
+  navegacion: VisorNavegacion
+}) {
+  const nombre = navegacion.nombre ?? 'Elemento'
+  const flechas = [
+    {
+      label: `${nombre} anterior (←)`,
+      accion: navegacion.onAnterior,
+      icono: <ChevronLeft className='h-5 w-5' />,
+      lado: 'left-4',
+    },
+    {
+      label: `${nombre} siguiente (→)`,
+      accion: navegacion.onSiguiente,
+      icono: <ChevronRight className='h-5 w-5' />,
+      lado: 'right-4',
+    },
+  ]
+  return (
+    <>
+      {flechas.map(f => (
+        <button
+          key={f.lado}
+          type='button'
+          onClick={f.accion}
+          disabled={!f.accion}
+          aria-label={f.label}
+          title={f.label}
+          className={cn(
+            'absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full transition-colors hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:pointer-events-none disabled:opacity-40 dark:hover:border-white dark:hover:bg-white dark:hover:text-zinc-900 md:flex',
+            FLOTANTE,
+            FOCO,
+            f.lado
+          )}
+        >
+          {f.icono}
+        </button>
+      ))}
+    </>
+  )
+}
 
 interface VisorArchivoHerramientasProps {
   /** Anterior/siguiente (se muestra aunque el archivo no cargue) */
   navegacion?: VisorNavegacion
   /** Mostrar las herramientas del archivo (no si hay error o no hay archivo) */
   herramientas: boolean
-  /** Controles de imagen; sin ellos solo queda "Abrir en pestaña nueva" */
+  /** Zoom y giro; sin ellos solo queda "Abrir en pestaña nueva" */
   vista?: ReturnType<typeof useVistaImagen>
-  /** La imagen terminó de cargar (habilita los controles) */
+  /** El archivo terminó de cargar (habilita los controles) */
   lista?: boolean
+  /** Página actual de un PDF de varias páginas */
+  pagina?: { actual: number; total: number }
   onAbrirEnPestana: () => void
 }
 
-/**
- * Barra flotante abajo al centro (como el visor de fotos de Windows):
- * navegación + zoom/rotar + abrir aparte. En móvil se ocultan "Ajustar" y
- * el porcentaje (doble toque ajusta) para que quepa en una línea.
- */
 export function VisorArchivoHerramientas({
   navegacion,
   herramientas,
   vista,
   lista = false,
+  pagina,
   onAbrirEnPestana,
 }: VisorArchivoHerramientasProps) {
   const conNavegacion = !!navegacion && navegacion.total > 1
@@ -76,76 +136,94 @@ export function VisorArchivoHerramientas({
   const nombre = navegacion?.nombre ?? 'Elemento'
 
   return (
-    <div className='absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-2xl border border-white/10 bg-slate-900/85 p-1 shadow-2xl backdrop-blur-md'>
-      {conNavegacion ? (
-        <>
-          <BotonHerramienta
-            label={`${nombre} anterior (←)`}
-            onClick={() => navegacion.onAnterior?.()}
-            disabled={!navegacion.onAnterior}
-          >
-            <ChevronLeft className='h-5 w-5' />
-          </BotonHerramienta>
-          <span className='min-w-[3.5rem] px-1 text-center text-xs font-semibold tabular-nums text-white'>
-            {navegacion.actual} / {navegacion.total}
-          </span>
-          <BotonHerramienta
-            label={`${nombre} siguiente (→)`}
-            onClick={() => navegacion.onSiguiente?.()}
-            disabled={!navegacion.onSiguiente}
-          >
-            <ChevronRight className='h-5 w-5' />
-          </BotonHerramienta>
-          {herramientas ? <Separador /> : null}
-        </>
+    <div className='pointer-events-none absolute inset-x-2 bottom-4 z-10 flex flex-col items-center gap-2'>
+      {pagina && pagina.total > 1 ? (
+        <p className='rounded-full bg-zinc-900/85 px-3 py-1 text-xs font-semibold tabular-nums text-white'>
+          Página {pagina.actual} de {pagina.total}
+        </p>
       ) : null}
-      {herramientas && vista ? (
-        <>
-          <BotonHerramienta
-            label='Alejar'
-            onClick={vista.alejar}
-            disabled={!lista || vista.zoom <= ZOOM_MIN}
-          >
-            <ZoomOut className='h-4 w-4' />
-          </BotonHerramienta>
-          <span className='hidden w-12 text-center text-xs font-semibold tabular-nums text-white/80 sm:inline'>
-            {Math.round(vista.zoom * 100)}%
-          </span>
-          <BotonHerramienta
-            label='Acercar'
-            onClick={vista.acercar}
-            disabled={!lista || vista.zoom >= ZOOM_MAX}
-          >
-            <ZoomIn className='h-4 w-4' />
-          </BotonHerramienta>
-          <Separador />
-          <span className='hidden sm:contents'>
+      <div
+        className={cn(
+          'pointer-events-auto flex items-center whitespace-nowrap rounded-xl p-1',
+          FLOTANTE
+        )}
+      >
+        {conNavegacion ? (
+          <>
             <BotonHerramienta
-              label='Ajustar a la pantalla'
+              label={`${nombre} anterior`}
+              onClick={() => navegacion.onAnterior?.()}
+              disabled={!navegacion.onAnterior}
+              className='md:hidden'
+            >
+              <ChevronLeft className='h-5 w-5' />
+            </BotonHerramienta>
+            <span className='px-1 text-center text-[13px] font-semibold tabular-nums text-slate-900 dark:text-white md:px-3'>
+              <span className='hidden md:inline'>{nombre} </span>
+              {navegacion.actual}
+              <span className='font-normal text-slate-600 dark:text-slate-400'>
+                <span className='md:hidden'>/</span>
+                <span className='hidden md:inline'> de </span>
+                {navegacion.total}
+              </span>
+            </span>
+            <BotonHerramienta
+              label={`${nombre} siguiente`}
+              onClick={() => navegacion.onSiguiente?.()}
+              disabled={!navegacion.onSiguiente}
+              className='md:hidden'
+            >
+              <ChevronRight className='h-5 w-5' />
+            </BotonHerramienta>
+            {herramientas ? <Separador /> : null}
+          </>
+        ) : null}
+        {herramientas && vista ? (
+          <>
+            <BotonHerramienta
+              label='Alejar'
+              onClick={vista.alejar}
+              disabled={!lista || vista.zoom <= ZOOM_MIN}
+            >
+              <ZoomOut className='h-[18px] w-[18px]' />
+            </BotonHerramienta>
+            <span className='hidden w-12 text-center text-[13px] font-semibold tabular-nums sm:inline'>
+              {Math.round(vista.zoom * 100)}%
+            </span>
+            <BotonHerramienta
+              label='Acercar'
+              onClick={vista.acercar}
+              disabled={!lista || vista.zoom >= ZOOM_MAX}
+            >
+              <ZoomIn className='h-[18px] w-[18px]' />
+            </BotonHerramienta>
+            <Separador className='hidden sm:block' />
+            <BotonHerramienta
+              label='Volver al tamaño inicial'
               onClick={vista.ajustar}
               disabled={!lista}
+              className='hidden sm:flex'
             >
-              <Maximize2 className='h-4 w-4' />
+              <Maximize2 className='h-[18px] w-[18px]' />
             </BotonHerramienta>
-          </span>
+            <BotonHerramienta
+              label='Girar'
+              onClick={vista.rotar}
+              disabled={!lista}
+            >
+              <RotateCw className='h-[18px] w-[18px]' />
+            </BotonHerramienta>
+          </>
+        ) : null}
+        {herramientas ? (
           <BotonHerramienta
-            label='Rotar 90°'
-            onClick={vista.rotar}
-            disabled={!lista}
+            label='Abrir en pestaña nueva'
+            onClick={onAbrirEnPestana}
           >
-            <RotateCw className='h-4 w-4' />
+            <ExternalLink className='h-[18px] w-[18px]' />
           </BotonHerramienta>
-          <Separador />
-        </>
-      ) : null}
-      {herramientas ? (
-        <BotonHerramienta
-          label='Abrir en pestaña nueva'
-          onClick={onAbrirEnPestana}
-        >
-          <ExternalLink className='h-4 w-4' />
-        </BotonHerramienta>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   )
 }

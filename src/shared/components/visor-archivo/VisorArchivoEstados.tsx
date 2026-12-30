@@ -4,54 +4,63 @@
 
 import type { ReactNode } from 'react'
 
-import { motion } from 'framer-motion'
-import { FileText, type LucideIcon } from 'lucide-react'
+import { ImageIcon, type LucideIcon } from 'lucide-react'
 
 import { cn } from '@/shared/utils/helpers'
 
-export const btnAvisoPrimario =
-  'inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-lg transition-colors hover:bg-slate-100'
-export const btnAvisoSecundario =
-  'inline-flex items-center gap-1.5 rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700'
+const btnAviso =
+  'inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900'
+export const btnAvisoPrimario = `${btnAviso} bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-slate-200`
+export const btnAvisoSecundario = `${btnAviso} border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700`
 
+const RENGLONES = ['w-2/3', 'w-full', 'w-11/12', 'w-full', 'w-3/4']
+
+/** Silueta de lo que está por aparecer: una hoja o una imagen */
 export function VisorCargando({
   label,
-  acento,
+  forma = 'hoja',
 }: {
   label: string
-  /** Degradado del ícono central, p.ej. 'from-violet-600 to-fuchsia-500' */
-  acento: string
+  forma?: 'hoja' | 'imagen'
 }) {
   return (
-    <div className='absolute inset-0 flex flex-col items-center justify-center gap-5'>
-      <div className='relative h-20 w-20'>
-        <motion.div
-          className='absolute inset-0 rounded-full border-[3px] border-transparent border-r-white/40 border-t-white/80'
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-        />
-        <motion.div
-          className='flex h-20 w-20 items-center justify-center'
-          animate={{ scale: [1, 1.04, 1] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <span
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-2xl',
-              acento
-            )}
-          >
-            <FileText className='h-6 w-6' />
-          </span>
-        </motion.div>
-      </div>
-      <motion.p
-        className='text-xs font-medium text-white/70'
-        animate={{ opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+    <div
+      role='status'
+      className='absolute inset-0 flex flex-col items-center gap-4 overflow-hidden px-6 pb-20 pt-6'
+    >
+      <div
+        aria-hidden
+        className={cn(
+          'min-h-0 max-w-full flex-1 rounded-sm bg-white shadow-lg shadow-slate-900/10 ring-1 ring-slate-900/5 dark:bg-slate-800 dark:ring-white/10',
+          forma === 'hoja' ? 'aspect-[1/1.3]' : 'aspect-[4/3]'
+        )}
       >
+        {forma === 'imagen' ? (
+          <div className='flex h-full items-center justify-center text-slate-300 motion-safe:animate-pulse dark:text-slate-600'>
+            <ImageIcon className='h-14 w-14' />
+          </div>
+        ) : (
+          <div className='space-y-[8%] p-[9%] motion-safe:animate-pulse'>
+            <div className='h-6 w-2/5 rounded bg-slate-300 dark:bg-slate-600' />
+            {[0, 1].map(b => (
+              <div key={b} className='space-y-3'>
+                {RENGLONES.map((w, i) => (
+                  <div
+                    key={i}
+                    className={cn(
+                      'h-2.5 rounded-full bg-slate-200 dark:bg-slate-700',
+                      w
+                    )}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <p className='flex-shrink-0 text-sm font-medium text-slate-700 dark:text-slate-300'>
         {label}
-      </motion.p>
+      </p>
     </div>
   )
 }
@@ -71,21 +80,25 @@ export function VisorAviso({
   children?: ReactNode
 }) {
   return (
-    <div className='absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center'>
+    <div className='absolute inset-0 flex flex-col items-center justify-center px-6 pb-12 text-center md:px-20'>
       <span
         className={cn(
-          'flex h-16 w-16 items-center justify-center rounded-2xl ring-1',
+          'mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 dark:bg-slate-800',
           tono === 'error'
-            ? 'bg-rose-500/10 text-rose-400 ring-rose-500/30'
-            : 'bg-slate-800 text-slate-400 ring-slate-700'
+            ? 'text-[#c62828] ring-red-200 dark:text-red-400 dark:ring-red-900'
+            : 'text-slate-500 ring-slate-300 dark:text-slate-400 dark:ring-slate-700'
         )}
       >
-        <Icon className='h-8 w-8' />
+        <Icon className='h-7 w-7' />
       </span>
-      <p className='text-base font-semibold text-slate-100'>{titulo}</p>
-      <p className='max-w-sm text-xs text-slate-400'>{descripcion}</p>
+      <p className='text-base font-semibold text-slate-900 dark:text-white'>
+        {titulo}
+      </p>
+      <p className='mt-1 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-400'>
+        {descripcion}
+      </p>
       {children ? (
-        <div className='mt-2 flex flex-wrap justify-center gap-2'>
+        <div className='mt-5 flex flex-wrap justify-center gap-2'>
           {children}
         </div>
       ) : null}
