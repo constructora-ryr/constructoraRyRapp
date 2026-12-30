@@ -185,6 +185,7 @@ export interface Negociacion {
   viviendas?: {
     id: string
     numero: string
+    estado?: string
     tipo_vivienda?: string
     valor_total: number
     manzanas?: {

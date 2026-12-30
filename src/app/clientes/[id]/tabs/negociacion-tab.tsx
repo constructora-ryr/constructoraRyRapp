@@ -10,6 +10,7 @@
 
 import { useState } from 'react'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { useRouter } from 'next/navigation'
@@ -18,13 +19,16 @@ import { formatDateForDB } from '@/lib/utils/date.utils'
 import { ProcesarDevolucionExcedenteModal } from '@/modules/abonos/components/devolucion-excedente/ProcesarDevolucionExcedenteModal'
 import { PagosExcedentesBanner } from '@/modules/abonos/components/pago-excedente/PagosExcedentesBanner'
 import { usePagosExcedentes } from '@/modules/abonos/hooks/usePagosExcedentes'
+import { clientesKeys } from '@/modules/clientes/hooks/useClientesQuery'
 import type { FuentePago } from '@/modules/clientes/services/fuentes-pago.service'
 import { negociacionesService } from '@/modules/clientes/services/negociaciones.service'
 import type { Cliente } from '@/modules/clientes/types'
+import { estaEscriturada } from '@/modules/clientes/utils/boleta-registro'
 import { calcularTotalesNegociacion } from '@/modules/clientes/utils/totales-negociacion'
 import { CuotasCreditoTab } from '@/modules/fuentes-pago/components/CuotasCreditoTab'
 import { RegistrarRenunciaModal } from '@/modules/renuncias/components/modals/RegistrarRenunciaModal'
 import { usePermisosQuery } from '@/modules/usuarios/hooks/usePermisosQuery'
+import { viviendasKeys } from '@/modules/viviendas/hooks/useViviendasQuery'
 import { esCreditoConstructora } from '@/shared/constants/fuentes-pago.constants'
 
 import { NegociacionEsqueleto } from '../components/TabsEsqueletos'
@@ -62,10 +66,13 @@ export function NegociacionTab({
   onIrADocumentos,
 }: NegociacionTabProps) {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { esAdmin: esAdminPermisos, puede } = usePermisosQuery()
   const canVerAbonos = esAdminPermisos || puede('abonos', 'ver')
   const canAsignarVivienda =
     esAdminPermisos || puede('negociaciones', 'asignar')
+  // La fecha vive en la vivienda: su API exige poder editarla
+  const puedeEditarVivienda = esAdminPermisos || puede('viviendas', 'editar')
   const canVerDocumentos =
     esAdminPermisos ||
     (puede('documentos', 'ver') && puede('documentos', 'subir'))
@@ -90,7 +97,8 @@ export function NegociacionTab({
     interesesTotales,
     fuentesPago,
     abonos,
-    totalAbonado,
+    abonadoCapital,
+    totalRecibido,
     diferencia,
     estaBalanceado,
     tiposDisponibles,
@@ -145,15 +153,16 @@ export function NegociacionTab({
   const vivienda = negociacion.vivienda
   const descuento = negociacion.descuento_aplicado ?? 0
 
-  const { saldo } = calcularTotalesNegociacion({
+  const { totalAbonado, saldo } = calcularTotalesNegociacion({
     negociacion,
     valorVivienda,
     totalComprometido,
     interesesTotales,
-    totalAbonado,
+    totalAbonado: abonadoCapital,
+    totalRecibido,
   })
   // Deuda real cuando las fuentes superan el valor (hay excedente)
-  const saldoReal = Math.max(0, valorVivienda - totalAbonado)
+  const saldoReal = Math.max(0, valorVivienda - abonadoCapital)
 
   const actualizar = async (
     campos: Parameters<typeof negociacionesService.actualizarNegociacion>[1],
@@ -162,6 +171,34 @@ export function NegociacionTab({
     await negociacionesService.actualizarNegociacion(negociacion.id, campos)
     toast.success(ok)
     await refetchNegociaciones()
+  }
+
+  // Con la vivienda escriturada, la boleta pasa a pedirse ya
+  const refrescarEscritura = () =>
+    Promise.all([
+      refetchNegociaciones(),
+      queryClient.invalidateQueries({
+        queryKey: clientesKeys.detail(cliente.id),
+      }),
+      queryClient.invalidateQueries({ queryKey: viviendasKeys.all }),
+    ])
+
+  const guardarFechaEscritura = async (fecha: string) => {
+    const res = await fetch('/api/viviendas/escriturar', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vivienda_id: vivienda?.id,
+        fecha_escritura: fecha,
+        solo_fecha: true,
+      }),
+    })
+    if (!res.ok) {
+      const data = await res.json().catch(() => null)
+      throw new Error(data?.error ?? 'No se pudo guardar la fecha')
+    }
+    toast.success('Fecha de escritura actualizada')
+    await refrescarEscritura()
   }
 
   const creditoExpandido = fuentesPago.find(
@@ -232,9 +269,19 @@ export function NegociacionTab({
         }
         motivoDescuento={negociacion.motivo_descuento ?? null}
         valorEscritura={negociacion.valor_escritura_publica ?? 0}
+        escritura={
+          vivienda && negociacion.estado !== 'Cerrada por Traslado'
+            ? {
+                firmada: estaEscriturada(vivienda.estado),
+                fecha: vivienda.fecha_entrega ?? null,
+              }
+            : null
+        }
         notas={negociacion.notas ?? null}
         esAdmin={esAdminPermisos}
         puedeEditarEscritura={puedeEscritura}
+        puedeEditarFechaEscritura={puedeEscritura && puedeEditarVivienda}
+        onGuardarFechaEscritura={guardarFechaEscritura}
         onTrasladar={
           puedeTrasladar && esActiva
             ? () =>
@@ -256,7 +303,7 @@ export function NegociacionTab({
         onGuardarFechaInicio={fecha =>
           actualizar(
             { fecha_negociacion: formatDateForDB(fecha) },
-            'Fecha de negociación actualizada'
+            'Fecha de la promesa actualizada'
           )
         }
         onGuardarEscritura={valor =>
@@ -423,7 +470,7 @@ export function NegociacionTab({
           onClose={() => setModalEscriturarOpen(false)}
           onExitosa={async () => {
             setModalEscriturarOpen(false)
-            await refetchNegociaciones()
+            await refrescarEscritura()
           }}
         />
       ) : null}

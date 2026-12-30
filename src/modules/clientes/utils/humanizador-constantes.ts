@@ -86,7 +86,7 @@ export const ETIQUETAS: Record<string, string> = {
   promesa_compraventa_url: 'Promesa de compraventa',
   promesa_firmada_url: 'Promesa firmada',
   escritura_url: 'Escritura',
-  fecha_negociacion: 'Fecha de negociación',
+  fecha_negociacion: 'Firma de la promesa',
   fecha_completada: 'Fecha de cierre',
   tipo_descuento: 'Tipo de descuento',
   motivo_descuento: 'Motivo del descuento',

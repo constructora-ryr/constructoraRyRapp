@@ -12,6 +12,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 import { supabase } from '@/lib/supabase/client'
+import { esParaMasAdelante } from '@/modules/clientes/utils/boleta-registro'
 
 interface DocPendienteFuente {
   total: number
@@ -22,11 +23,14 @@ interface DocPendienteFuente {
 interface UseDocumentosPendientesNegProps {
   clienteId: string
   negociacionId?: string
+  /** La boleta de registro no cuenta hasta que la vivienda esté escriturada */
+  estadoVivienda?: string
 }
 
 export function useDocumentosPendientesNeg({
   clienteId,
   negociacionId,
+  estadoVivienda,
 }: UseDocumentosPendientesNegProps) {
   const { data: documentosPendientesRaw = [] } = useQuery({
     queryKey: ['docs-pendientes-neg-tab', clienteId],
@@ -79,15 +83,13 @@ export function useDocumentosPendientesNeg({
     [documentosPendientesRaw]
   )
 
-  const totalDocsPendientes = documentosPendientesRaw.length
-
-  const totalDocsObligatoriosPendientes = useMemo(
-    () =>
-      documentosPendientesRaw.filter(
-        d => d.nivel_validacion === 'DOCUMENTO_OBLIGATORIO'
-      ).length,
-    [documentosPendientesRaw]
+  const porSubirAhora = documentosPendientesRaw.filter(
+    d => !esParaMasAdelante(d.tipo_documento, estadoVivienda)
   )
+  const totalDocsPendientes = porSubirAhora.length
+  const totalDocsObligatoriosPendientes = porSubirAhora.filter(
+    d => d.nivel_validacion === 'DOCUMENTO_OBLIGATORIO'
+  ).length
 
   return {
     pendientesPorFuente,

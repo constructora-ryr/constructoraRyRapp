@@ -251,6 +251,7 @@ class NegociacionesService {
             recargo_esquinera,
             es_esquinera,
             estado,
+            fecha_entrega,
             manzanas!viviendas_manzana_id_fkey (
               id,
               nombre,

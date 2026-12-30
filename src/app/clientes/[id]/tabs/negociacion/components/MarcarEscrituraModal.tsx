@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { Stamp } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { getTodayDateString } from '@/lib/utils/date.utils'
+
 interface MarcarEscrituraModalProps {
   viviendaId: string
   viviendaLabel: string
@@ -18,7 +20,7 @@ export function MarcarEscrituraModal({
   onClose,
   onExitosa,
 }: MarcarEscrituraModalProps) {
-  const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10))
+  const [fecha, setFecha] = useState(getTodayDateString())
   const [guardando, setGuardando] = useState(false)
 
   const handleConfirmar = async () => {
@@ -77,7 +79,7 @@ export function MarcarEscrituraModal({
           type='date'
           value={fecha}
           onChange={e => setFecha(e.target.value)}
-          max={new Date().toISOString().slice(0, 10)}
+          max={getTodayDateString()}
           className='mb-4 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
         />
         <div className='flex gap-2'>

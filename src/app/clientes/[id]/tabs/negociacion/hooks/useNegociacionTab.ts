@@ -236,6 +236,7 @@ export function useNegociacionTab({ cliente }: UseNegociacionTabProps) {
   const docsPendientes = useDocumentosPendientesNeg({
     clienteId: cliente.id,
     negociacionId: negociacion?.id,
+    estadoVivienda: negociacion?.vivienda?.estado,
   })
 
   // ─── Abonos recientes ──────────────────────────────────────────────────
@@ -261,11 +262,16 @@ export function useNegociacionTab({ cliente }: UseNegociacionTabProps) {
     staleTime: 30_000,
   })
 
-  // ⭐ Usar total_abonado del trigger de BD (suma real de TODOS los abonos)
-  // No usar abonos.reduce() porque abonos está limitado a 5 registros (.limit(5))
-  const totalAbonado = useMemo(
+  // Abonado al precio de la vivienda (trigger de BD: crédito topado al capital)
+  const abonadoCapital = useMemo(
     () => negociacion?.total_abonado ?? 0,
     [negociacion]
+  )
+
+  // Dinero recibido, con los intereses que ya se pagaron
+  const totalRecibido = useMemo(
+    () => fuentesPago.reduce((sum, f) => sum + (f.monto_recibido ?? 0), 0),
+    [fuentesPago]
   )
 
   // ─── Total comprometido real (incluye intereses del crédito constructora) ─
@@ -319,7 +325,8 @@ export function useNegociacionTab({ cliente }: UseNegociacionTabProps) {
     interesesTotales,
     fuentesPago: fuentesOrdenadas,
     abonos,
-    totalAbonado,
+    abonadoCapital,
+    totalRecibido,
     totalFuentes,
     diferencia,
     estaBalanceado,

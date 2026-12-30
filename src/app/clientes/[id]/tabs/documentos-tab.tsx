@@ -21,6 +21,7 @@ import { AvisoDocumentoIdentidad } from '@/modules/clientes/documentos/component
 import { useDocumentosTab } from '@/modules/clientes/hooks'
 import { useCategoriasSistemaClientes } from '@/modules/clientes/hooks/useCategoriasSistemaClientes'
 import type { Cliente } from '@/modules/clientes/types'
+import { negociacionVigente } from '@/modules/clientes/utils/boleta-registro'
 import { usePermisosQuery } from '@/modules/usuarios/hooks'
 import { CategoriasManager } from '@/shared/documentos/components/categorias/categorias-manager'
 import { DocumentosLista } from '@/shared/documentos/components/lista/documentos-lista'
@@ -154,6 +155,9 @@ export function DocumentosTab({ cliente }: DocumentosTabProps) {
       {canCreate ? (
         <SeccionDocumentosPendientes
           clienteId={cliente.id}
+          estadoVivienda={
+            negociacionVigente(cliente.negociaciones)?.viviendas?.estado
+          }
           onSubirDocumento={(pendienteId, tipoDocumento, metadata) => {
             // Cualquier documento vinculado a una fuente de pago usa el modal especializado.
             // El uploader genérico solo se usa para documentos sin fuente (cédula, etc.).

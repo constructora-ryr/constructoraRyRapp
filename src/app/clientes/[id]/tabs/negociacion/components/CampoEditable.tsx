@@ -20,6 +20,8 @@ interface CampoEditableProps {
   /** Valor con el que arranca el input (YYYY-MM-DD o número en texto) */
   valorInicial: string
   ariaLabel: string
+  /** Última fecha permitida (YYYY-MM-DD) */
+  max?: string
   /** Recibe el valor ya validado (YYYY-MM-DD o número) */
   onGuardar: (valor: string | number) => Promise<void>
 }
@@ -30,6 +32,7 @@ export function CampoEditable({
   tipo,
   valorInicial,
   ariaLabel,
+  max,
   onGuardar,
 }: CampoEditableProps) {
   const [editando, setEditando] = useState(false)
@@ -47,6 +50,9 @@ export function CampoEditable({
       limpio = n
     } else if (!valor) {
       toast.error('Selecciona una fecha válida')
+      return
+    } else if (max && valor > max) {
+      toast.error('La fecha no puede ser futura')
       return
     }
     setGuardando(true)
@@ -71,6 +77,7 @@ export function CampoEditable({
           type={tipo === 'date' ? 'date' : 'text'}
           inputMode={tipo === 'dinero' ? 'numeric' : undefined}
           placeholder={tipo === 'dinero' ? 'Ej: 18000000' : undefined}
+          max={max}
           value={valor}
           disabled={guardando}
           onChange={e => setValor(e.target.value)}

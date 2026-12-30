@@ -3,9 +3,11 @@
  * Negociación, el resumen de Información General y el encabezado del cliente.
  *
  * - Sin intereses: saldo = saldo_pendiente de BD (lo calcula el trigger).
- * - Con crédito con la constructora (intereses): el trigger no suma los
- *   intereses, así que el saldo se recalcula sobre el total comprometido.
- * - % pagado: el campo de BD si existe; si no, se calcula sobre la base.
+ * - Con crédito con la constructora (intereses): total_abonado de BD topa el
+ *   crédito a su capital, así que restarlo del total con intereses dejaría
+ *   como deuda los intereses ya pagados. Abonado, saldo y % se calculan con lo
+ *   recibido en cada fuente, igual que la página de Abonos.
+ * - % pagado sin intereses: el campo de BD si existe; si no, sobre la base.
  */
 
 interface NegociacionTotalesInput {
@@ -16,6 +18,8 @@ interface NegociacionTotalesInput {
 export interface TotalesNegociacion {
   /** Base de cálculo: total comprometido si hay intereses, si no el valor de la vivienda */
   baseTotal: number
+  /** Dinero recibido; con intereses, incluye los que ya se pagaron */
+  totalAbonado: number
   saldo: number
   /** 0–100 */
   pctPagado: number
@@ -26,22 +30,28 @@ export function calcularTotalesNegociacion({
   valorVivienda,
   totalComprometido,
   interesesTotales,
-  totalAbonado,
+  totalAbonado: abonadoBD,
+  totalRecibido,
 }: {
   negociacion: NegociacionTotalesInput
   valorVivienda: number
   totalComprometido: number
   interesesTotales: number
+  /** negociaciones.total_abonado (crédito topado a su capital) */
   totalAbonado: number
+  /** Suma de monto_recibido de las fuentes */
+  totalRecibido: number
 }): TotalesNegociacion {
-  const baseTotal = interesesTotales > 0 ? totalComprometido : valorVivienda
+  const conIntereses = interesesTotales > 0
+  const baseTotal = conIntereses ? totalComprometido : valorVivienda
+  const totalAbonado = conIntereses ? totalRecibido : abonadoBD
 
-  const saldo =
-    interesesTotales > 0
-      ? Math.max(0, baseTotal - totalAbonado)
-      : (negociacion.saldo_pendiente ?? Math.max(0, baseTotal - totalAbonado))
+  const saldo = conIntereses
+    ? Math.max(0, baseTotal - totalAbonado)
+    : (negociacion.saldo_pendiente ?? Math.max(0, baseTotal - totalAbonado))
 
   const pct =
+    !conIntereses &&
     negociacion.porcentaje_pagado !== null &&
     negociacion.porcentaje_pagado !== undefined
       ? negociacion.porcentaje_pagado
@@ -49,5 +59,5 @@ export function calcularTotalesNegociacion({
         ? Math.max(0, ((baseTotal - saldo) / baseTotal) * 100)
         : 0
 
-  return { baseTotal, saldo, pctPagado: Math.min(pct, 100) }
+  return { baseTotal, totalAbonado, saldo, pctPagado: Math.min(pct, 100) }
 }

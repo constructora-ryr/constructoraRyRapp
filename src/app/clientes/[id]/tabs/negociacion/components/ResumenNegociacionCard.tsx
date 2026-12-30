@@ -28,7 +28,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import { formatDateForDisplay } from '@/lib/utils/date.utils'
+import {
+  formatDateForDisplay,
+  getTodayDateString,
+} from '@/lib/utils/date.utils'
 import {
   CabeceraTarjeta,
   FilaDato,
@@ -99,16 +102,20 @@ export interface ResumenNegociacionCardProps {
   tipoDescuento: string | null
   motivoDescuento: string | null
   valorEscritura: number
+  /** null = no aplica (negociación cerrada: la casa puede ser de otro) */
+  escritura: { firmada: boolean; fecha: string | null } | null
   notas: string | null
   /** Permisos */
   esAdmin: boolean
   puedeEditarEscritura: boolean
+  puedeEditarFechaEscritura: boolean
   /** Acciones (undefined = no se muestran) */
   onTrasladar?: () => void
   onEscriturar?: () => void
   onRenunciar?: () => void
   onGuardarFechaInicio: (fecha: string) => Promise<void>
   onGuardarEscritura: (valor: number) => Promise<void>
+  onGuardarFechaEscritura: (fecha: string) => Promise<void>
   /** Estado de cuenta (lo arma la pestaña) */
   estadoDeCuenta: ReactNode
 }
@@ -144,19 +151,51 @@ export function ResumenNegociacionCard(p: ResumenNegociacionCardProps) {
             <FilaDato icon={House} tono='naranja' label='Vivienda'>
               {p.vivienda}
             </FilaDato>
-            <FilaDato icon={CalendarDays} tono='azul' label='Inicio'>
+            <FilaDato
+              icon={CalendarDays}
+              tono='azul'
+              label='Firma de la promesa'
+            >
               {p.fechaInicio ? (
                 <CampoEditable
                   editable={p.esAdmin}
                   tipo='date'
                   valorInicial={p.fechaInicio.substring(0, 10)}
-                  ariaLabel='Fecha de inicio de la negociación'
+                  ariaLabel='Fecha de firma de la promesa de compraventa'
                   onGuardar={v => p.onGuardarFechaInicio(String(v))}
                 >
                   {formatDateForDisplay(p.fechaInicio)}
                 </CampoEditable>
               ) : null}
             </FilaDato>
+
+            {p.escritura ? (
+              <FilaDato
+                icon={Stamp}
+                tono={p.escritura.firmada ? 'verde' : undefined}
+                label='Firma de la escritura'
+                vacio='Sin escriturar'
+              >
+                {p.escritura.firmada ? (
+                  <CampoEditable
+                    editable={p.puedeEditarFechaEscritura}
+                    tipo='date'
+                    valorInicial={p.escritura.fecha?.substring(0, 10) ?? ''}
+                    max={getTodayDateString()}
+                    ariaLabel='Fecha de firma de la escritura'
+                    onGuardar={v => p.onGuardarFechaEscritura(String(v))}
+                  >
+                    {p.escritura.fecha ? (
+                      formatDateForDisplay(p.escritura.fecha)
+                    ) : (
+                      <span className='font-normal text-slate-500 dark:text-slate-400'>
+                        Sin fecha registrada
+                      </span>
+                    )}
+                  </CampoEditable>
+                ) : null}
+              </FilaDato>
+            ) : null}
 
             {p.valorVivienda > 0 && p.valorEscritura !== p.valorVivienda ? (
               <FilaDato

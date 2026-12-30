@@ -94,8 +94,9 @@ export function BotonPrincipal({
   return <BotonBase {...props} className={clases} />
 }
 
+/** Relleno suave, sin contorno: el blanco queda para la acción principal */
 const SOBRE_ROJO =
-  'rounded-lg border border-white/50 bg-black/10 text-white hover:bg-black/25 focus-visible:ring-white'
+  'rounded-lg bg-black/20 text-white hover:bg-black/35 focus-visible:ring-white'
 
 /**
  * Acción de solo ícono (editar, eliminar). El nombre va en `label`: es el

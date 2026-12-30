@@ -267,7 +267,7 @@ export function SeccionViviendaValores({
 
             <div>
               <label className={s.field.label}>
-                Fecha de la negociación{' '}
+                Firma de la promesa de compraventa{' '}
                 <span className={s.field.opcional}>(opcional)</span>
               </label>
               <input

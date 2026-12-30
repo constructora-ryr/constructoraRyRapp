@@ -24,6 +24,7 @@ import {
 } from '@/shared/components/detalle'
 import {
   BotonIcono,
+  BotonPrincipal,
   BotonSecundario,
   formatCOP,
   InsigniaEstado,
@@ -172,13 +173,13 @@ export function ClienteDetalleHeader({
         <>
           {acciones}
           {canVerAbonos && negociacion ? (
-            <BotonSecundario
-              enMarca
+            <BotonPrincipal
+              variante='enMarca'
               icon={Receipt}
               href={`/abonos/${getShortId(cliente.id)}`}
             >
               Ver abonos
-            </BotonSecundario>
+            </BotonPrincipal>
           ) : null}
           {onEditar ? (
             <BotonSecundario enMarca icon={Pencil} onClick={onEditar}>

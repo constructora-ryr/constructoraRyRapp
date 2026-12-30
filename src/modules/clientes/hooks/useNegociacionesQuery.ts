@@ -74,6 +74,8 @@ export interface NegociacionDetalle {
     recargo_esquinera?: number
     gastos_notariales?: number
     es_esquinera?: boolean
+    /** Fecha en que se firmó la escritura */
+    fecha_entrega?: string | null
     estado?: string
     manzanas?: {
       nombre: string

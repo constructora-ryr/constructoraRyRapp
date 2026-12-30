@@ -253,7 +253,7 @@ export function problemasPaso1(d: {
   if (d.fechaNegociacion && d.fechaNegociacion.slice(0, 10) > d.hoy) {
     p.push({
       campo: 'fecha_negociacion',
-      mensaje: 'La fecha de la negociación no puede ser futura.',
+      mensaje: 'La fecha de firma de la promesa no puede ser futura.',
     })
   }
   return p

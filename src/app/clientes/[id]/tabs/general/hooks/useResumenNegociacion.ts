@@ -50,18 +50,17 @@ export function useResumenNegociacion({
     return Math.max(0, totalComprometido - valorVivienda)
   }, [fuentesPago, totalComprometido, valorVivienda])
 
-  const totalAbonadoDB = negociacion.total_abonado ?? 0
-
-  const { saldo, pctPagado } = calcularTotalesNegociacion({
+  const { totalAbonado, saldo, pctPagado } = calcularTotalesNegociacion({
     negociacion,
     valorVivienda,
     totalComprometido,
     interesesTotales,
-    totalAbonado: totalAbonadoDB,
+    totalAbonado: negociacion.total_abonado ?? 0,
+    totalRecibido: fuentesPago.reduce(
+      (sum, f) => sum + (f.monto_recibido ?? 0),
+      0
+    ),
   })
-
-  // totalAbonado: siempre el valor real de la BD (lo que el trigger calculó).
-  const totalAbonado = totalAbonadoDB
 
   return {
     cargandoFuentes,

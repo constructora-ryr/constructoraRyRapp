@@ -219,6 +219,7 @@ class ClientesService {
           fecha_completada,
           viviendas!negociaciones_vivienda_id_fkey (
             numero,
+            estado,
             tipo_vivienda,
             manzanas!viviendas_manzana_id_fkey (
               nombre,

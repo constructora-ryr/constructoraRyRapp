@@ -33,8 +33,13 @@ import {
   useClienteDetalle,
 } from '@/modules/clientes/hooks'
 import { useEliminarClienteMutation } from '@/modules/clientes/hooks/useClientesQuery'
+import { useDocumentosPendientes } from '@/modules/clientes/hooks/useDocumentosPendientes'
 import { useReactivarCliente } from '@/modules/clientes/hooks/useReactivarCliente'
 import type { Cliente } from '@/modules/clientes/types'
+import {
+  esParaMasAdelante,
+  negociacionVigente,
+} from '@/modules/clientes/utils/boleta-registro'
 import {
   DetalleAviso,
   DetalleCargando,
@@ -92,17 +97,6 @@ type TabId =
   | 'documentos'
   | 'historial'
 
-/** Negociación vigente: activa/suspendida primero, si no la completada */
-function negociacionVigente(c: Cliente) {
-  return (
-    c.negociaciones?.find(
-      n => n.estado === 'Activa' || n.estado === 'Suspendida'
-    ) ??
-    c.negociaciones?.find(n => n.estado === 'Completada') ??
-    null
-  )
-}
-
 /** Por qué no se puede eliminar (mismas reglas que la lista de clientes) */
 function motivoNoEliminar(c: Cliente): string | null {
   if ((c.estadisticas?.negociaciones_activas ?? 0) > 0)
@@ -139,6 +133,19 @@ export default function ClienteDetalleClient({
     cerrarModalInteres,
     recargarCliente,
   } = useClienteDetalle({ clienteId })
+
+  // Aviso en la pestaña Documentos, para verlo desde cualquier otra
+  const { data: documentosPendientes = [] } = useDocumentosPendientes(
+    cliente?.id ?? '',
+    { enabled: permisos.canVerDocumentos && permisos.canSubirDocumentos }
+  )
+  const negociacion = negociacionVigente(cliente?.negociaciones)
+  const faltantes = documentosPendientes.filter(
+    d =>
+      d.estado === 'Pendiente' &&
+      d.metadata?.nivel_validacion === 'DOCUMENTO_OBLIGATORIO' &&
+      !esParaMasAdelante(d.tipo_documento, negociacion?.viviendas?.estado)
+  ).length
 
   // La pestaña llega en la URL (?tab=…): si el usuario no tiene permiso para
   // ella, se abre Información general (la barra ni siquiera la muestra)
@@ -221,7 +228,6 @@ export default function ClienteDetalleClient({
       n => n.estado === 'Completada' || n.saldo_pendiente <= 0
     )
   const estadoDisplay = esPropietario ? 'Propietario' : cliente.estado
-  const negociacion = negociacionVigente(cliente)
 
   const handleEliminar = async () => {
     const confirmado = await confirm({
@@ -305,7 +311,13 @@ export default function ClienteDetalleClient({
             label: 'Documentos',
             icon: FileText,
             count: totalDocumentos,
-            alerta: tieneCedula ? null : 'Falta la cédula del cliente',
+            alerta: !tieneCedula
+              ? 'Falta la cédula del cliente'
+              : faltantes > 0
+                ? faltantes === 1
+                  ? 'Falta 1 documento obligatorio'
+                  : `Faltan ${faltantes} documentos obligatorios`
+                : null,
           },
         ]
       : []),
