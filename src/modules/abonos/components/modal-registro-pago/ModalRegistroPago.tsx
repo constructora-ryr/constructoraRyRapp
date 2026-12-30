@@ -11,7 +11,9 @@
  */
 
 import { AlertCircle, Check, Landmark, Loader2, Wallet } from 'lucide-react'
+import { toast } from 'sonner'
 
+import { useAuth } from '@/hooks/auth/useAuthQuery'
 import { getTodayDateString } from '@/lib/utils/date.utils'
 import {
   BotonPrincipal,
@@ -50,10 +52,6 @@ export interface NegociacionContextoRecibo {
   }
   vivienda: { numero: string; manzana?: { identificador?: string } }
   proyecto: { nombre: string }
-  /** Valor total de la vivienda para el resumen financiero del PDF */
-  valorVivienda?: number
-  /** Total ya abonado ANTES de este pago (para calcular el nuevo saldo) */
-  totalAbonadoAntes?: number
 }
 
 export interface ModalRegistroPagoProps {
@@ -98,13 +96,18 @@ function abonoParaRecibo(
       manzana: { identificador: ctx.vivienda.manzana?.identificador ?? '' },
     },
     proyecto: { id: '', nombre: ctx.proyecto.nombre },
-    fuente_pago: { id: fuente.id, tipo: fuente.tipo },
+    fuente_pago: {
+      id: fuente.id,
+      tipo: fuente.tipo,
+      entidad: fuente.entidad,
+    },
   }
 }
 
 export function ModalRegistroPago(props: ModalRegistroPagoProps) {
   const { fuente, negociacionContext: ctx } = props
   const m = useModalRegistroPago(props)
+  const { perfil } = useAuth()
   const pago = m.esDesembolso ? 'desembolso' : 'abono'
 
   const descargarRecibo =
@@ -116,19 +119,22 @@ export function ModalRegistroPago(props: ModalRegistroPagoProps) {
             fuente,
             ctx
           )
-          const { generarYDescargarRecibo } = await import(
-            '../recibo-pdf/generarReciboPDF'
-          )
-          const valorTotal = ctx.valorVivienda
-          const totalAbonado = (ctx.totalAbonadoAntes ?? 0) + abono.monto
-          await generarYDescargarRecibo(abono, {
-            valorTotal,
-            totalAbonado: valorTotal !== undefined ? totalAbonado : undefined,
-            saldoPendiente:
-              valorTotal !== undefined
-                ? Math.max(0, valorTotal - totalAbonado)
-                : undefined,
-          })
+          try {
+            const { generarYDescargarRecibo } = await import(
+              '../recibo-pdf/generarReciboPDF'
+            )
+            await generarYDescargarRecibo(
+              abono,
+              perfil
+                ? `${perfil.nombres} ${perfil.apellidos}`.trim()
+                : undefined
+            )
+          } catch (err) {
+            toast.error('No se pudo abrir el recibo', {
+              description:
+                err instanceof Error ? err.message : 'Intenta nuevamente.',
+            })
+          }
         }
       : undefined
 

@@ -55,12 +55,6 @@ export interface AbonoParaDetalle {
 interface UseAbonoDetalleProps {
   abono: AbonoParaDetalle | null
   onAnulado?: () => void
-  /** Datos financieros de la negociación — pasados desde el parent para evitar fetch extra */
-  negociacionFinancials?: {
-    valorTotal: number
-    totalAbonado: number
-    saldoPendiente: number
-  } | null
 }
 
 /** La API route /api/abonos/comprobante hace redirect 302 al signed URL */
@@ -71,11 +65,7 @@ const urlComprobante = (path: string) =>
  * Lógica del visor de abonos. Teclado, foco y portal los maneja la carcasa
  * compartida (VisorArchivoModal).
  */
-export function useAbonoDetalle({
-  abono,
-  onAnulado,
-  negociacionFinancials,
-}: UseAbonoDetalleProps) {
+export function useAbonoDetalle({ abono, onAnulado }: UseAbonoDetalleProps) {
   const [generandoRecibo, setGenerandoRecibo] = useState(false)
   const [showModalAnular, setShowModalAnular] = useState(false)
 
@@ -104,23 +94,18 @@ export function useAbonoDetalle({
       const { generarYDescargarRecibo } = await import(
         '../recibo-pdf/generarReciboPDF'
       )
-      await generarYDescargarRecibo(abono, {
-        valorTotal: negociacionFinancials?.valorTotal,
-        totalAbonado: negociacionFinancials?.totalAbonado,
-        saldoPendiente: negociacionFinancials?.saldoPendiente,
-        emisorNombre: perfil
-          ? `${perfil.nombres} ${perfil.apellidos}`.trim()
-          : undefined,
-        emisorCargo: perfil?.rol ?? undefined,
-      })
-    } catch {
-      toast.error('No se pudo generar el recibo PDF', {
-        description: 'Intenta nuevamente o contacta soporte.',
+      await generarYDescargarRecibo(
+        abono,
+        perfil ? `${perfil.nombres} ${perfil.apellidos}`.trim() : undefined
+      )
+    } catch (err) {
+      toast.error('No se pudo abrir el recibo', {
+        description: err instanceof Error ? err.message : 'Intenta nuevamente.',
       })
     } finally {
       setGenerandoRecibo(false)
     }
-  }, [abono, negociacionFinancials, perfil])
+  }, [abono, perfil])
 
   // Callback invocado por ModalAnularAbono cuando los datos cambian
   const handleAbonoAnulado = useCallback(() => {

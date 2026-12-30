@@ -219,6 +219,7 @@ export default function AbonosDetalleClient({
         metricas={metricas}
         excedente={estaBalanceado ? excedente : 0}
         canVerCliente={esAdmin || puede('clientes', 'ver')}
+        canVerVivienda={esAdmin || puede('viviendas', 'ver')}
       />
 
       {/* Avisos del cierre financiero */}
@@ -318,8 +319,6 @@ export default function AbonosDetalleClient({
                       : undefined,
                   },
                   proyecto: negociacion.proyecto,
-                  valorVivienda: metricas?.valorVivienda,
-                  totalAbonadoAntes: metricas?.totalAbonado,
                 }
               : undefined
           }
@@ -338,8 +337,8 @@ export default function AbonosDetalleClient({
         negociacionFinancials={
           metricas
             ? {
-                valorTotal: metricas.valorVivienda ?? 0,
-                totalAbonado: metricas.totalAbonado ?? 0,
+                valorTotal: metricas.totalComprometido,
+                totalAbonado: metricas.totalRecibido,
                 saldoPendiente: metricas.saldoPendiente ?? 0,
               }
             : null

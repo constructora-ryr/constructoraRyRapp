@@ -5,7 +5,7 @@
  *
  * Resumen de Negociación (Carta de Intención de Compra) — Constructora RyR Ltda.
  * Migrado a @react-pdf/renderer para mantener consistencia visual con el
- * recibo de abonos (ReciboAbonoPDF).
+ * recibo de abonos.
  *
  * Diseño:
  *  - Franja lateral roja + línea superior de marca

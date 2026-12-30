@@ -8,7 +8,7 @@
 
 import { MotionConfig, motion } from 'framer-motion'
 
-const PIEZAS = [
+export const PIEZAS_MONOGRAMA = [
   {
     id: 'r-izquierda',
     d: 'M461 0 770 6C830 15 989 90 989 283 989 490 805 520 805 520L996 751 897 870 514 399H680C680 399 801 397 801 283 801 167 680 167 680 167H461Z',
@@ -46,7 +46,7 @@ export function MonogramaRyR({ className }: { className?: string }) {
         overflow='visible'
         className={className}
       >
-        {PIEZAS.map((pieza, i) => (
+        {PIEZAS_MONOGRAMA.map((pieza, i) => (
           <motion.path
             key={pieza.id}
             d={pieza.d}

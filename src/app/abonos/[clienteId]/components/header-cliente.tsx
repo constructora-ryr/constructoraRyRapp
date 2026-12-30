@@ -41,6 +41,8 @@ interface HeaderClienteProps {
   /** Lo que las fuentes cubren por encima del total a pagar */
   excedente?: number
   canVerCliente?: boolean
+  /** El código de la casa enlaza a su detalle */
+  canVerVivienda?: boolean
 }
 
 /** "14890678" → "14.890.678" (solo si es numérico) */
@@ -52,6 +54,7 @@ export function HeaderCliente({
   metricas,
   excedente = 0,
   canVerCliente = false,
+  canVerVivienda = false,
 }: HeaderClienteProps) {
   const { cliente, vivienda, proyecto } = negociacion
   const propietario =
@@ -101,7 +104,16 @@ export function HeaderCliente({
         <>
           <ChipDato>CC {formatDocumento(cliente.numero_documento)}</ChipDato>
           {codigoVivienda ? (
-            <ChipDato icon={Home} destacado>
+            <ChipDato
+              icon={Home}
+              destacado
+              href={
+                canVerVivienda && vivienda.id
+                  ? `/viviendas/${getShortId(vivienda.id)}`
+                  : undefined
+              }
+              title={canVerVivienda ? 'Abrir el detalle de la casa' : undefined}
+            >
               {codigoVivienda}
             </ChipDato>
           ) : null}

@@ -68,7 +68,6 @@ export function AbonoDetalleModal({
     handleAbonoAnulado,
   } = useAbonoDetalle({
     abono,
-    negociacionFinancials,
     onAnulado: () => {
       onAnulado?.()
       onClose()

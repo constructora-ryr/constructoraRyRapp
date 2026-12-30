@@ -153,7 +153,7 @@ export function NegociacionTab({
   const vivienda = negociacion.vivienda
   const descuento = negociacion.descuento_aplicado ?? 0
 
-  const { totalAbonado, saldo } = calcularTotalesNegociacion({
+  const { baseTotal, totalAbonado, saldo } = calcularTotalesNegociacion({
     negociacion,
     valorVivienda,
     totalComprometido,
@@ -396,7 +396,8 @@ export function NegociacionTab({
             nombre: negociacion.proyecto?.nombre ?? '',
           },
           financiero: {
-            valorTotal: valorVivienda,
+            // Con intereses, el abonado los incluye: el total también
+            valorTotal: baseTotal,
             totalAbonado,
             saldoPendiente: saldo,
           },
