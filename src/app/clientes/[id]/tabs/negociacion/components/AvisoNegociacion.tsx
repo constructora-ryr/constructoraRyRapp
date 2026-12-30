@@ -41,8 +41,7 @@ interface AvisoNegociacionProps {
   accion?: {
     label: string
     icon?: LucideIcon
-    onClick?: () => void
-    href?: string
+    onClick: () => void
   }
   /** Acción de menos peso, al lado de la principal */
   secundaria?: { label: string; icon?: LucideIcon; onClick: () => void }
@@ -97,22 +96,10 @@ export function AvisoNegociacion({
         </button>
       ) : null}
       {accion ? (
-        accion.href ? (
-          <a
-            href={accion.href}
-            target='_blank'
-            rel='noopener noreferrer'
-            className={claseBoton}
-          >
-            {AccionIcono ? <AccionIcono className='h-4 w-4' /> : null}
-            {accion.label}
-          </a>
-        ) : (
-          <button type='button' onClick={accion.onClick} className={claseBoton}>
-            {AccionIcono ? <AccionIcono className='h-4 w-4' /> : null}
-            {accion.label}
-          </button>
-        )
+        <button type='button' onClick={accion.onClick} className={claseBoton}>
+          {AccionIcono ? <AccionIcono className='h-4 w-4' /> : null}
+          {accion.label}
+        </button>
       ) : null}
     </div>
   )

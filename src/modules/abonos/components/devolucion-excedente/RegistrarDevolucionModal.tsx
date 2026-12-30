@@ -15,7 +15,7 @@ import {
   Banknote,
   Check,
   CircleEllipsis,
-  ExternalLink,
+  Eye,
   FileCheck,
   Loader2,
   type LucideIcon,
@@ -36,10 +36,7 @@ import {
 import { TEMA_DOCUMENTOS } from '@/shared/documentos/config/documentos-tema'
 import { cn } from '@/shared/utils/helpers'
 
-import {
-  type MetodoDevolucion,
-  rutaComprobanteDevolucion,
-} from '../../utils/devolucion-excedente'
+import { type MetodoDevolucion } from '../../utils/devolucion-excedente'
 import { CabeceraModalAbono } from '../modal-registro-pago/CabeceraModalAbono'
 import { ComprobantePago } from '../modal-registro-pago/ComprobantePago'
 import { modalAbonoStyles as s } from '../modal-registro-pago/ModalRegistroPago.styles'
@@ -57,6 +54,13 @@ interface RegistrarDevolucionModalProps {
   nombreCliente: string
   casa?: string
   fechaMinima?: string
+  /** Recién guardada: esta ventana se cierra y se abre el visor */
+  onVerComprobante: (c: {
+    ruta: string
+    monto: number
+    fecha: string
+    metodo: string
+  }) => void
   onClose: () => void
 }
 
@@ -96,6 +100,7 @@ export function RegistrarDevolucionModal({
   nombreCliente,
   casa,
   fechaMinima,
+  onVerComprobante,
   onClose,
 }: RegistrarDevolucionModalProps) {
   const monto = cuenta.entra.valor - cuenta.debia.valor
@@ -154,14 +159,16 @@ export function RegistrarDevolucionModal({
           <div className={s.pie}>
             {d.rutaGuardada ? (
               <BotonSecundario
-                icon={ExternalLink}
-                onClick={() =>
-                  window.open(
-                    rutaComprobanteDevolucion(d.rutaGuardada ?? ''),
-                    '_blank',
-                    'noopener,noreferrer'
-                  )
-                }
+                icon={Eye}
+                onClick={() => {
+                  onVerComprobante({
+                    ruta: d.rutaGuardada ?? '',
+                    monto,
+                    fecha: d.fecha,
+                    metodo: d.metodo,
+                  })
+                  onClose()
+                }}
               >
                 Ver comprobante
               </BotonSecundario>

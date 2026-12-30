@@ -11,6 +11,10 @@ export { SinNegociacion } from './SinNegociacion'
 export { AbonosRecibidosCard } from './AbonosRecibidosCard'
 export { AvisoNegociacion } from './AvisoNegociacion'
 export { AvisosPagoDeMas } from './AvisosPagoDeMas'
+export {
+  VisorComprobanteDevolucion,
+  type ComprobanteDevolucion,
+} from './VisorComprobanteDevolucion'
 export { CampoEditable } from './CampoEditable'
 export { PlanDePagosCard } from './PlanDePagosCard'
 export { EtapasNegociacionCard } from './EtapasNegociacionCard'

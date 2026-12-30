@@ -5,12 +5,11 @@ import {
   ArrowDownToLine,
   Ban,
   CheckCircle2,
-  ExternalLink,
+  Eye,
 } from 'lucide-react'
 
 import { formatDateForDisplay } from '@/lib/utils/date.utils'
 import type { PagoExcedente } from '@/modules/abonos/hooks/usePagosExcedentes'
-import { rutaComprobanteDevolucion } from '@/modules/abonos/utils/devolucion-excedente'
 import { formatCOP } from '@/shared/components/list-page'
 
 import { AvisoNegociacion } from './AvisoNegociacion'
@@ -23,12 +22,14 @@ export function AvisosPagoDeMas({
   pagos,
   puedeRegistrar,
   onRegistrar,
+  onVerComprobante,
   onAnular,
 }: {
   pagos: PagoExcedente[]
   /** false con la negociación cerrada */
   puedeRegistrar: boolean
   onRegistrar: (pago: PagoExcedente) => void
+  onVerComprobante: (pago: PagoExcedente) => void
   onAnular: (pago: PagoExcedente) => void
 }) {
   return pagos.map(p => {
@@ -69,8 +70,8 @@ export function AvisosPagoDeMas({
           p.comprobante_url
             ? {
                 label: 'Ver comprobante',
-                icon: ExternalLink,
-                href: rutaComprobanteDevolucion(p.comprobante_url),
+                icon: Eye,
+                onClick: () => onVerComprobante(p),
               }
             : undefined
         }

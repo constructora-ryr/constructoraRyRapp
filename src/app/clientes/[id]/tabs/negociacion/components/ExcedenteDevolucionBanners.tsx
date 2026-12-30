@@ -6,11 +6,10 @@ import {
   Ban,
   CheckCircle2,
   Clock,
-  ExternalLink,
+  Eye,
 } from 'lucide-react'
 
 import { formatDateForDisplay } from '@/lib/utils/date.utils'
-import { rutaComprobanteDevolucion } from '@/modules/abonos/utils/devolucion-excedente'
 import { formatCOP } from '@/shared/components/list-page'
 
 import { AvisoNegociacion } from './AvisoNegociacion'
@@ -20,7 +19,8 @@ interface ExcedenteDevolucionBannersProps {
   estado: 'pendiente' | 'procesada' | null | undefined
   monto: number | null | undefined
   fecha: string | null | undefined
-  comprobanteUrl: string | null | undefined
+  /** undefined = no tiene comprobante */
+  onVerComprobante?: () => void
   /** Lo que las fuentes aún no han girado */
   porRecibir: number
   puedeRegistrar: boolean
@@ -38,7 +38,7 @@ export function ExcedenteDevolucionBanners({
   estado,
   monto,
   fecha,
-  comprobanteUrl,
+  onVerComprobante,
   porRecibir,
   puedeRegistrar,
   onRegistrar,
@@ -48,12 +48,8 @@ export function ExcedenteDevolucionBanners({
 
   if (estado === 'procesada') {
     const devuelto = monto ?? excedente
-    const verComprobante = comprobanteUrl
-      ? {
-          label: 'Ver comprobante',
-          icon: ExternalLink,
-          href: rutaComprobanteDevolucion(comprobanteUrl),
-        }
+    const verComprobante = onVerComprobante
+      ? { label: 'Ver comprobante', icon: Eye, onClick: onVerComprobante }
       : undefined
     const anular = onAnular
       ? { label: 'Anular', icon: Ban, onClick: onAnular }

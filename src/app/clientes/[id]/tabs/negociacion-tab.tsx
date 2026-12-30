@@ -49,6 +49,7 @@ import {
   AbonosRecibidosCard,
   AjusteCierreFinancieroModal,
   AvisosPagoDeMas,
+  type ComprobanteDevolucion,
   DescuadreFinancieroAlert,
   DescuentoModal,
   EditarActaModal,
@@ -61,6 +62,7 @@ import {
   PlanDePagosCard,
   SinNegociacion,
   ValorViviendaCard,
+  VisorComprobanteDevolucion,
 } from './negociacion/components'
 import { guardarEntrega } from './negociacion/guardar-entrega'
 import { guardarEscritura } from './negociacion/guardar-escritura'
@@ -106,6 +108,9 @@ export function NegociacionTab({
     null
   )
   const [porAnular, setPorAnular] = useState<DevolucionPorAnular | null>(null)
+  const [comprobante, setComprobante] = useState<ComprobanteDevolucion | null>(
+    null
+  )
   const [modalRenunciaOpen, setModalRenunciaOpen] = useState(false)
   const [modalEscriturarOpen, setModalEscriturarOpen] = useState(false)
 
@@ -205,6 +210,7 @@ export function NegociacionTab({
       : undefined,
   }
   const devuelto = negociacion.excedente_devolucion_estado === 'procesada'
+  const rutaExcedente = negociacion.excedente_devolucion_comprobante_url
 
   const actualizar = async (
     campos: Parameters<typeof negociacionesService.actualizarNegociacion>[1],
@@ -274,7 +280,18 @@ export function NegociacionTab({
           estado={negociacion.excedente_devolucion_estado}
           monto={negociacion.excedente_devolucion_monto}
           fecha={negociacion.excedente_devolucion_fecha}
-          comprobanteUrl={negociacion.excedente_devolucion_comprobante_url}
+          onVerComprobante={
+            rutaExcedente
+              ? () =>
+                  setComprobante({
+                    ruta: rutaExcedente,
+                    titulo: 'Excedente devuelto',
+                    monto: negociacion.excedente_devolucion_monto ?? 0,
+                    fecha: negociacion.excedente_devolucion_fecha,
+                    metodo: negociacion.excedente_devolucion_metodo,
+                  })
+              : undefined
+          }
           porRecibir={porRecibir}
           puedeRegistrar={puedeDevolver && conDevolucion}
           onAnular={
@@ -295,6 +312,15 @@ export function NegociacionTab({
         pagos={pagosExcedentes}
         puedeRegistrar={isAdmin && conDevolucion}
         onRegistrar={setPagoPorDevolver}
+        onVerComprobante={p =>
+          setComprobante({
+            ruta: p.comprobante_url ?? '',
+            titulo: 'Pago de más devuelto',
+            monto: p.monto_excedente,
+            fecha: p.fecha_procesado,
+            metodo: p.metodo_devolucion,
+          })
+        }
         onAnular={p =>
           setPorAnular({
             negociacionId: negociacion.id,
@@ -584,6 +610,9 @@ export function NegociacionTab({
             entra: { label: 'Suman las fuentes de pago', valor: totalFuentes },
             debia: { label: 'Cuesta la vivienda', valor: valorVivienda },
           }}
+          onVerComprobante={c =>
+            setComprobante({ ...c, titulo: 'Excedente devuelto' })
+          }
           onClose={() => setModalDevolucionOpen(false)}
         />
       ) : null}
@@ -595,6 +624,9 @@ export function NegociacionTab({
             entra: { label: 'Pagó', valor: pagoPorDevolver.monto_pagado },
             debia: { label: 'Debía', valor: pagoPorDevolver.monto_esperado },
           }}
+          onVerComprobante={c =>
+            setComprobante({ ...c, titulo: 'Pago de más devuelto' })
+          }
           onClose={() => setPagoPorDevolver(null)}
         />
       ) : null}
@@ -603,6 +635,12 @@ export function NegociacionTab({
           devolucion={porAnular}
           nombreCliente={datosDevolucion.nombreCliente}
           onClose={() => setPorAnular(null)}
+        />
+      ) : null}
+      {comprobante ? (
+        <VisorComprobanteDevolucion
+          comprobante={comprobante}
+          onClose={() => setComprobante(null)}
         />
       ) : null}
     </div>
