@@ -11,7 +11,7 @@ import type { ReactNode } from 'react'
 
 import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
-import { ChevronRight } from 'lucide-react'
+import { ArrowUpRight, ChevronRight } from 'lucide-react'
 
 import Link from 'next/link'
 
@@ -263,12 +263,18 @@ export function ChipDato({
     'inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-left text-sm text-white',
     destacado && 'ml-2 bg-zinc-900 font-bold',
     (href || onClick) &&
-      'underline-offset-4 transition-colors hover:bg-white/15 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+      cn(
+        'underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+        destacado ? 'hover:bg-zinc-700' : 'hover:bg-white/15'
+      )
   )
   const contenido = (
     <>
       {Icon ? <Icon className='h-4 w-4 shrink-0' /> : null}
       <span className='min-w-0 break-words'>{children}</span>
+      {destacado && href ? (
+        <ArrowUpRight aria-hidden className='h-3.5 w-3.5 shrink-0' />
+      ) : null}
     </>
   )
   if (href)

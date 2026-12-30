@@ -335,6 +335,7 @@ export default function ClienteDetalleClient({
           negociacion={negociacion}
           acciones={acciones}
           canVerAbonos={permisos.canVerAbonos}
+          canVerVivienda={permisos.canVerViviendas}
           onEditar={
             permisos.canEdit
               ? () => router.push(`/clientes/${getShortId(clienteId)}/editar`)

@@ -44,6 +44,8 @@ interface ClienteDetalleHeaderProps {
   acciones?: ReactNode
   /** Muestra el acceso a los abonos del cliente */
   canVerAbonos?: boolean
+  /** El código de la casa enlaza a su detalle */
+  canVerVivienda?: boolean
   onEditar?: () => void
   onEliminar?: () => void
   /** Motivo por el que no se puede eliminar (deshabilita el botón) */
@@ -113,6 +115,7 @@ export function ClienteDetalleHeader({
   negociacion,
   acciones,
   canVerAbonos = false,
+  canVerVivienda = false,
   onEditar,
   onEliminar,
   motivoNoEliminar,
@@ -162,7 +165,16 @@ export function ClienteDetalleHeader({
             )}
           </ChipDato>
           {codigoVivienda ? (
-            <ChipDato icon={Home} destacado>
+            <ChipDato
+              icon={Home}
+              destacado
+              href={
+                canVerVivienda && vivienda?.id
+                  ? `/viviendas/${getShortId(vivienda.id)}`
+                  : undefined
+              }
+              title={canVerVivienda ? 'Abrir el detalle de la casa' : undefined}
+            >
               {codigoVivienda}
             </ChipDato>
           ) : null}

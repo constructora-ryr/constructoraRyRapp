@@ -283,7 +283,8 @@ export function NegociacionTab({
         puedeEditarFechaEscritura={puedeEscritura && puedeEditarVivienda}
         onGuardarFechaEscritura={guardarFechaEscritura}
         onTrasladar={
-          puedeTrasladar && esActiva
+          // Escriturada: el servicio de traslados la rechaza
+          puedeTrasladar && esActiva && vivienda?.estado !== 'Entregada'
             ? () =>
                 router.push(
                   `/clientes/${cliente.id}/traslado-vivienda?negociacion_id=${negociacion.id}&nombre=${encodeURIComponent(`${cliente.nombres} ${cliente.apellidos}`)}`

@@ -218,6 +218,7 @@ class ClientesService {
           fecha_negociacion,
           fecha_completada,
           viviendas!negociaciones_vivienda_id_fkey (
+            id,
             numero,
             estado,
             tipo_vivienda,
