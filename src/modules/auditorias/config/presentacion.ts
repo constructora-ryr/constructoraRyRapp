@@ -217,6 +217,7 @@ const NOMBRES_CAMPOS: Record<string, string> = {
   tipo: 'Tipo',
   escriturada: 'Escriturada',
   fecha_entrega: 'Fecha de escritura',
+  fecha_acta_entrega: 'Fecha de entrega',
   cliente_id: 'Cliente',
   vivienda_id: 'Vivienda',
   negociacion_id: 'Negociación',

@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * En qué va la negociación: firma de la promesa, firma de la escritura y pago
- * completo, con su fecha (editable) o lo que falta. Debajo no se repite nada
+ * En qué va la negociación: promesa, escritura, entrega y pago completo, en el
+ * orden en que ocurrieron, con su fecha (editable) o lo que falta. Debajo no se repite nada
  * del encabezado del cliente.
  */
 
@@ -16,6 +16,7 @@ import {
   FileSignature,
   FileX,
   Flag,
+  KeyRound,
   MoreHorizontal,
   PauseCircle,
   Stamp,
@@ -38,6 +39,8 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { cn } from '@/shared/utils/helpers'
+
+import { ordenarEtapas } from '../ordenar-etapas'
 
 import { CampoEditable } from './CampoEditable'
 
@@ -75,13 +78,17 @@ export interface EtapasNegociacionCardProps {
   fechaPromesa: string | null
   /** null = no aplica (negociación cerrada: la casa puede ser de otro) */
   escritura: { estado: EstadoEscritura; fecha: string | null } | null
+  /** Firma del acta de entrega; puede ser antes del pago completo */
+  entrega: { fecha: string | null } | null
   pagoCompleto: { hecho: boolean; fecha: string | null }
   /** Permisos */
   puedeEditarPromesa: boolean
   puedeEditarFechaEscritura: boolean
+  puedeEditarEntrega: boolean
   /** Acciones (undefined = no se muestran) */
   onGuardarFechaPromesa: (fecha: string) => Promise<void>
   onGuardarFechaEscritura: (fecha: string) => Promise<void>
+  onGuardarFechaEntrega: (fecha: string) => Promise<void>
   onEscriturar?: () => void
   /** Por confirmar: responder que todavía no se firma */
   onSinEscriturar?: () => void
@@ -97,6 +104,122 @@ export function EtapasNegociacionCard(p: EtapasNegociacionCardProps) {
   }
 
   const porConfirmar = p.escritura?.estado === 'por_confirmar'
+
+  // Orden habitual; en pantalla mandan las fechas (ordenarEtapas)
+  const etapas = ordenarEtapas([
+    {
+      icon: FileSignature,
+      titulo: 'Firma de la promesa',
+      hecha: !!p.fechaPromesa,
+      fecha: p.fechaPromesa,
+      contenido: p.fechaPromesa ? (
+        <CampoEditable
+          editable={p.puedeEditarPromesa}
+          tipo='date'
+          valorInicial={p.fechaPromesa.substring(0, 10)}
+          ariaLabel='Fecha de firma de la promesa de compraventa'
+          onGuardar={v => p.onGuardarFechaPromesa(String(v))}
+        >
+          <Fecha valor={p.fechaPromesa} />
+        </CampoEditable>
+      ) : (
+        <Pendiente>Sin registrar</Pendiente>
+      ),
+    },
+    ...(p.escritura
+      ? [
+          {
+            icon: Stamp,
+            titulo: 'Firma de la escritura',
+            hecha: p.escritura.estado === 'firmada',
+            fecha: p.escritura.fecha,
+            contenido:
+              p.escritura.estado === 'firmada' ? (
+                <CampoEditable
+                  editable={p.puedeEditarFechaEscritura}
+                  tipo='date'
+                  valorInicial={p.escritura.fecha?.substring(0, 10) ?? ''}
+                  max={getTodayDateString()}
+                  ariaLabel='Fecha de firma de la escritura'
+                  onGuardar={v => p.onGuardarFechaEscritura(String(v))}
+                >
+                  {p.escritura.fecha ? (
+                    <Fecha valor={p.escritura.fecha} />
+                  ) : (
+                    <>
+                      Firmada
+                      <Pendiente>, fecha sin registrar</Pendiente>
+                    </>
+                  )}
+                </CampoEditable>
+              ) : (
+                <>
+                  <Pendiente>
+                    {porConfirmar
+                      ? 'Por confirmar: ¿ya se firmó?'
+                      : 'Pendiente'}
+                  </Pendiente>
+                  {p.onEscriturar ? (
+                    <span className='mt-2 flex flex-wrap gap-2'>
+                      <BotonSecundario icon={Stamp} onClick={p.onEscriturar}>
+                        {porConfirmar
+                          ? 'Sí, ya se firmó'
+                          : 'Marcar escriturada'}
+                      </BotonSecundario>
+                      {porConfirmar && p.onSinEscriturar ? (
+                        <BotonSecundario icon={X} onClick={p.onSinEscriturar}>
+                          Todavía no
+                        </BotonSecundario>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </>
+              ),
+          },
+        ]
+      : []),
+    ...(p.entrega
+      ? [
+          {
+            icon: KeyRound,
+            titulo: 'Entrega de la vivienda',
+            hecha: !!p.entrega.fecha,
+            fecha: p.entrega.fecha,
+            contenido: (
+              <CampoEditable
+                editable={p.puedeEditarEntrega}
+                tipo='date'
+                valorInicial={p.entrega.fecha?.substring(0, 10) ?? ''}
+                max={getTodayDateString()}
+                ariaLabel='Fecha de firma del acta de entrega'
+                onGuardar={v => p.onGuardarFechaEntrega(String(v))}
+              >
+                {p.entrega.fecha ? (
+                  <Fecha valor={p.entrega.fecha} />
+                ) : (
+                  <Pendiente>Sin registrar</Pendiente>
+                )}
+              </CampoEditable>
+            ),
+          },
+        ]
+      : []),
+    {
+      icon: Wallet,
+      titulo: 'Pago completo',
+      hecha: p.pagoCompleto.hecho,
+      fecha: p.pagoCompleto.fecha,
+      contenido: p.pagoCompleto.hecho ? (
+        p.pagoCompleto.fecha ? (
+          <Fecha valor={p.pagoCompleto.fecha} />
+        ) : (
+          'Pagada'
+        )
+      ) : (
+        <Pendiente>Pendiente</Pendiente>
+      ),
+    },
+  ])
 
   return (
     <section className={cn(SUPERFICIE, 'overflow-hidden')}>
@@ -128,89 +251,18 @@ export function EtapasNegociacionCard(p: EtapasNegociacionCardProps) {
         }
       />
 
-      <ol className='flex flex-col px-4 py-4 sm:px-5 md:flex-row md:py-5'>
-        <Etapa
-          icon={FileSignature}
-          titulo='Firma de la promesa'
-          hecha={!!p.fechaPromesa}
-        >
-          {p.fechaPromesa ? (
-            <CampoEditable
-              editable={p.puedeEditarPromesa}
-              tipo='date'
-              valorInicial={p.fechaPromesa.substring(0, 10)}
-              ariaLabel='Fecha de firma de la promesa de compraventa'
-              onGuardar={v => p.onGuardarFechaPromesa(String(v))}
-            >
-              <Fecha valor={p.fechaPromesa} />
-            </CampoEditable>
-          ) : (
-            <Pendiente>Sin registrar</Pendiente>
-          )}
-        </Etapa>
-
-        {p.escritura ? (
+      <ol className='flex flex-col px-4 py-4 sm:px-5 lg:flex-row lg:py-5'>
+        {etapas.map(({ titulo, icon, hecha, contenido }, i) => (
           <Etapa
-            icon={Stamp}
-            titulo='Firma de la escritura'
-            hecha={p.escritura.estado === 'firmada'}
+            key={titulo}
+            icon={icon}
+            titulo={titulo}
+            hecha={hecha}
+            ultima={i === etapas.length - 1}
           >
-            {p.escritura.estado === 'firmada' ? (
-              <CampoEditable
-                editable={p.puedeEditarFechaEscritura}
-                tipo='date'
-                valorInicial={p.escritura.fecha?.substring(0, 10) ?? ''}
-                max={getTodayDateString()}
-                ariaLabel='Fecha de firma de la escritura'
-                onGuardar={v => p.onGuardarFechaEscritura(String(v))}
-              >
-                {p.escritura.fecha ? (
-                  <Fecha valor={p.escritura.fecha} />
-                ) : (
-                  <>
-                    Firmada
-                    <Pendiente>, fecha sin registrar</Pendiente>
-                  </>
-                )}
-              </CampoEditable>
-            ) : (
-              <>
-                <Pendiente>
-                  {porConfirmar ? 'Por confirmar: ¿ya se firmó?' : 'Pendiente'}
-                </Pendiente>
-                {p.onEscriturar ? (
-                  <span className='mt-2 flex flex-wrap gap-2'>
-                    <BotonSecundario icon={Stamp} onClick={p.onEscriturar}>
-                      {porConfirmar ? 'Sí, ya se firmó' : 'Marcar escriturada'}
-                    </BotonSecundario>
-                    {porConfirmar && p.onSinEscriturar ? (
-                      <BotonSecundario icon={X} onClick={p.onSinEscriturar}>
-                        Todavía no
-                      </BotonSecundario>
-                    ) : null}
-                  </span>
-                ) : null}
-              </>
-            )}
+            {contenido}
           </Etapa>
-        ) : null}
-
-        <Etapa
-          icon={Wallet}
-          titulo='Pago completo'
-          hecha={p.pagoCompleto.hecho}
-          ultima
-        >
-          {p.pagoCompleto.hecho ? (
-            p.pagoCompleto.fecha ? (
-              <Fecha valor={p.pagoCompleto.fecha} />
-            ) : (
-              'Pagada'
-            )
-          ) : (
-            <Pendiente>Pendiente</Pendiente>
-          )}
-        </Etapa>
+        ))}
       </ol>
     </section>
   )
@@ -243,11 +295,11 @@ function Etapa({
   return (
     <li
       className={cn(
-        'flex min-w-0 gap-3 md:flex-1 md:flex-col md:gap-2.5',
-        !ultima && 'pb-5 md:pb-0'
+        'flex min-w-0 gap-3 lg:flex-1 lg:flex-col lg:gap-2.5',
+        !ultima && 'pb-5 lg:pb-0'
       )}
     >
-      <div className='relative flex flex-shrink-0 flex-col items-center md:flex-row'>
+      <div className='relative flex flex-shrink-0 flex-col items-center lg:flex-row'>
         <span
           aria-hidden
           className={cn(
@@ -267,7 +319,7 @@ function Etapa({
           <span
             aria-hidden
             className={cn(
-              'absolute -bottom-3.5 top-9 w-0.5 rounded-full md:static md:mx-3 md:h-0.5 md:w-auto md:flex-1',
+              'absolute -bottom-3.5 top-9 w-0.5 rounded-full lg:static lg:mx-3 lg:h-0.5 lg:w-auto lg:flex-1',
               hecha
                 ? 'bg-emerald-600 dark:bg-emerald-500'
                 : 'bg-slate-200 dark:bg-slate-700'

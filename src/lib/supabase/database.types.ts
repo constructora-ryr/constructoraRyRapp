@@ -2739,6 +2739,7 @@ export type Database = {
           es_esquinera: boolean | null
           escriturada: boolean | null
           estado: string
+          fecha_acta_entrega: string | null
           fecha_actualizacion: string | null
           fecha_asignacion: string | null
           fecha_creacion: string | null
@@ -2769,6 +2770,7 @@ export type Database = {
           es_esquinera?: boolean | null
           escriturada?: boolean | null
           estado?: string
+          fecha_acta_entrega?: string | null
           fecha_actualizacion?: string | null
           fecha_asignacion?: string | null
           fecha_creacion?: string | null
@@ -2799,6 +2801,7 @@ export type Database = {
           es_esquinera?: boolean | null
           escriturada?: boolean | null
           estado?: string
+          fecha_acta_entrega?: string | null
           fecha_actualizacion?: string | null
           fecha_asignacion?: string | null
           fecha_creacion?: string | null

@@ -8,6 +8,7 @@
 import {
   CalendarDays,
   House,
+  KeyRound,
   LandPlot,
   MapPinned,
   ScrollText,
@@ -83,6 +84,13 @@ export function TarjetaDatosLegales({ vivienda }: { vivienda: Vivienda }) {
                 ? ` el ${formatDateCompact(vivienda.fecha_entrega)}`
                 : ', fecha sin registrar'
               : null}
+          </FilaDato>
+        ) : null}
+        {vivienda.estado !== 'Disponible' ? (
+          <FilaDato icon={KeyRound} tono='verde' label='Entrega al cliente'>
+            {vivienda.fecha_acta_entrega
+              ? formatDateCompact(vivienda.fecha_acta_entrega)
+              : 'Sin registrar'}
           </FilaDato>
         ) : null}
       </ListaDatos>

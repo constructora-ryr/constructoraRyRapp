@@ -253,6 +253,7 @@ class NegociacionesService {
             estado,
             escriturada,
             fecha_entrega,
+            fecha_acta_entrega,
             manzanas!viviendas_manzana_id_fkey (
               id,
               nombre,

@@ -89,6 +89,7 @@ export const DETALLE: Record<string, DetalleTabla> = {
       'tipo_vivienda',
       'escriturada',
       'fecha_entrega',
+      'fecha_acta_entrega',
     ],
   },
   negociaciones: {

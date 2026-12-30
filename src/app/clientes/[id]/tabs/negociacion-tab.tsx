@@ -50,6 +50,7 @@ import {
   SinNegociacion,
   ValorViviendaCard,
 } from './negociacion/components'
+import { guardarEntrega } from './negociacion/guardar-entrega'
 import { guardarEscritura } from './negociacion/guardar-escritura'
 import { LABELS_TIPO_DESCUENTO, useNegociacionTab } from './negociacion/hooks'
 
@@ -202,6 +203,12 @@ export function NegociacionTab({
     await refrescarEscritura()
   }
 
+  const guardarFechaEntrega = async (fecha: string) => {
+    await guardarEntrega({ vivienda_id: vivienda?.id, fecha })
+    toast.success('Fecha de entrega guardada')
+    await refrescarEscritura()
+  }
+
   const confirmarSinEscriturar = async () => {
     try {
       await guardarEscritura({ vivienda_id: vivienda?.id, escriturada: false })
@@ -271,6 +278,11 @@ export function NegociacionTab({
               }
             : null
         }
+        entrega={
+          vivienda && negociacion.estado !== 'Cerrada por Traslado'
+            ? { fecha: vivienda.fecha_acta_entrega ?? null }
+            : null
+        }
         pagoCompleto={{
           hecho: negociacion.estado === 'Completada',
           // El día del último abono (vienen del más reciente al más antiguo).
@@ -281,6 +293,7 @@ export function NegociacionTab({
         }}
         puedeEditarPromesa={esAdminPermisos}
         puedeEditarFechaEscritura={puedeEscritura && puedeEditarVivienda}
+        puedeEditarEntrega={puedeEditarVivienda}
         onGuardarFechaPromesa={fecha =>
           actualizar(
             { fecha_negociacion: formatDateForDB(fecha) },
@@ -288,6 +301,7 @@ export function NegociacionTab({
           )
         }
         onGuardarFechaEscritura={guardarFechaEscritura}
+        onGuardarFechaEntrega={guardarFechaEntrega}
         onEscriturar={
           puedeMarcarEscritura ? () => setModalEscriturarOpen(true) : undefined
         }

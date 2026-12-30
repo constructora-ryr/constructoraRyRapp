@@ -41,6 +41,7 @@ export interface Vivienda {
   fecha_pago_completo?: string
   escriturada?: boolean | null // null = por confirmar
   fecha_entrega?: string // Firma de la escritura; puede no saberse
+  fecha_acta_entrega?: string | null // Firma del acta de entrega de la casa
 
   // Relaciones
   manzanas?: {
