@@ -168,7 +168,8 @@ export function FuentePlan({
             {formatCOP(montoTotal)}
           </span>
           <span className='text-[13px] tabular-nums text-slate-600 dark:text-slate-400'>
-            {pct.toFixed(1)}% del valor
+            {pct.toLocaleString('es-CO', { maximumFractionDigits: 1 })}% del
+            valor
           </span>
         </div>
         {completa ? null : (
@@ -187,7 +188,8 @@ export function FuentePlan({
             </span>
           ) : recibido > 0 ? (
             <>
-              Recibido {formatCOP(recibido)} ({Math.round(pctRecibido)}%)
+              Recibido {formatCOP(recibido)}, falta{' '}
+              {formatCOP(montoTotal - recibido)}
             </>
           ) : (
             'Sin abonos todavía'

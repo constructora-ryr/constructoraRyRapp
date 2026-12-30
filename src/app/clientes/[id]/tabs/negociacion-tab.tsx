@@ -4,7 +4,7 @@
  * Pestaña Negociación — orquestador:
  * - Datos y acciones: useNegociacionTab
  * - Saldo y avance: calcularTotalesNegociacion (misma fórmula que Información General)
- * - UI: ResumenNegociacionCard · PlanDePagosCard · AbonosRecibidosCard
+ * - UI: EtapasNegociacionCard · ValorViviendaCard · PlanDePagosCard · AbonosRecibidosCard
  * - Modales de las acciones (ajuste, descuento, escritura, renuncia, …)
  */
 
@@ -24,6 +24,7 @@ import type { FuentePago } from '@/modules/clientes/services/fuentes-pago.servic
 import { negociacionesService } from '@/modules/clientes/services/negociaciones.service'
 import type { Cliente } from '@/modules/clientes/types'
 import { estaEscriturada } from '@/modules/clientes/utils/boleta-registro'
+import { porcentajeDescuento } from '@/modules/clientes/utils/calculo-valor'
 import { calcularTotalesNegociacion } from '@/modules/clientes/utils/totales-negociacion'
 import { CuotasCreditoTab } from '@/modules/fuentes-pago/components/CuotasCreditoTab'
 import { RegistrarRenunciaModal } from '@/modules/renuncias/components/modals/RegistrarRenunciaModal'
@@ -40,14 +41,14 @@ import {
   DescuentoModal,
   EditarActaModal,
   EditarReferenciaModal,
-  EstadoDeCuenta,
+  EtapasNegociacionCard,
   ExcedenteDevolucionBanners,
   HistorialNegociacionModal,
   MarcarEscrituraModal,
   NegociacionCerradaRenuncia,
   PlanDePagosCard,
-  ResumenNegociacionCard,
   SinNegociacion,
+  ValorViviendaCard,
 } from './negociacion/components'
 import { LABELS_TIPO_DESCUENTO, useNegociacionTab } from './negociacion/hooks'
 
@@ -161,8 +162,7 @@ export function NegociacionTab({
     totalAbonado: abonadoCapital,
     totalRecibido,
   })
-  // Deuda real cuando las fuentes superan el valor (hay excedente)
-  const saldoReal = Math.max(0, valorVivienda - abonadoCapital)
+  const devuelto = negociacion.excedente_devolucion_estado === 'procesada'
 
   const actualizar = async (
     campos: Parameters<typeof negociacionesService.actualizarNegociacion>[1],
@@ -236,16 +236,10 @@ export function NegociacionTab({
 
   return (
     <div className='space-y-4'>
-      <ResumenNegociacionCard
+      <EtapasNegociacionCard
         estado={negociacion.estado}
-        fechaInicio={negociacion.fecha_negociacion ?? null}
-        fechaCompletada={
-          negociacion.estado === 'Completada'
-            ? (negociacion.fecha_completada ?? null)
-            : null
-        }
         vivienda={
-          vivienda
+          vivienda && negociacion.estado === 'Cerrada por Traslado'
             ? [
                 `Casa ${vivienda.manzanas?.nombre ?? ''}${vivienda.numero}`,
                 vivienda.manzanas?.proyecto?.nombre ??
@@ -253,22 +247,9 @@ export function NegociacionTab({
               ]
                 .filter(Boolean)
                 .join(', ')
-            : null
+            : undefined
         }
-        valorVivienda={valorVivienda}
-        totalComprometido={totalComprometido}
-        interesesTotales={interesesTotales}
-        descuento={descuento}
-        pctDescuento={negociacion.porcentaje_descuento ?? 0}
-        tipoDescuento={
-          negociacion.tipo_descuento
-            ? (LABELS_TIPO_DESCUENTO[
-                negociacion.tipo_descuento as keyof typeof LABELS_TIPO_DESCUENTO
-              ] ?? negociacion.tipo_descuento)
-            : null
-        }
-        motivoDescuento={negociacion.motivo_descuento ?? null}
-        valorEscritura={negociacion.valor_escritura_publica ?? 0}
+        fechaPromesa={negociacion.fecha_negociacion ?? null}
         escritura={
           vivienda && negociacion.estado !== 'Cerrada por Traslado'
             ? {
@@ -277,11 +258,28 @@ export function NegociacionTab({
               }
             : null
         }
-        notas={negociacion.notas ?? null}
-        esAdmin={esAdminPermisos}
-        puedeEditarEscritura={puedeEscritura}
+        pagoCompleto={{
+          hecho: negociacion.estado === 'Completada',
+          // El día del último abono (vienen del más reciente al más antiguo).
+          // fecha_completada es el día en que se registró en el sistema.
+          fecha: isLoadingAbonos
+            ? null
+            : (abonos[0]?.fecha_abono ?? negociacion.fecha_completada ?? null),
+        }}
+        puedeEditarPromesa={esAdminPermisos}
         puedeEditarFechaEscritura={puedeEscritura && puedeEditarVivienda}
+        onGuardarFechaPromesa={fecha =>
+          actualizar(
+            { fecha_negociacion: formatDateForDB(fecha) },
+            'Fecha de la promesa actualizada'
+          )
+        }
         onGuardarFechaEscritura={guardarFechaEscritura}
+        onEscriturar={
+          puedeEscritura && esActiva && vivienda?.estado === 'Asignada'
+            ? () => setModalEscriturarOpen(true)
+            : undefined
+        }
         onTrasladar={
           // Escriturada: el servicio de traslados la rechaza
           puedeTrasladar && esActiva && vivienda?.estado !== 'Entregada'
@@ -291,46 +289,53 @@ export function NegociacionTab({
                 )
             : undefined
         }
-        onEscriturar={
-          puedeEscritura && esActiva && vivienda?.estado === 'Asignada'
-            ? () => setModalEscriturarOpen(true)
-            : undefined
-        }
         onRenunciar={
           puedeRenunciar && (esActiva || negociacion.estado === 'Suspendida')
             ? () => setModalRenunciaOpen(true)
             : undefined
         }
-        onGuardarFechaInicio={fecha =>
-          actualizar(
-            { fecha_negociacion: formatDateForDB(fecha) },
-            'Fecha de la promesa actualizada'
-          )
+      />
+
+      <ValorViviendaCard
+        valorBase={vivienda?.valor_base ?? negociacion.valor_negociado}
+        gastosNotariales={vivienda?.gastos_notariales ?? 0}
+        recargoEsquinera={
+          vivienda?.es_esquinera ? (vivienda?.recargo_esquinera ?? 0) : 0
         }
+        valorTotalPagar={valorVivienda}
+        intereses={interesesTotales}
+        descuento={{
+          monto: descuento,
+          porcentaje: porcentajeDescuento(descuento, valorVivienda),
+          tipo: negociacion.tipo_descuento
+            ? (LABELS_TIPO_DESCUENTO[
+                negociacion.tipo_descuento as keyof typeof LABELS_TIPO_DESCUENTO
+              ] ?? negociacion.tipo_descuento)
+            : null,
+          motivo: negociacion.motivo_descuento ?? null,
+        }}
+        valorEscritura={negociacion.valor_escritura_publica ?? 0}
+        notas={negociacion.notas ?? null}
+        puedeEditarEscritura={puedeEscritura}
         onGuardarEscritura={valor =>
           actualizar(
             { valor_escritura_publica: valor },
             'Valor de escritura actualizado'
           )
         }
-        estadoDeCuenta={
-          <EstadoDeCuenta
-            valorBase={vivienda?.valor_base ?? negociacion.valor_negociado}
-            gastosNotariales={vivienda?.gastos_notariales ?? 0}
-            recargoEsquinera={
-              vivienda?.es_esquinera ? (vivienda?.recargo_esquinera ?? 0) : 0
-            }
-            descuento={descuento}
-            valorTotalPagar={valorVivienda}
-            intereses={interesesTotales}
-            totalFuentes={totalComprometido}
-            totalAbonado={totalAbonado}
-            saldo={diferencia < 0 ? saldoReal : Math.max(saldo, 0)}
-            diferencia={diferencia}
-            estadoDevolucion={negociacion.excedente_devolucion_estado}
-            montoDevolucion={negociacion.excedente_devolucion_monto}
-            fechaDevolucion={negociacion.excedente_devolucion_fecha}
-          />
+        onDescuento={puedeDescuento && esActiva ? openDescuento : undefined}
+        excedente={
+          diferencia < 0
+            ? {
+                monto: devuelto
+                  ? (negociacion.excedente_devolucion_monto ?? -diferencia)
+                  : -diferencia,
+                totalFuentes: totalComprometido,
+                porDesembolsar: Math.max(0, totalComprometido - totalAbonado),
+                devuelto,
+                fecha: negociacion.excedente_devolucion_fecha,
+              }
+            : null
         }
       />
 
@@ -364,8 +369,6 @@ export function NegociacionTab({
           esAdminPermisos ? setFuenteEditandoReferencia : undefined
         }
         onHistorial={() => setHistorialNegOpen(true)}
-        onDescuento={puedeDescuento && esActiva ? openDescuento : undefined}
-        tieneDescuento={descuento > 0}
         onAjustar={puedeAjustarAhora ? openAjuste : undefined}
         onIrADocumentos={canVerDocumentos ? onIrADocumentos : undefined}
       />
@@ -373,7 +376,6 @@ export function NegociacionTab({
       <AbonosRecibidosCard
         abonos={abonos}
         isLoading={isLoadingAbonos}
-        totalAbonado={totalAbonado}
         fuentes={fuentesPago}
         tiposFuentes={tiposFuentes}
         bloqueado={fuentesPago.length > 0 && !estaBalanceado}

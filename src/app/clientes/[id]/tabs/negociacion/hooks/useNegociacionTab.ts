@@ -47,6 +47,9 @@ export const MOTIVOS_AJUSTE = [
   'Otro',
 ] as const
 
+/** Los demás se ven en la página de Abonos */
+export const MAX_ABONOS_RECIENTES = 20
+
 export type MotivoAjuste = (typeof MOTIVOS_AJUSTE)[number]
 
 // ============================================
@@ -255,7 +258,7 @@ export function useNegociacionTab({ cliente }: UseNegociacionTabProps) {
         .eq('negociacion_id', negociacion?.id ?? '')
         .eq('estado', 'Activo')
         .order('fecha_abono', { ascending: false })
-        .limit(20)
+        .limit(MAX_ABONOS_RECIENTES)
       return data ?? []
     },
     enabled: !!negociacion?.id,

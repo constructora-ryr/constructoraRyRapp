@@ -27,6 +27,8 @@ import { iconoFuente } from '@/shared/constants/fuente-iconos'
 import { getFuenteColorClasses } from '@/shared/constants/fuentes-pago.constants'
 import { cn } from '@/shared/utils/helpers'
 
+import { MAX_ABONOS_RECIENTES } from '../hooks/useNegociacionTab'
+
 export interface AbonoNegociacion {
   id: string
   numero_recibo?: string | number | null
@@ -44,7 +46,6 @@ export interface AbonoNegociacion {
 interface AbonosRecibidosCardProps {
   abonos: AbonoNegociacion[]
   isLoading: boolean
-  totalAbonado: number
   fuentes: { id: string; tipo: string; entidad?: string | null }[]
   tiposFuentes: {
     nombre: string
@@ -76,7 +77,6 @@ interface AbonosRecibidosCardProps {
 export function AbonosRecibidosCard({
   abonos,
   isLoading,
-  totalAbonado,
   fuentes,
   tiposFuentes,
   bloqueado,
@@ -127,8 +127,9 @@ export function AbonosRecibidosCard({
       descripcion={
         abonos.length > 0 ? (
           <span className='tabular-nums'>
-            {formatCOP(totalAbonado)} en {abonos.length}{' '}
-            {abonos.length === 1 ? 'abono' : 'abonos'}
+            {abonos.length >= MAX_ABONOS_RECIENTES
+              ? `Los últimos ${abonos.length}`
+              : `${abonos.length} ${abonos.length === 1 ? 'abono' : 'abonos'}`}
           </span>
         ) : undefined
       }

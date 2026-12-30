@@ -44,20 +44,20 @@ export function InteresesEsqueleto() {
 export function NegociacionEsqueleto() {
   return (
     <ZonaEsqueleto label='Cargando negociación' className='space-y-5'>
-      {/* Condiciones y estado de cuenta */}
-      <TarjetaEsqueleto className='grid gap-8 lg:grid-cols-2'>
-        {[0, 1].map(col => (
-          <div key={col} className='space-y-4'>
-            <Hueso className='h-5 w-40' />
-            {[0, 1, 2, 3].map(i => (
-              <div key={i} className='flex justify-between gap-4'>
-                <Hueso className='h-4 w-32' />
+      {/* Etapas y valor de la vivienda */}
+      {[3, 4].map(columnas => (
+        <TarjetaEsqueleto key={columnas}>
+          <Hueso className='mb-5 h-5 w-48' />
+          <div className='flex flex-col gap-5 md:flex-row'>
+            {Array.from({ length: columnas }, (_, i) => (
+              <div key={i} className='flex-1 space-y-2'>
                 <Hueso className='h-4 w-28' />
+                <Hueso className='h-5 w-36' />
               </div>
             ))}
           </div>
-        ))}
-      </TarjetaEsqueleto>
+        </TarjetaEsqueleto>
+      ))}
 
       {/* Plan de pagos y abonos recibidos */}
       {[0, 1].map(i => (

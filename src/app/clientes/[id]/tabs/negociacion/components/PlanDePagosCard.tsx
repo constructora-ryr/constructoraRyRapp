@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Plan de pagos: acciones (historial, descuento, ajuste), avisos y un
+ * Plan de pagos: acciones (historial, ajuste), avisos y un
  * renglón por fuente con su monto, su peso en el valor y lo recibido.
  * Las cuotas del crédito con la constructora se despliegan al final.
  */
@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   History,
   Landmark,
-  Percent,
   SlidersHorizontal,
 } from 'lucide-react'
 
@@ -23,7 +22,6 @@ import { TarjetaDetalle, VacioDetalle } from '@/shared/components/detalle'
 import {
   BotonIcono,
   BotonPrincipal,
-  BotonSecundario,
   formatCOP,
 } from '@/shared/components/list-page'
 
@@ -53,8 +51,6 @@ interface PlanDePagosCardProps {
   onEditarActa?: (f: FuentePago) => void
   onEditarReferencia?: (f: FuentePago) => void
   onHistorial: () => void
-  onDescuento?: () => void
-  tieneDescuento: boolean
   onAjustar?: () => void
   onIrADocumentos?: () => void
 }
@@ -65,7 +61,6 @@ export function PlanDePagosCard(p: PlanDePagosCardProps) {
   const todoRecibido =
     total > 0 &&
     p.fuentes.every(f => (f.monto_recibido ?? 0) >= (f.monto_aprobado ?? 0))
-  const soloLectura = !p.onDescuento && !p.onAjustar
   const nPend = p.totalDocsPendientes
   const nOblig = p.totalDocsObligatoriosPendientes
 
@@ -77,16 +72,18 @@ export function PlanDePagosCard(p: PlanDePagosCardProps) {
         total > 0 ? (
           <span className='flex flex-wrap items-center gap-x-3 gap-y-0.5'>
             <span className='tabular-nums'>
-              {formatCOP(total)} en {p.fuentes.length}{' '}
-              {p.fuentes.length === 1 ? 'fuente' : 'fuentes'}
+              {/* Si no cuadra, el total de las fuentes es lo que hay que ver */}
+              {p.estaBalanceado ? '' : `${formatCOP(total)} en `}
+              {p.fuentes.length} {p.fuentes.length === 1 ? 'fuente' : 'fuentes'}
             </span>
-            {p.estaBalanceado && !todoRecibido ? (
+            {p.estaBalanceado ? (
               <span className='inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400'>
                 <CheckCircle2 className='h-4 w-4' />
-                Cubre el valor total
+                {todoRecibido
+                  ? 'Todo recibido'
+                  : 'Cubre lo que paga el cliente'}
               </span>
             ) : null}
-            {soloLectura ? <span>Solo lectura</span> : null}
           </span>
         ) : undefined
       }
@@ -97,11 +94,6 @@ export function PlanDePagosCard(p: PlanDePagosCardProps) {
             label='Historial de cambios del plan'
             onClick={p.onHistorial}
           />
-          {p.onDescuento ? (
-            <BotonSecundario icon={Percent} onClick={p.onDescuento}>
-              {p.tieneDescuento ? 'Modificar descuento' : 'Aplicar descuento'}
-            </BotonSecundario>
-          ) : null}
           {p.onAjustar ? (
             <BotonPrincipal
               variante='marca'
