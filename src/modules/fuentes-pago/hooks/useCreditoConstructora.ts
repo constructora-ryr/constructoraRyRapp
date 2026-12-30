@@ -30,6 +30,7 @@ import type {
 import {
   calcularTablaAmortizacion,
   fechaCuotaParaBD,
+  saldoCredito,
   sumarMeses,
 } from '../utils/calculos-credito'
 
@@ -49,7 +50,7 @@ interface UseCreditoConstructoraReturn {
   crearPlan: (params: ParametrosCredito) => Promise<boolean>
   corregirFechaInicio: (nuevaFechaInicio: Date) => Promise<boolean>
   /**
-   * Saldo pendiente real: monto_aprobado − monto_recibido de fuentes_pago.
+   * Saldo pendiente real de la deuda (capital + intereses), sin mora.
    * Cuando hay abonos pagados, es el valor correcto para reestructurar
    * (interés simple), mejor que el capital amortizado proporcionalmente.
    */
@@ -67,6 +68,8 @@ export function useCreditoConstructora({
   const [saldoPendienteReal, setSaldoPendienteReal] = useState<number | null>(
     null
   )
+
+  const [montoRecibido, setMontoRecibido] = useState<number | null>(null)
 
   const resumen = useMemo(
     () => (periodos.length > 0 ? calcularResumenCuotas(periodos) : null),
@@ -94,20 +97,13 @@ export function useCreditoConstructora({
       if (e2) throw e2
       setCredito(creditoData)
       setPeriodos(periodosData ?? [])
-      // Saldo real = monto_total (capital + intereses) − lo ya recibido.
-      // Se usa monto_total del crédito (interés simple) y NO monto_aprobado de
-      // fuentes_pago (que solo contiene el capital).
-      if (
-        creditoData &&
-        fuenteData &&
-        typeof fuenteData.monto_recibido === 'number'
-      ) {
-        setSaldoPendienteReal(
-          Math.max(0, creditoData.monto_total - fuenteData.monto_recibido)
-        )
-      } else {
-        setSaldoPendienteReal(null)
-      }
+      const recibido = fuenteData?.monto_recibido ?? null
+      setMontoRecibido(recibido)
+      setSaldoPendienteReal(
+        creditoData && recibido !== null
+          ? saldoCredito(creditoData, recibido)
+          : null
+      )
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : 'Error cargando datos del crédito'
@@ -126,7 +122,8 @@ export function useCreditoConstructora({
       try {
         setProcesando(true)
         setError(null)
-        if (!credito) throw new Error('No hay datos del crédito cargados')
+        if (!credito || montoRecibido === null)
+          throw new Error('No hay datos del crédito cargados')
 
         // Si se especifica nuevoCapital, se usa como base del nuevo plan (ej: descuento aplicado)
         const capitalEfectivo = params.nuevoCapital ?? params.capitalPendiente
@@ -154,6 +151,7 @@ export function useCreditoConstructora({
           nuevo_valor_cuota: calculo.valorCuotaMensual,
           nuevo_interes_total: calculo.interesTotal,
           nueva_version: nuevaVersion,
+          monto_recibido: montoRecibido,
           motivo: params.motivo ?? 'Reestructuración de crédito',
           notas: params.notas ?? null,
           cuotas: calculo.cuotas.map(c => ({
@@ -174,7 +172,7 @@ export function useCreditoConstructora({
         setProcesando(false)
       }
     },
-    [credito, cargarDatos]
+    [credito, montoRecibido, cargarDatos]
   )
 
   const crearPlan = useCallback(

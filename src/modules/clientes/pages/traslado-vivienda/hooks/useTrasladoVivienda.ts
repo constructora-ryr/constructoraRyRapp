@@ -581,7 +581,6 @@ export function useTrasladoVivienda({
         {
           negociacion_origen_id: negociacionId,
           vivienda_destino_id: viviendaDestinoId,
-          valor_negociado: valorTotalDestino,
           fuentes_pago: fuentesDTO,
           motivo,
           autorizado_por: autorizadoPor,
@@ -613,7 +612,6 @@ export function useTrasladoVivienda({
     entidades,
     negociacionId,
     viviendaDestinoId,
-    valorTotalDestino,
     motivo,
     autorizadoPor,
     clienteId,

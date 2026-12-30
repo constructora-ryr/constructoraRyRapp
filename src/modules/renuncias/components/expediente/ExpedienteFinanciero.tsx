@@ -83,7 +83,11 @@ export function ExpedienteFinanciero({ datos }: ExpedienteFinancieroProps) {
                 Porcentaje
               </p>
               <p className='text-sm font-bold text-gray-900 dark:text-white'>
-                {resumenFinanciero.descuento.porcentaje}%
+                {resumenFinanciero.descuento.porcentaje.toLocaleString(
+                  'es-CO',
+                  { maximumFractionDigits: 1 }
+                )}
+                %
               </p>
             </div>
             <div>

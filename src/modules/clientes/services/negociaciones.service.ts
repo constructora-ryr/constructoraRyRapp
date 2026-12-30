@@ -48,7 +48,7 @@ export type { Negociacion }
  * crédito con la constructora se calcula aquí, con la misma función que lo
  * muestra en pantalla, y la BD solo lo guarda.
  */
-function fuenteParaRpc(fuente: CrearFuentePagoDTO) {
+export function fuenteParaRpc(fuente: CrearFuentePagoDTO) {
   const base = {
     tipo: fuente.tipo,
     monto_aprobado: fuente.monto_aprobado,

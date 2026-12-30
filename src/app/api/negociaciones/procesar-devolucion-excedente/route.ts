@@ -4,6 +4,7 @@ import { getServerPermissions } from '@/lib/auth/server'
 import { adminComo } from '@/lib/supabase/admin'
 import type { Database } from '@/lib/supabase/database.types'
 import { createRouteClient } from '@/lib/supabase/server-route'
+import { formatCurrency } from '@/lib/utils/format.utils'
 import { logger } from '@/lib/utils/logger'
 
 type DocumentoClienteInsert =
@@ -16,7 +17,7 @@ const DOCS_BUCKET = 'documentos-clientes'
  *
  * Registra la devolución del excedente financiero a un cliente.
  * El excedente ocurre cuando la suma de fuentes > valor_total_pagar.
- * Sube el comprobante al bucket comprobantes-abonos y actualiza la negociación.
+ * Sube el comprobante al bucket documentos-clientes y actualiza la negociación.
  *
  * Body: multipart/form-data
  *   - negociacion_id: string
@@ -105,29 +106,56 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Verificar que la negociación existe
-    const { data: negRaw, error: negError } = await admin
+    const { data: neg, error: negError } = await admin
       .from('negociaciones')
-      .select('id, cliente_id, valor_total_pagar, valor_total')
+      .select(
+        `id, cliente_id, valor_total_pagar, excedente_devolucion_estado,
+         fuentes_pago(monto_aprobado, capital_para_cierre, estado),
+         viviendas!negociaciones_vivienda_id_fkey(numero, manzanas(nombre, proyectos(nombre)))`
+      )
       .eq('id', negociacion_id)
-      .single()
+      .maybeSingle()
 
-    if (negError || !negRaw) {
+    if (negError) {
+      logger.error('❌ Error leyendo negociación para devolución:', negError)
+      return NextResponse.json(
+        { error: 'No se pudo verificar la negociación. Intenta de nuevo.' },
+        { status: 500 }
+      )
+    }
+    if (!neg) {
       return NextResponse.json(
         { error: 'Negociación no encontrada' },
         { status: 404 }
       )
     }
 
-    // Cast para acceder a los campos nuevos (existirán en BD tras la migración)
-    const neg = negRaw as typeof negRaw & {
-      excedente_devolucion_estado?: string | null
-      cliente_id: string
-    }
-
     if (neg.excedente_devolucion_estado === 'procesada') {
       return NextResponse.json(
         { error: 'La devolución ya fue procesada anteriormente' },
+        { status: 409 }
+      )
+    }
+
+    // El excedente lo define la BD, no el formulario: lo que suman las fuentes
+    // activas por encima de lo que cuesta la vivienda
+    const excedente =
+      neg.fuentes_pago
+        .filter(f => f.estado === 'Activa')
+        .reduce((s, f) => s + (f.capital_para_cierre ?? f.monto_aprobado), 0) -
+      (neg.valor_total_pagar ?? 0)
+
+    if (!neg.valor_total_pagar || excedente < 1) {
+      return NextResponse.json(
+        { error: 'Esta negociación no tiene un excedente por devolver' },
+        { status: 409 }
+      )
+    }
+    if (Math.abs(monto - excedente) >= 1) {
+      return NextResponse.json(
+        {
+          error: `El excedente actual es ${formatCurrency(excedente)}. Recarga la página y vuelve a intentarlo.`,
+        },
         { status: 409 }
       )
     }
@@ -181,13 +209,15 @@ export async function POST(request: NextRequest) {
       estado: 'activo',
     }
 
-    const { error: docInsertError } = await admin
+    const { data: documento, error: docInsertError } = await admin
       .from('documentos_cliente')
       .insert(docData)
+      .select('id')
+      .single()
 
     if (docInsertError) {
       // El archivo subió pero no se registró — limpiar y fallar
-      void admin.storage.from(DOCS_BUCKET).remove([filePath])
+      await admin.storage.from(DOCS_BUCKET).remove([filePath])
       logger.error(
         '❌ Error registrando documento de devolución:',
         docInsertError
@@ -198,8 +228,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Actualizar negociación — cast necesario porque los campos nuevos aún no
-    // están en database.types.ts (se generan tras aplicar la migración).
     // No se toca saldo_pendiente: lo recalcula el trigger de BD según los
     // saldos de fuentes_pago. El subsidio puede seguir pendiente de desembolso.
     const updatePayload = {
@@ -214,14 +242,28 @@ export async function POST(request: NextRequest) {
       excedente_devolucion_procesado_en: new Date().toISOString(),
     }
 
-    const { error: updateError } = await admin
+    // La condición sobre el estado impide registrar dos veces la misma
+    // devolución aunque lleguen dos solicitudes a la vez
+    const { data: actualizadas, error: updateError } = await admin
       .from('negociaciones')
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .update(updatePayload as any)
+      .update(updatePayload)
       .eq('id', negociacion_id)
+      .or(
+        'excedente_devolucion_estado.is.null,excedente_devolucion_estado.neq.procesada'
+      )
+      .select('id')
 
-    if (updateError) {
-      void admin.storage.from(DOCS_BUCKET).remove([filePath])
+    if (updateError || !actualizadas?.length) {
+      await Promise.all([
+        admin.from('documentos_cliente').delete().eq('id', documento.id),
+        admin.storage.from(DOCS_BUCKET).remove([filePath]),
+      ])
+      if (!updateError) {
+        return NextResponse.json(
+          { error: 'La devolución ya fue procesada anteriormente' },
+          { status: 409 }
+        )
+      }
       logger.error(
         '❌ Error actualizando negociación con devolución:',
         updateError
@@ -232,72 +274,44 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Registrar en audit_log (fire-and-forget) para que aparezca en historial del cliente
-    void (async () => {
-      try {
-        // Obtener nombre del usuario para mostrar en historial
-        const { data: usuarioPerfil } = await admin
-          .from('usuarios')
-          .select('nombres, apellidos')
-          .eq('id', user.id)
-          .single()
+    // Evento legible para el historial del cliente. Si falla no se deshace la
+    // devolución: el cambio ya lo registran los triggers de la BD.
+    const { data: perfil } = await admin
+      .from('usuarios')
+      .select('nombres, apellidos')
+      .eq('id', user.id)
+      .maybeSingle()
+    const manzana = neg.viviendas?.manzanas
 
-        const procesadoPor = usuarioPerfil
-          ? `${usuarioPerfil.nombres ?? ''} ${usuarioPerfil.apellidos ?? ''}`.trim()
-          : (user.email ?? user.id)
-
-        // Obtener datos de vivienda y proyecto para el historial
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data: contexto } = (await (admin as any)
-          .from('negociaciones')
-          .select(
-            `id,
-             viviendas!inner(numero, manzanas!inner(identificador)),
-             proyectos!inner(nombre)`
-          )
-          .eq('id', negociacion_id)
-          .single()) as { data: Record<string, unknown> | null }
-
-        const vivienda = contexto?.viviendas as Record<string, unknown> | null
-        const manzanas = vivienda?.manzanas as Record<string, unknown> | null
-        const proyectos = contexto?.proyectos as Record<string, unknown> | null
-
-        const viviendaNumero = vivienda?.numero ? String(vivienda.numero) : null
-        const manzanaNombre = manzanas?.identificador
-          ? String(manzanas.identificador)
-          : null
-        const proyectoNombre = proyectos?.nombre
-          ? String(proyectos.nombre)
-          : null
-
-        await admin.from('audit_log').insert({
-          tabla: 'negociaciones',
-          accion: 'UPDATE',
-          registro_id: negociacion_id,
-          modulo: 'excedente_devolucion_procesada',
-          usuario_id: user.id,
-          usuario_email: user.email ?? '',
-          metadata: {
-            cliente_id: neg.cliente_id,
-            monto_devuelto: monto,
-            metodo_devolucion: metodo,
-            numero_comprobante: numero_comprobante,
-            fecha_devolucion: fecha,
-            notas_cierre: notas,
-            procesado_por: procesadoPor,
-            vivienda_numero: viviendaNumero,
-            manzana_nombre: manzanaNombre,
-            proyecto_nombre: proyectoNombre,
-            comprobante_path: filePath,
-          },
-        })
-      } catch (auditErr) {
-        logger.error(
-          '⚠️ Error registrando audit_log de devolución excedente:',
-          auditErr
-        )
-      }
-    })()
+    const { error: auditError } = await admin.from('audit_log').insert({
+      tabla: 'negociaciones',
+      accion: 'UPDATE',
+      registro_id: negociacion_id,
+      modulo: 'excedente_devolucion_procesada',
+      usuario_id: user.id,
+      usuario_email: user.email ?? '',
+      metadata: {
+        cliente_id: neg.cliente_id,
+        monto_devuelto: monto,
+        metodo_devolucion: metodo,
+        numero_comprobante,
+        fecha_devolucion: fecha,
+        notas_cierre: notas,
+        procesado_por: perfil
+          ? `${perfil.nombres} ${perfil.apellidos}`.trim()
+          : (user.email ?? user.id),
+        vivienda_numero: neg.viviendas?.numero ?? null,
+        manzana_nombre: manzana?.nombre ?? null,
+        proyecto_nombre: manzana?.proyectos?.nombre ?? null,
+        comprobante_path: filePath,
+      },
+    })
+    if (auditError) {
+      logger.error(
+        '⚠️ Error registrando audit_log de devolución excedente:',
+        auditError
+      )
+    }
 
     return NextResponse.json({ ok: true, comprobante_path: filePath })
   } catch (err) {

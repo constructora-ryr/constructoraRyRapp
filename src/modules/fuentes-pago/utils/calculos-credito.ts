@@ -156,3 +156,19 @@ export function fechaCuotaParaBD(fecha: Date): string {
   const d = String(fecha.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
 }
+
+/**
+ * Lo que falta por pagar de un crédito (capital + intereses, sin mora).
+ *
+ * El plan vigente cubre solo lo que se debía al reestructurar, mientras que
+ * `montoRecibido` es histórico: por eso se le suma lo pagado antes de ese plan.
+ */
+export function saldoCredito(
+  credito: { monto_total: number; abonado_previo?: number | null },
+  montoRecibido: number
+): number {
+  return Math.max(
+    0,
+    credito.monto_total + (credito.abonado_previo ?? 0) - montoRecibido
+  )
+}

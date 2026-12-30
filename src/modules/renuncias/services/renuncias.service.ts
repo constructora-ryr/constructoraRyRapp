@@ -5,6 +5,7 @@
 
 import { supabase } from '@/lib/supabase/client'
 import { logger } from '@/lib/utils/logger'
+import { esDesembolsoExterno } from '@/shared/constants/fuentes-pago.constants'
 
 import type {
   AbonoExpediente,
@@ -145,13 +146,6 @@ export async function validarPuedeRenunciar(
   }
 
   // 4. Obtener fuentes de pago para validar desembolsos
-  // Tipos bloqueantes: exactamente los mismos que valida la RPC en BD
-  const TIPOS_BLOQUEANTES = [
-    'Crédito Hipotecario',
-    'Subsidio Mi Casa Ya',
-    'Caja de Compensación',
-  ] as const
-
   const { data: fuentes = [] } = await supabase
     .from('fuentes_pago')
     .select('id, tipo, estado, monto_recibido')
@@ -164,12 +158,7 @@ export async function validarPuedeRenunciar(
         tipo: string | null
         estado: string
         monto_recibido: number | null
-      }) =>
-        f.tipo !== null &&
-        TIPOS_BLOQUEANTES.includes(
-          f.tipo as (typeof TIPOS_BLOQUEANTES)[number]
-        ) &&
-        (f.monto_recibido ?? 0) > 0
+      }) => esDesembolsoExterno(f.tipo) && (f.monto_recibido ?? 0) > 0
     )
     .map((f: { tipo: string | null }) => f.tipo ?? 'Desconocida')
 

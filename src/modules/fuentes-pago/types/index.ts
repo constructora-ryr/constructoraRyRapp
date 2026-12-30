@@ -55,13 +55,15 @@ export interface CreditoConstructora {
   monto_total: number
   tasa_mora_diaria: number // porcentaje diario: 0.001 = 0.1% diario
   version_actual: number
+  /** Recibido antes de la última reestructuración (no cubre el plan vigente) */
+  abonado_previo: number
   created_at: string
   updated_at: string
 }
 
 export type CrearCreditoDTO = Omit<
   CreditoConstructora,
-  'id' | 'version_actual' | 'created_at' | 'updated_at'
+  'id' | 'version_actual' | 'abonado_previo' | 'created_at' | 'updated_at'
 >
 
 export interface ParametrosCredito {

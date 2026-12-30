@@ -28,6 +28,7 @@ const NOMBRE_A_CODIGO: Record<string, FuenteCodigo> = {
   'Crédito Hipotecario': FUENTE_CODIGO.CREDITO_HIPOTECARIO,
   'Subsidio Mi Casa Ya': FUENTE_CODIGO.SUBSIDIO_MI_CASA_YA,
   'Subsidio Caja Compensación': FUENTE_CODIGO.SUBSIDIO_CAJA_COMPENSACION,
+  'Subsidio Caja de Compensación': FUENTE_CODIGO.SUBSIDIO_CAJA_COMPENSACION,
   'Crédito con la Constructora': FUENTE_CODIGO.CREDITO_CONSTRUCTORA,
 }
 
@@ -64,6 +65,16 @@ export const esSubsidioMiCasaYa = (nombreOCodigo?: string | null) =>
 /** ¿Es subsidio de Caja de Compensación? */
 export const esSubsidioCajaCompensacion = (nombreOCodigo?: string | null) =>
   resolverCodigo(nombreOCodigo) === FUENTE_CODIGO.SUBSIDIO_CAJA_COMPENSACION
+
+/**
+ * ¿El dinero lo gira un tercero (banco, gobierno o caja de compensación)?
+ * Una vez desembolsada, impide renunciar o trasladar la vivienda.
+ * La BD aplica la misma regla en `es_desembolso_externo`.
+ */
+export const esDesembolsoExterno = (nombreOCodigo?: string | null) =>
+  esCreditoHipotecario(nombreOCodigo) ||
+  esSubsidioMiCasaYa(nombreOCodigo) ||
+  esSubsidioCajaCompensacion(nombreOCodigo)
 
 /** ¿Requiere desembolso único? (todo lo que NO es cuota inicial) */
 export const esDesembolsoUnico = (nombreOCodigo?: string | null) => {

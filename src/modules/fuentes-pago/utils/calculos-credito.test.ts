@@ -5,6 +5,7 @@ import {
   calcularMoraSugerida,
   calcularTablaAmortizacion,
   fechaCuotaParaBD,
+  saldoCredito,
 } from './calculos-credito'
 
 // ========================================================
@@ -183,5 +184,23 @@ describe('fechaCuotaParaBD', () => {
   it('maneja correctamente diciembre (mes 11 → "12")', () => {
     const fecha = new Date(2025, 11, 31) // 31 diciembre 2025
     expect(fechaCuotaParaBD(fecha)).toBe('2025-12-31')
+  })
+})
+
+describe('saldoCredito', () => {
+  it('sin reestructurar: total menos lo recibido', () => {
+    expect(saldoCredito({ monto_total: 24_000_000 }, 6_000_000)).toBe(
+      18_000_000
+    )
+  })
+
+  it('no descuenta otra vez lo pagado antes de reestructurar', () => {
+    const credito = { monto_total: 20_000_000, abonado_previo: 6_000_000 }
+    expect(saldoCredito(credito, 6_000_000)).toBe(20_000_000)
+    expect(saldoCredito(credito, 9_000_000)).toBe(17_000_000)
+  })
+
+  it('nunca es negativo', () => {
+    expect(saldoCredito({ monto_total: 100 }, 150)).toBe(0)
   })
 })

@@ -570,6 +570,7 @@ export type Database = {
       }
       creditos_constructora: {
         Row: {
+          abonado_previo: number
           capital: number
           created_at: string
           fecha_inicio: string
@@ -585,6 +586,7 @@ export type Database = {
           version_actual: number
         }
         Insert: {
+          abonado_previo?: number
           capital: number
           created_at?: string
           fecha_inicio: string
@@ -600,6 +602,7 @@ export type Database = {
           version_actual?: number
         }
         Update: {
+          abonado_previo?: number
           capital?: number
           created_at?: string
           fecha_inicio?: string
@@ -3972,6 +3975,7 @@ export type Database = {
           total_fuentes: number
         }[]
       }
+      trasladar_vivienda: { Args: { p_payload: Json }; Returns: Json }
       validar_password_admin: {
         Args: { p_password: string; p_user_id: string }
         Returns: boolean

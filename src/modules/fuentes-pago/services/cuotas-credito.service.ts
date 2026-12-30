@@ -111,6 +111,8 @@ export interface PayloadReestructuracion {
   nuevo_valor_cuota: number
   nuevo_interes_total: number
   nueva_version: number
+  /** Lo recibido según la pantalla: si cambió, la BD rechaza la operación */
+  monto_recibido: number
   motivo: string
   notas: string | null
   cuotas: Array<{
@@ -126,7 +128,9 @@ export interface PayloadReestructuracion {
  * La función SQL ejecuta en una única transacción:
  *   - Elimina cuotas del plan anterior
  *   - Actualiza creditos_constructora con nuevos términos
- *   - Actualiza fuentes_pago.monto_aprobado (sin tocar capital_para_cierre)
+ *   - Guarda lo ya pagado en creditos_constructora.abonado_previo
+ *   - Actualiza fuentes_pago.monto_aprobado = ya pagado + plan nuevo
+ *     (sin tocar capital_para_cierre)
  *   - Inserta el nuevo calendario de cuotas
  *   - Registra audit_log con snapshot y motivo
  */

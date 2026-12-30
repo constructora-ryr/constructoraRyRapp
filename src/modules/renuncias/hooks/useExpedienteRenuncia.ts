@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { logger } from '@/lib/utils/logger'
+import { porcentajeDescuento } from '@/modules/clientes/utils/calculo-valor'
 
 import {
   obtenerAbonosNegociacion,
@@ -203,7 +204,10 @@ export function useExpedienteRenuncia(
     const descuento = negociacion?.descuento_aplicado
       ? {
           tipo: negociacion.tipo_descuento ?? 'N/A',
-          porcentaje: negociacion.porcentaje_descuento ?? 0,
+          porcentaje: porcentajeDescuento(
+            negociacion.descuento_aplicado,
+            valorNegociado
+          ),
           monto: negociacion.descuento_aplicado,
           motivo: negociacion.motivo_descuento ?? '',
         }
