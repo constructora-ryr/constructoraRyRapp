@@ -2,299 +2,278 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { getServerPermissions } from '@/lib/auth/server'
 import { adminComo } from '@/lib/supabase/admin'
-import type { Database } from '@/lib/supabase/database.types'
 import { createRouteClient } from '@/lib/supabase/server-route'
+import { formatDateForDB } from '@/lib/utils/date.utils'
 import { formatCurrency } from '@/lib/utils/format.utils'
 import { logger } from '@/lib/utils/logger'
+import {
+  calcularExcedenteFuentes,
+  ESTADOS_CON_DEVOLUCION,
+  METODOS_DEVOLUCION,
+} from '@/modules/abonos/utils/devolucion-excedente'
 
-type DocumentoClienteInsert =
-  Database['public']['Tables']['documentos_cliente']['Insert']
+const BUCKET = 'documentos-clientes'
+const MAX_BYTES = 10 * 1024 * 1024
+const EXTENSION: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
 
-const DOCS_BUCKET = 'documentos-clientes'
+const error = (mensaje: string, status: number) =>
+  NextResponse.json({ error: mensaje }, { status })
 
 /**
  * POST /api/negociaciones/procesar-devolucion-excedente
  *
- * Registra la devolución del excedente financiero a un cliente.
- * El excedente ocurre cuando la suma de fuentes > valor_total_pagar.
- * Sube el comprobante al bucket documentos-clientes y actualiza la negociación.
+ * Registra que ya se le devolvió dinero a un cliente que conserva su casa.
+ * Sin pago_excedente_id es el excedente de las fuentes (exige que ya se haya
+ * recibido todo); con él, un pago de más (solo administradores).
  *
  * Body: multipart/form-data
- *   - negociacion_id: string
- *   - monto: number
- *   - fecha: string (YYYY-MM-DD)
- *   - metodo: string
- *   - numero_comprobante?: string
- *   - notas?: string
- *   - comprobante: File
+ *   - negociacion_id, monto, fecha (YYYY-MM-DD), metodo, comprobante: File
+ *   - pago_excedente_id?, numero_comprobante?, notas?
  */
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createRouteClient()
-
     const {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser()
+    if (authError || !user) return error('No autenticado', 401)
 
-    if (authError || !user) {
-      return NextResponse.json({ error: 'No autenticado' }, { status: 401 })
+    const datos = await request.formData()
+    const texto = (campo: string) => {
+      const v = datos.get(campo)
+      return typeof v === 'string' ? v.trim() || null : null
     }
-    const admin = adminComo(user.id)
+    const negociacionId = texto('negociacion_id')
+    const pagoId = texto('pago_excedente_id')
+    const monto = Number(texto('monto'))
+    const fecha = texto('fecha')
+    const metodo = texto('metodo')
+    const numeroComprobante = texto('numero_comprobante')
+    const notas = texto('notas')
+    const archivo = datos.get('comprobante')
 
-    // Requiere permiso de editar negociaciones (o ser admin)
     const permisos = await getServerPermissions('negociaciones')
-    if (!permisos.canEdit && !permisos.isAdmin) {
-      return NextResponse.json(
-        { error: 'No tienes permisos para registrar devoluciones' },
-        { status: 403 }
-      )
+    if (pagoId ? !permisos.isAdmin : !permisos.canEdit) {
+      return error('No tienes permisos para registrar esta devolución', 403)
     }
 
-    const formData = await request.formData()
-    const negociacion_id = formData.get('negociacion_id') as string | null
-    const monto = Number(formData.get('monto'))
-    const fecha = formData.get('fecha') as string | null
-    const metodo = formData.get('metodo') as string | null
-    const numero_comprobante =
-      (formData.get('numero_comprobante') as string | null)?.trim() || null
-    const notas = (formData.get('notas') as string | null)?.trim() || null
-    const comprobanteFile = formData.get('comprobante') as File | null
-
-    // Validaciones
-    if (!negociacion_id || !monto || !fecha || !metodo || !comprobanteFile) {
-      return NextResponse.json(
-        {
-          error:
-            'Faltan campos obligatorios: negociacion_id, monto, fecha, metodo, comprobante',
-        },
-        { status: 400 }
-      )
+    // ── Validaciones del formulario ──────────────────────────────────────
+    if (!negociacionId || !(monto > 0) || !fecha || !metodo) {
+      return error('Faltan datos de la devolución', 400)
+    }
+    const hoy = new Date().toLocaleDateString('en-CA', {
+      timeZone: 'America/Bogota',
+    })
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > hoy) {
+      return error('La fecha de la devolución no es válida o es futura', 400)
+    }
+    if (!(METODOS_DEVOLUCION as readonly string[]).includes(metodo)) {
+      return error('El método de devolución no es válido', 400)
+    }
+    if (!(archivo instanceof File)) return error('Falta el comprobante', 400)
+    // La extensión sale del tipo permitido, no del nombre del archivo
+    const extension = EXTENSION[archivo.type]
+    if (!extension) {
+      return error('El comprobante debe ser PDF, JPG, PNG o WebP', 400)
+    }
+    if (archivo.size > MAX_BYTES) {
+      return error('El archivo no puede superar 10 MB', 400)
     }
 
-    if (monto <= 0) {
-      return NextResponse.json(
-        { error: 'El monto debe ser mayor a cero' },
-        { status: 400 }
-      )
-    }
-
-    // Validar tipo de archivo en servidor (no confiar en el nombre ni en el header del browser)
-    const MIMES_VALIDOS: Record<string, string> = {
-      'application/pdf': 'pdf',
-      'image/jpeg': 'jpg',
-      'image/png': 'png',
-      'image/webp': 'webp',
-    }
-    const extPermitida = MIMES_VALIDOS[comprobanteFile.type]
-    if (!extPermitida) {
-      return NextResponse.json(
-        {
-          error:
-            'Tipo de archivo no permitido. Solo se aceptan PDF, JPG, PNG o WebP.',
-        },
-        { status: 400 }
-      )
-    }
-
-    // Validar tamaño máximo: 10 MB
-    const MAX_BYTES = 10 * 1024 * 1024
-    if (comprobanteFile.size > MAX_BYTES) {
-      return NextResponse.json(
-        { error: 'El archivo no puede superar 10 MB.' },
-        { status: 400 }
-      )
-    }
-
+    // ── La negociación y lo que se debe devolver ─────────────────────────
+    const admin = adminComo(user.id)
     const { data: neg, error: negError } = await admin
       .from('negociaciones')
       .select(
-        `id, cliente_id, valor_total_pagar, excedente_devolucion_estado,
-         fuentes_pago(monto_aprobado, capital_para_cierre, estado),
+        `id, cliente_id, estado, valor_total_pagar, excedente_devolucion_estado,
+         fuentes_pago(monto_aprobado, monto_recibido, capital_para_cierre, estado),
          viviendas!negociaciones_vivienda_id_fkey(numero, manzanas(nombre, proyectos(nombre)))`
       )
-      .eq('id', negociacion_id)
+      .eq('id', negociacionId)
       .maybeSingle()
 
     if (negError) {
-      logger.error('❌ Error leyendo negociación para devolución:', negError)
-      return NextResponse.json(
-        { error: 'No se pudo verificar la negociación. Intenta de nuevo.' },
-        { status: 500 }
+      logger.error('Error leyendo la negociación para devolver:', negError)
+      return error(
+        'No se pudo verificar la negociación. Intenta de nuevo.',
+        500
       )
     }
-    if (!neg) {
-      return NextResponse.json(
-        { error: 'Negociación no encontrada' },
-        { status: 404 }
-      )
-    }
-
-    if (neg.excedente_devolucion_estado === 'procesada') {
-      return NextResponse.json(
-        { error: 'La devolución ya fue procesada anteriormente' },
-        { status: 409 }
+    if (!neg) return error('Negociación no encontrada', 404)
+    if (!ESTADOS_CON_DEVOLUCION.includes(neg.estado)) {
+      return error(
+        'La negociación está cerrada: ya no se puede registrar esta devolución.',
+        409
       )
     }
 
-    // El excedente lo define la BD, no el formulario: lo que suman las fuentes
-    // activas por encima de lo que cuesta la vivienda
-    const excedente =
-      neg.fuentes_pago
-        .filter(f => f.estado === 'Activa')
-        .reduce((s, f) => s + (f.capital_para_cierre ?? f.monto_aprobado), 0) -
-      (neg.valor_total_pagar ?? 0)
-
-    if (!neg.valor_total_pagar || excedente < 1) {
-      return NextResponse.json(
-        { error: 'Esta negociación no tiene un excedente por devolver' },
-        { status: 409 }
-      )
-    }
-    if (Math.abs(monto - excedente) >= 1) {
-      return NextResponse.json(
-        {
-          error: `El excedente actual es ${formatCurrency(excedente)}. Recarga la página y vuelve a intentarlo.`,
-        },
-        { status: 409 }
-      )
+    let pago: { estado: string; monto_excedente: number } | null = null
+    if (pagoId) {
+      const { data } = await admin
+        .from('pagos_excedentes')
+        .select('estado, monto_excedente')
+        .eq('id', pagoId)
+        .eq('negociacion_id', negociacionId)
+        .maybeSingle()
+      pago = data
+      if (!pago) return error('No se encontró el pago de más', 404)
     }
 
-    // Subir comprobante a documentos-clientes (única copia — aparece en pestaña
-    // Documentos y es vinculable desde el historial del cliente)
-    // La extensión se deriva del MIME validado (no del nombre del archivo)
-    const timestamp = Date.now()
-    const fileName = `${timestamp}.${extPermitida}`
-    const filePath = `${neg.cliente_id}/devoluciones/${negociacion_id}/${fileName}`
+    const yaRegistrada =
+      'Esta devolución ya se registró o cambió. Recarga la página para ver su estado.'
+    if (
+      pago
+        ? pago.estado !== 'pendiente'
+        : neg.excedente_devolucion_estado === 'procesada'
+    ) {
+      return error(yaRegistrada, 409)
+    }
 
-    const arrayBuffer = await comprobanteFile.arrayBuffer()
-    const buffer = Buffer.from(arrayBuffer)
+    // El monto lo define la BD, no el formulario
+    const cuenta = calcularExcedenteFuentes(
+      neg.fuentes_pago.filter(f => f.estado === 'Activa'),
+      neg.valor_total_pagar ?? 0
+    )
+    const esperado = pago ? Number(pago.monto_excedente) : cuenta.excedente
+    if (esperado < 1) {
+      return error('Esta negociación no tiene un excedente por devolver', 409)
+    }
+    if (!pago && cuenta.porRecibir >= 1) {
+      return error(
+        `Aún faltan ${formatCurrency(cuenta.porRecibir)} por recibir de las fuentes de pago. El excedente se devuelve cuando llegue todo el dinero.`,
+        409
+      )
+    }
+    if (Math.abs(monto - esperado) >= 1) {
+      return error(
+        `El monto por devolver ahora es ${formatCurrency(esperado)}. Recarga la página y vuelve a intentarlo.`,
+        409
+      )
+    }
 
+    // ── Comprobante: queda en la pestaña Documentos del cliente ──────────
+    const nombreArchivo = `${Date.now()}.${extension}`
+    const ruta = `${neg.cliente_id}/devoluciones/${negociacionId}/${nombreArchivo}`
     const { error: uploadError } = await admin.storage
-      .from(DOCS_BUCKET)
-      .upload(filePath, buffer, {
-        contentType: comprobanteFile.type,
+      .from(BUCKET)
+      .upload(ruta, Buffer.from(await archivo.arrayBuffer()), {
+        contentType: archivo.type,
         upsert: false,
       })
-
     if (uploadError) {
-      logger.error(
-        '❌ Error subiendo comprobante devolución excedente:',
-        uploadError
-      )
-      return NextResponse.json(
-        { error: `Error al subir comprobante: ${uploadError.message}` },
-        { status: 500 }
-      )
+      logger.error('Error subiendo el comprobante de devolución:', uploadError)
+      return error('No se pudo subir el comprobante. Intenta de nuevo.', 500)
     }
 
-    // Crear registro en documentos_cliente para que aparezca en la pestaña Documentos
-    const docData: DocumentoClienteInsert = {
-      cliente_id: neg.cliente_id,
-      titulo: 'Comprobante Devolución Excedente',
-      descripcion: notas || null,
-      nombre_archivo: fileName,
-      nombre_original: comprobanteFile.name,
-      tamano_bytes: comprobanteFile.size,
-      tipo_mime: comprobanteFile.type,
-      url_storage: filePath,
-      subido_por: user.id,
-      fecha_documento: fecha,
-      es_importante: false,
-      es_documento_identidad: false,
-      tipo_documento: 'comprobante_devolucion_excedente',
-      metadata: { negociacion_id, monto_devolucion: monto },
-      version: 1,
-      es_version_actual: true,
-      estado: 'activo',
-    }
-
-    const { data: documento, error: docInsertError } = await admin
+    const { data: documento, error: docError } = await admin
       .from('documentos_cliente')
-      .insert(docData)
+      .insert({
+        cliente_id: neg.cliente_id,
+        titulo: pago
+          ? 'Comprobante Devolución Pago de Más'
+          : 'Comprobante Devolución Excedente',
+        descripcion: notas,
+        nombre_archivo: nombreArchivo,
+        nombre_original: archivo.name,
+        tamano_bytes: archivo.size,
+        tipo_mime: archivo.type,
+        url_storage: ruta,
+        subido_por: user.id,
+        fecha_documento: fecha,
+        es_importante: false,
+        es_documento_identidad: false,
+        tipo_documento: 'comprobante_devolucion_excedente',
+        metadata: {
+          negociacion_id: negociacionId,
+          pago_excedente_id: pagoId,
+          monto_devolucion: esperado,
+        },
+        version: 1,
+        es_version_actual: true,
+        estado: 'activo',
+      })
       .select('id')
       .single()
-
-    if (docInsertError) {
-      // El archivo subió pero no se registró — limpiar y fallar
-      await admin.storage.from(DOCS_BUCKET).remove([filePath])
-      logger.error(
-        '❌ Error registrando documento de devolución:',
-        docInsertError
-      )
-      return NextResponse.json(
-        { error: 'Error al registrar el documento de devolución' },
-        { status: 500 }
-      )
+    if (docError) {
+      await admin.storage.from(BUCKET).remove([ruta])
+      logger.error('Error registrando el documento de devolución:', docError)
+      return error('No se pudo guardar el comprobante. Intenta de nuevo.', 500)
     }
 
-    // No se toca saldo_pendiente: lo recalcula el trigger de BD según los
-    // saldos de fuentes_pago. El subsidio puede seguir pendiente de desembolso.
-    const updatePayload = {
-      excedente_devolucion_estado: 'procesada',
-      excedente_devolucion_monto: monto,
-      excedente_devolucion_fecha: fecha,
-      excedente_devolucion_metodo: metodo,
-      excedente_devolucion_numero_comprobante: numero_comprobante,
-      excedente_devolucion_comprobante_url: filePath,
-      excedente_devolucion_notas: notas,
-      excedente_devolucion_procesado_por: user.email ?? user.id,
-      excedente_devolucion_procesado_en: new Date().toISOString(),
-    }
-
-    // La condición sobre el estado impide registrar dos veces la misma
-    // devolución aunque lleguen dos solicitudes a la vez
-    const { data: actualizadas, error: updateError } = await admin
-      .from('negociaciones')
-      .update(updatePayload)
-      .eq('id', negociacion_id)
-      .or(
-        'excedente_devolucion_estado.is.null,excedente_devolucion_estado.neq.procesada'
-      )
-      .select('id')
+    // ── Registro. La condición sobre el estado impide registrar dos veces la
+    //    misma devolución aunque lleguen dos solicitudes a la vez ──────────
+    const { data: actualizadas, error: updateError } = pagoId
+      ? await admin
+          .from('pagos_excedentes')
+          .update({
+            estado: 'procesado',
+            fecha_procesado: `${formatDateForDB(fecha)}Z`,
+            metodo_devolucion: metodo,
+            numero_comprobante: numeroComprobante,
+            comprobante_url: ruta,
+            notas,
+            procesado_por: user.id,
+          })
+          .eq('id', pagoId)
+          .eq('estado', 'pendiente')
+          .eq('monto_excedente', esperado)
+          .select('id')
+      : await admin
+          .from('negociaciones')
+          .update({
+            excedente_devolucion_estado: 'procesada',
+            excedente_devolucion_monto: esperado,
+            excedente_devolucion_fecha: fecha,
+            excedente_devolucion_metodo: metodo,
+            excedente_devolucion_numero_comprobante: numeroComprobante,
+            excedente_devolucion_comprobante_url: ruta,
+            excedente_devolucion_notas: notas,
+            excedente_devolucion_procesado_por: user.email ?? user.id,
+            excedente_devolucion_procesado_en: new Date().toISOString(),
+          })
+          .eq('id', negociacionId)
+          .or(
+            'excedente_devolucion_estado.is.null,excedente_devolucion_estado.neq.procesada'
+          )
+          .select('id')
 
     if (updateError || !actualizadas?.length) {
       await Promise.all([
         admin.from('documentos_cliente').delete().eq('id', documento.id),
-        admin.storage.from(DOCS_BUCKET).remove([filePath]),
+        admin.storage.from(BUCKET).remove([ruta]),
       ])
-      if (!updateError) {
-        return NextResponse.json(
-          { error: 'La devolución ya fue procesada anteriormente' },
-          { status: 409 }
-        )
-      }
-      logger.error(
-        '❌ Error actualizando negociación con devolución:',
-        updateError
-      )
-      return NextResponse.json(
-        { error: 'Error al registrar la devolución' },
-        { status: 500 }
-      )
+      if (!updateError) return error(yaRegistrada, 409)
+      logger.error('Error registrando la devolución:', updateError)
+      return error('No se pudo registrar la devolución', 500)
     }
 
-    // Evento legible para el historial del cliente. Si falla no se deshace la
-    // devolución: el cambio ya lo registran los triggers de la BD.
+    // ── Historial del cliente. Si falla no se deshace la devolución ──────
     const { data: perfil } = await admin
       .from('usuarios')
       .select('nombres, apellidos')
       .eq('id', user.id)
       .maybeSingle()
     const manzana = neg.viviendas?.manzanas
-
     const { error: auditError } = await admin.from('audit_log').insert({
       tabla: 'negociaciones',
       accion: 'UPDATE',
-      registro_id: negociacion_id,
+      registro_id: negociacionId,
       modulo: 'excedente_devolucion_procesada',
       usuario_id: user.id,
       usuario_email: user.email ?? '',
       metadata: {
         cliente_id: neg.cliente_id,
-        monto_devuelto: monto,
+        origen: pago ? 'pago_de_mas' : 'fuentes',
+        pago_excedente_id: pagoId,
+        monto_devuelto: esperado,
         metodo_devolucion: metodo,
-        numero_comprobante,
+        numero_comprobante: numeroComprobante,
         fecha_devolucion: fecha,
         notas_cierre: notas,
         procesado_por: perfil
@@ -303,22 +282,16 @@ export async function POST(request: NextRequest) {
         vivienda_numero: neg.viviendas?.numero ?? null,
         manzana_nombre: manzana?.nombre ?? null,
         proyecto_nombre: manzana?.proyectos?.nombre ?? null,
-        comprobante_path: filePath,
+        comprobante_path: ruta,
       },
     })
     if (auditError) {
-      logger.error(
-        '⚠️ Error registrando audit_log de devolución excedente:',
-        auditError
-      )
+      logger.error('Error guardando la devolución en el historial:', auditError)
     }
 
-    return NextResponse.json({ ok: true, comprobante_path: filePath })
+    return NextResponse.json({ ok: true, comprobante_path: ruta })
   } catch (err) {
-    logger.error('❌ Error inesperado en procesar-devolucion-excedente:', err)
-    return NextResponse.json(
-      { error: 'Error interno del servidor' },
-      { status: 500 }
-    )
+    logger.error('Error inesperado registrando la devolución:', err)
+    return error('Error interno del servidor', 500)
   }
 }

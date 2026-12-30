@@ -11,7 +11,10 @@ import {
 
 import { useRouter } from 'next/navigation'
 
-import { formatDateForInput } from '@/lib/utils/date.utils'
+import {
+  formatDateForDisplay,
+  formatDateForInput,
+} from '@/lib/utils/date.utils'
 import { getShortId } from '@/lib/utils/slug.utils'
 import { AbonoDetalleModal } from '@/modules/abonos/components/abono-detalle-modal/AbonoDetalleModal'
 import type { AbonoParaDetalle } from '@/modules/abonos/components/abono-detalle-modal/useAbonoDetalle'
@@ -244,7 +247,7 @@ export default function AbonosDetalleClient({
             Las fuentes de pago superaban el total y la diferencia ya se le
             devolvió al cliente
             {negociacion.excedente_devolucion_fecha
-              ? ` el ${negociacion.excedente_devolucion_fecha}`
+              ? ` el ${formatDateForDisplay(negociacion.excedente_devolucion_fecha)}`
               : ''}
             .
           </AvisoAbonos>
@@ -254,8 +257,10 @@ export default function AbonosDetalleClient({
             icon={ArrowDownToLine}
             titulo={`Excedente por devolver · ${formatCurrency(excedente)}`}
           >
-            Las fuentes de pago superan el total a pagar. Registra la devolución
-            al cliente desde la pestaña Negociación.
+            Las fuentes de pago superan el total a pagar.{' '}
+            {metricas.saldoPendiente >= 1
+              ? 'Se le devuelve al cliente cuando se reciba todo el dinero.'
+              : 'Registra la devolución desde la pestaña Negociación del cliente.'}
           </AvisoAbonos>
         )
       ) : null}

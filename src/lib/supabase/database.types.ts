@@ -2150,11 +2150,13 @@ export type Database = {
           fecha_procesado: string | null
           fuente_tipo: string | null
           id: string
+          metodo_devolucion: string | null
           monto_esperado: number
           monto_excedente: number
           monto_pagado: number
           negociacion_id: string
           notas: string | null
+          numero_comprobante: string | null
           procesado_por: string | null
         }
         Insert: {
@@ -2166,11 +2168,13 @@ export type Database = {
           fecha_procesado?: string | null
           fuente_tipo?: string | null
           id?: string
+          metodo_devolucion?: string | null
           monto_esperado: number
           monto_excedente: number
           monto_pagado: number
           negociacion_id: string
           notas?: string | null
+          numero_comprobante?: string | null
           procesado_por?: string | null
         }
         Update: {
@@ -2182,11 +2186,13 @@ export type Database = {
           fecha_procesado?: string | null
           fuente_tipo?: string | null
           id?: string
+          metodo_devolucion?: string | null
           monto_esperado?: number
           monto_excedente?: number
           monto_pagado?: number
           negociacion_id?: string
           notas?: string | null
+          numero_comprobante?: string | null
           procesado_por?: string | null
         }
         Relationships: [

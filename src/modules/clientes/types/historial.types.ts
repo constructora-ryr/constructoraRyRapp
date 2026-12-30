@@ -84,6 +84,7 @@ export type TipoEventoHistorial =
   | 'renuncia_devolucion_procesada'
   // Devolución de excedente (fuentes > valor_total_pagar, cliente conserva vivienda)
   | 'excedente_devolucion_procesada'
+  | 'excedente_devolucion_anulada'
   // Interés
   | 'interes_registrado'
   // Notas manuales

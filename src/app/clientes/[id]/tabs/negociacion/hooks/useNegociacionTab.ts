@@ -105,6 +105,10 @@ export function useNegociacionTab({ cliente }: UseNegociacionTabProps) {
   const puedeDescuento = isAdmin || puede('negociaciones', 'descuento')
   const puedeEscritura = isAdmin || puede('negociaciones', 'escritura')
   const puedeAjustar = isAdmin || puede('negociaciones', 'ajustar')
+  // Lo mismo que exige el servidor, para no mostrar un botón que va a fallar
+  const puedeDevolver =
+    isAdmin ||
+    (puedeAjustar && (puede('negociaciones', 'editar') || puedeTrasladar))
 
   // ─── Negociación activa ──────────────────────────────────────────────────
   const {
@@ -348,6 +352,7 @@ export function useNegociacionTab({ cliente }: UseNegociacionTabProps) {
     puedeDescuento,
     puedeEscritura,
     puedeAjustar,
+    puedeDevolver,
 
     // Documentos pendientes (delegado a sub-hook)
     ...docsPendientes,

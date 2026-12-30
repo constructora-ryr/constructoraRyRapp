@@ -2,11 +2,13 @@
  * Devoluciones de dinero al cliente:
  * - renuncia_devolucion_procesada: cierre de una renuncia (con vivienda y
  *   enlace al expediente).
- * - excedente_devolucion_procesada: devolución de un pago de más.
+ * - excedente_devolucion_procesada: devolución del excedente de las fuentes
+ *   o de un pago de más; excedente_devolucion_anulada la deshace.
  */
 
 import {
   ArrowDownToLine,
+  Ban,
   Building2,
   Calendar,
   CheckCircle2,
@@ -30,6 +32,7 @@ import {
   TextoLibre,
   textoVivienda,
 } from './piezas'
+import { VistaDocumentoCliente } from './piezas-archivo'
 
 const texto = (v: unknown) => String(v ?? '').trim() || null
 
@@ -40,6 +43,9 @@ export function DevolucionRenderer({
 }) {
   const meta = (evento.metadata ?? {}) as Record<string, unknown>
   const esRenuncia = evento.tipo === 'renuncia_devolucion_procesada'
+  const anulada = evento.tipo === 'excedente_devolucion_anulada'
+  const deMas = meta.origen === 'pago_de_mas'
+  const comprobante = esRenuncia ? null : texto(meta.comprobante_path)
   const monto = Number(meta.monto_devuelto ?? 0)
   const vivienda = textoVivienda(meta.manzana_nombre, meta.vivienda_numero)
   const proyecto = texto(meta.proyecto_nombre)
@@ -47,20 +53,32 @@ export function DevolucionRenderer({
   return (
     <div className='space-y-4'>
       <Aviso
-        icon={CheckCircle2}
-        tono={esRenuncia ? 'exito' : 'aviso'}
-        etiqueta={esRenuncia ? 'Renuncia cerrada' : 'Excedente devuelto'}
+        icon={anulada ? Ban : CheckCircle2}
+        tono={anulada ? 'peligro' : esRenuncia ? 'exito' : 'aviso'}
+        etiqueta={
+          anulada
+            ? 'Devolución anulada'
+            : esRenuncia
+              ? 'Renuncia cerrada'
+              : deMas
+                ? 'Pago de más devuelto'
+                : 'Excedente devuelto'
+        }
         texto={
-          esRenuncia
-            ? 'Devolución procesada'
-            : 'Devolución registrada al cliente'
+          anulada
+            ? 'El dinero volvió a quedar por devolver'
+            : esRenuncia
+              ? 'Devolución procesada'
+              : 'Devolución registrada al cliente'
         }
       />
 
       {monto > 0 ? (
         <Banner
           tono={esRenuncia ? 'exito' : 'aviso'}
-          etiqueta='Monto devuelto'
+          etiqueta={
+            anulada ? 'Monto que se había registrado' : 'Monto devuelto'
+          }
           valor={formatearMoneda(monto)}
         />
       ) : null}
@@ -72,7 +90,33 @@ export function DevolucionRenderer({
         </Datos>
       ) : null}
 
-      <Datos titulo='Detalle de la devolución'>
+      {anulada ? (
+        <>
+          <Datos titulo='Anulación'>
+            <Dato
+              icon={Ban}
+              label='Motivo'
+              valor={texto(meta.motivo_categoria)}
+            />
+            <Dato
+              icon={UserCheck}
+              label='Anulada por'
+              valor={texto(meta.anulado_por)}
+            />
+          </Datos>
+          <TextoLibre
+            icon={ClipboardList}
+            titulo='Detalle de la anulación'
+            texto={texto(meta.motivo_detalle)}
+          />
+        </>
+      ) : null}
+
+      <Datos
+        titulo={
+          anulada ? 'Lo que se había registrado' : 'Detalle de la devolución'
+        }
+      >
         <Dato
           icon={ArrowDownToLine}
           label='Método'
@@ -105,6 +149,10 @@ export function DevolucionRenderer({
         titulo={esRenuncia ? 'Notas de cierre' : 'Observaciones'}
         texto={texto(meta.notas_cierre)}
       />
+
+      {comprobante ? (
+        <VistaDocumentoCliente titulo='Comprobante' ruta={comprobante} />
+      ) : null}
 
       {esRenuncia ? (
         <EnlaceExpediente

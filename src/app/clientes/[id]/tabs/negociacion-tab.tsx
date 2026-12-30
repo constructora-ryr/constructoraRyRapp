@@ -15,10 +15,21 @@ import { toast } from 'sonner'
 
 import { useRouter } from 'next/navigation'
 
-import { formatDateForDB } from '@/lib/utils/date.utils'
-import { ProcesarDevolucionExcedenteModal } from '@/modules/abonos/components/devolucion-excedente/ProcesarDevolucionExcedenteModal'
-import { PagosExcedentesBanner } from '@/modules/abonos/components/pago-excedente/PagosExcedentesBanner'
-import { usePagosExcedentes } from '@/modules/abonos/hooks/usePagosExcedentes'
+import { formatDateForDB, formatDateForInput } from '@/lib/utils/date.utils'
+import { formatNombreCompleto } from '@/lib/utils/string.utils'
+import {
+  AnularDevolucionModal,
+  type DevolucionPorAnular,
+} from '@/modules/abonos/components/devolucion-excedente/AnularDevolucionModal'
+import { RegistrarDevolucionModal } from '@/modules/abonos/components/devolucion-excedente/RegistrarDevolucionModal'
+import {
+  type PagoExcedente,
+  usePagosExcedentes,
+} from '@/modules/abonos/hooks/usePagosExcedentes'
+import {
+  calcularExcedenteFuentes,
+  ESTADOS_CON_DEVOLUCION,
+} from '@/modules/abonos/utils/devolucion-excedente'
 import { clientesKeys } from '@/modules/clientes/hooks/useClientesQuery'
 import type { FuentePago } from '@/modules/clientes/services/fuentes-pago.service'
 import { negociacionesService } from '@/modules/clientes/services/negociaciones.service'
@@ -37,6 +48,7 @@ import { NegociacionEsqueleto } from '../components/TabsEsqueletos'
 import {
   AbonosRecibidosCard,
   AjusteCierreFinancieroModal,
+  AvisosPagoDeMas,
   DescuadreFinancieroAlert,
   DescuentoModal,
   EditarActaModal,
@@ -90,6 +102,10 @@ export function NegociacionTab({
     useState<FuenteEditando | null>(null)
   const [historialNegOpen, setHistorialNegOpen] = useState(false)
   const [modalDevolucionOpen, setModalDevolucionOpen] = useState(false)
+  const [pagoPorDevolver, setPagoPorDevolver] = useState<PagoExcedente | null>(
+    null
+  )
+  const [porAnular, setPorAnular] = useState<DevolucionPorAnular | null>(null)
   const [modalRenunciaOpen, setModalRenunciaOpen] = useState(false)
   const [modalEscriturarOpen, setModalEscriturarOpen] = useState(false)
 
@@ -118,6 +134,8 @@ export function NegociacionTab({
     puedeDescuento,
     puedeEscritura,
     puedeAjustar,
+    puedeDevolver,
+    totalFuentes,
     modalAjusteOpen,
     openAjuste,
     closeAjuste,
@@ -172,6 +190,20 @@ export function NegociacionTab({
     totalAbonado: abonadoCapital,
     totalRecibido,
   })
+  const { porRecibir } = calcularExcedenteFuentes(fuentesPago, valorVivienda)
+  const conDevolucion = ESTADOS_CON_DEVOLUCION.includes(negociacion.estado)
+  const datosDevolucion = {
+    negociacionId: negociacion.id,
+    nombreCliente: formatNombreCompleto(
+      `${cliente.nombres} ${cliente.apellidos}`
+    ),
+    casa: vivienda
+      ? `Casa ${vivienda.manzanas?.nombre ?? ''}${vivienda.numero}`
+      : undefined,
+    fechaMinima: negociacion.fecha_negociacion
+      ? formatDateForInput(negociacion.fecha_negociacion)
+      : undefined,
+  }
   const devuelto = negociacion.excedente_devolucion_estado === 'procesada'
 
   const actualizar = async (
@@ -236,23 +268,43 @@ export function NegociacionTab({
           onCorregir={openAjuste}
         />
       ) : null}
-      {estaBalanceado ? (
+      {estaBalanceado || devuelto ? (
         <ExcedenteDevolucionBanners
           diferencia={diferencia}
           estado={negociacion.excedente_devolucion_estado}
           monto={negociacion.excedente_devolucion_monto}
           fecha={negociacion.excedente_devolucion_fecha}
           comprobanteUrl={negociacion.excedente_devolucion_comprobante_url}
-          puedeAjustar={puedeAjustar}
+          porRecibir={porRecibir}
+          puedeRegistrar={puedeDevolver && conDevolucion}
+          onAnular={
+            isAdmin && conDevolucion
+              ? () =>
+                  setPorAnular({
+                    negociacionId: negociacion.id,
+                    monto: negociacion.excedente_devolucion_monto ?? 0,
+                    fecha: negociacion.excedente_devolucion_fecha,
+                    metodo: negociacion.excedente_devolucion_metodo,
+                  })
+              : undefined
+          }
           onRegistrar={() => setModalDevolucionOpen(true)}
         />
       ) : null}
-      {isAdmin && pagosExcedentes.length > 0 ? (
-        <PagosExcedentesBanner
-          pagos={pagosExcedentes}
-          negociacionId={negociacion.id}
-        />
-      ) : null}
+      <AvisosPagoDeMas
+        pagos={pagosExcedentes}
+        puedeRegistrar={isAdmin && conDevolucion}
+        onRegistrar={setPagoPorDevolver}
+        onAnular={p =>
+          setPorAnular({
+            negociacionId: negociacion.id,
+            pagoExcedenteId: p.id,
+            monto: p.monto_excedente,
+            fecha: p.fecha_procesado,
+            metodo: p.metodo_devolucion,
+          })
+        }
+      />
     </>
   )
 
@@ -526,15 +578,31 @@ export function NegociacionTab({
       ) : null}
 
       {modalDevolucionOpen && diferencia < 0 ? (
-        <ProcesarDevolucionExcedenteModal
-          negociacionId={negociacion.id}
-          montoExcedente={Math.abs(diferencia)}
-          nombreCliente={`${cliente.nombres} ${cliente.apellidos}`}
-          onClose={() => setModalDevolucionOpen(false)}
-          onExitosa={() => {
-            setModalDevolucionOpen(false)
-            void refetchNegociaciones()
+        <RegistrarDevolucionModal
+          {...datosDevolucion}
+          cuenta={{
+            entra: { label: 'Suman las fuentes de pago', valor: totalFuentes },
+            debia: { label: 'Cuesta la vivienda', valor: valorVivienda },
           }}
+          onClose={() => setModalDevolucionOpen(false)}
+        />
+      ) : null}
+      {pagoPorDevolver ? (
+        <RegistrarDevolucionModal
+          {...datosDevolucion}
+          pagoExcedenteId={pagoPorDevolver.id}
+          cuenta={{
+            entra: { label: 'Pagó', valor: pagoPorDevolver.monto_pagado },
+            debia: { label: 'Debía', valor: pagoPorDevolver.monto_esperado },
+          }}
+          onClose={() => setPagoPorDevolver(null)}
+        />
+      ) : null}
+      {porAnular ? (
+        <AnularDevolucionModal
+          devolucion={porAnular}
+          nombreCliente={datosDevolucion.nombreCliente}
+          onClose={() => setPorAnular(null)}
         />
       ) : null}
     </div>

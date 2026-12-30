@@ -418,11 +418,29 @@ export function generarTextos(
         : null
       const partes = [montoExcStr, metodoExc].filter(Boolean)
       return {
-        titulo: 'Devolución de excedente',
+        titulo:
+          metadata?.origen === 'pago_de_mas'
+            ? 'Devolución de un pago de más'
+            : 'Devolución de excedente',
         descripcion:
           partes.length > 0
             ? partes.join(' · ')
             : 'Excedente de pago devuelto al cliente',
+      }
+    }
+
+    case 'excedente_devolucion_anulada': {
+      const monto = Number(metadata?.monto_devuelto ?? 0)
+      return {
+        titulo: 'Devolución anulada',
+        descripcion: [
+          monto > 0
+            ? `$${monto.toLocaleString('es-CO')} vuelven a quedar por devolver`
+            : null,
+          metadata?.motivo_categoria ? String(metadata.motivo_categoria) : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
       }
     }
 

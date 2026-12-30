@@ -49,6 +49,7 @@ const ICONOS: Record<TipoEventoHistorial, LucideIcon> = {
   renuncia_rechazada: FileX,
   renuncia_devolucion_procesada: CheckCircle2,
   excedente_devolucion_procesada: ArrowDownToLine,
+  excedente_devolucion_anulada: XCircle,
   interes_registrado: Heart,
   nota_manual: Edit3,
   interes_actualizado: Edit3,
@@ -78,6 +79,7 @@ const COLORES: Record<TipoEventoHistorial, ColorEvento> = {
   // Rojo: destrucción / negativo
   cliente_eliminado: 'red',
   abono_anulado: 'red',
+  excedente_devolucion_anulada: 'red',
   renuncia_rechazada: 'red',
   documento_eliminado: 'red',
   interes_descartado: 'red',

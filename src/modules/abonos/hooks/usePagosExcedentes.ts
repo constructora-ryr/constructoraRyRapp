@@ -1,7 +1,6 @@
 'use client'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { useQuery } from '@tanstack/react-query'
 
 import { supabase } from '@/lib/supabase/client'
 
@@ -16,11 +15,14 @@ export interface PagoExcedente {
   /** 'anulado': el pago que lo originó se anuló o cambió de monto */
   estado: 'pendiente' | 'procesado' | 'anulado'
   fecha_procesado: string | null
+  metodo_devolucion?: string | null
+  numero_comprobante?: string | null
   comprobante_url: string | null
   notas: string | null
   created_at: string
 }
 
+/** Pagos por encima del saldo; la BD solo se los muestra a administradores */
 export function usePagosExcedentes(negociacionId: string | undefined) {
   return useQuery({
     queryKey: ['pagos-excedentes', negociacionId],
@@ -37,38 +39,5 @@ export function usePagosExcedentes(negociacionId: string | undefined) {
       return (data ?? []) as PagoExcedente[]
     },
     staleTime: 30_000,
-  })
-}
-
-export function useProcesarPagoExcedente(negociacionId: string) {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: async (payload: {
-      id: string
-      fecha_procesado?: string
-      comprobante_url?: string | null
-      notas?: string | null
-    }) => {
-      const res = await fetch('/api/abonos/procesar-pago-excedente', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!res.ok) {
-        const json = await res.json()
-        throw new Error(json.error ?? 'Error al procesar la devolución')
-      }
-      return res.json()
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['pagos-excedentes', negociacionId],
-      })
-      toast.success('Devolución registrada correctamente')
-    },
-    onError: (err: Error) => {
-      toast.error(err.message)
-    },
   })
 }

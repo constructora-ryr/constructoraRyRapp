@@ -39,6 +39,13 @@ export function detectarTipoEvento(
       return 'negociacion_creada'
     }
     if (accion === 'UPDATE') {
+      // Devolución de dinero sin renuncia: la distingue el módulo
+      if (
+        evento.modulo === 'excedente_devolucion_procesada' ||
+        evento.modulo === 'excedente_devolucion_anulada'
+      ) {
+        return evento.modulo
+      }
       if (cambios_especificos?.estado?.despues === 'Completada') {
         return 'negociacion_completada'
       }
@@ -70,12 +77,6 @@ export function detectarTipoEvento(
       if (estadoNuevo === 'Aprobada') return 'renuncia_aprobada'
       if (estadoNuevo === 'Rechazada') return 'renuncia_rechazada'
     }
-  }
-
-  // ========== DEVOLUCIÓN EXCEDENTE ==========
-  if (tabla === 'negociaciones' && accion === 'UPDATE') {
-    if (evento.modulo === 'excedente_devolucion_procesada')
-      return 'excedente_devolucion_procesada'
   }
 
   // ========== INTERÉS ==========

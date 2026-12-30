@@ -44,6 +44,8 @@ interface AvisoNegociacionProps {
     onClick?: () => void
     href?: string
   }
+  /** Acción de menos peso, al lado de la principal */
+  secundaria?: { label: string; icon?: LucideIcon; onClick: () => void }
 }
 
 export function AvisoNegociacion({
@@ -52,9 +54,11 @@ export function AvisoNegociacion({
   titulo,
   texto,
   accion,
+  secundaria,
 }: AvisoNegociacionProps) {
   const t = TONOS[tono]
   const AccionIcono = accion?.icon
+  const SecundariaIcono = secundaria?.icon
   const claseBoton = cn(
     'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2',
     t.boton
@@ -82,6 +86,16 @@ export function AvisoNegociacion({
           ) : null}
         </div>
       </div>
+      {secundaria ? (
+        <button
+          type='button'
+          onClick={secundaria.onClick}
+          className='inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:text-slate-200 dark:hover:bg-white/10 max-sm:order-last'
+        >
+          {SecundariaIcono ? <SecundariaIcono className='h-4 w-4' /> : null}
+          {secundaria.label}
+        </button>
+      ) : null}
       {accion ? (
         accion.href ? (
           <a

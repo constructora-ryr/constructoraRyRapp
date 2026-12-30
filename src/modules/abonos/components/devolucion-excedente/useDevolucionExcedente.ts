@@ -1,37 +1,35 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useState } from 'react'
 
-import { getTodayDateString } from '@/lib/utils/date.utils'
+import { useQueryClient } from '@tanstack/react-query'
 
-export type MetodoDevolucionExcedente =
-  | 'Transferencia bancaria'
-  | 'Efectivo'
-  | 'Cheque'
-  | 'Otro'
+import { formatDateCompact, getTodayDateString } from '@/lib/utils/date.utils'
 
-export const METODOS_DEVOLUCION: MetodoDevolucionExcedente[] = [
-  'Transferencia bancaria',
-  'Efectivo',
-  'Cheque',
-  'Otro',
-]
+import type { MetodoDevolucion } from '../../utils/devolucion-excedente'
+
+import { refrescarDevolucion } from './refrescar-devolucion'
+
+type Campo = 'fecha' | 'comprobante' | 'envio'
 
 interface UseDevolucionExcedenteProps {
   negociacionId: string
-  montoExcedente: number
-  onExitosa?: () => void
+  /** Solo si es la devolución de un pago de más */
+  pagoExcedenteId?: string
+  monto: number
+  /** Fecha de la promesa: no se devuelve antes de negociar */
+  fechaMinima?: string
 }
 
 export function useDevolucionExcedente({
   negociacionId,
-  montoExcedente,
-  onExitosa,
+  pagoExcedenteId,
+  monto,
+  fechaMinima,
 }: UseDevolucionExcedenteProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const [fecha, setFecha] = useState(getTodayDateString())
-  const [metodo, setMetodo] = useState<MetodoDevolucionExcedente>(
+  const queryClient = useQueryClient()
+  const [fecha, setFecha] = useState(getTodayDateString)
+  const [metodo, setMetodo] = useState<MetodoDevolucion>(
     'Transferencia bancaria'
   )
   const [numeroComprobante, setNumeroComprobante] = useState('')
@@ -39,81 +37,69 @@ export function useDevolucionExcedente({
   const [comprobante, setComprobante] = useState<File | null>(null)
 
   const [procesando, setProcesando] = useState(false)
-  const [exitoso, setExitoso] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({})
+  /** Ruta del comprobante guardado; con valor = ya quedó registrada */
+  const [rutaGuardada, setRutaGuardada] = useState<string | null>(null)
 
-  // Validaciones
-  const fechaError =
-    fecha && fecha > getTodayDateString()
-      ? 'La fecha no puede ser futura'
-      : null
+  const limpiar = (campo: Campo) =>
+    setErrores(e => ({ ...e, [campo]: undefined, envio: undefined }))
 
-  const formularioValido =
-    !!fecha && !fechaError && !!metodo && !!comprobante && !procesando
+  const validar = () => {
+    const nuevos: Partial<Record<Campo, string>> = {}
+    if (!fecha) nuevos.fecha = 'Indica el día en que se devolvió el dinero'
+    else if (fecha > getTodayDateString())
+      nuevos.fecha = 'La fecha no puede ser futura'
+    else if (fechaMinima && fecha < fechaMinima)
+      nuevos.fecha = `No puede ser anterior a la promesa (${formatDateCompact(fechaMinima)})`
+    if (!comprobante) nuevos.comprobante = 'Adjunta el comprobante'
+    setErrores(nuevos)
+    return Object.keys(nuevos).length === 0
+  }
 
-  const handleComprobanteChange = useCallback((file: File | null) => {
-    setComprobante(file)
-  }, [])
-
-  const handleConfirmar = useCallback(async () => {
-    if (!formularioValido || !comprobante) return
-    setError(null)
+  const confirmar = async () => {
+    if (procesando || !validar() || !comprobante) return
     setProcesando(true)
-
     try {
-      const formData = new FormData()
-      formData.append('negociacion_id', negociacionId)
-      formData.append('monto', String(montoExcedente))
-      formData.append('fecha', fecha)
-      formData.append('metodo', metodo)
-      if (numeroComprobante.trim())
-        formData.append('numero_comprobante', numeroComprobante.trim())
-      if (notas.trim()) formData.append('notas', notas.trim())
-      formData.append('comprobante', comprobante)
+      const datos = new FormData()
+      datos.append('negociacion_id', negociacionId)
+      if (pagoExcedenteId) datos.append('pago_excedente_id', pagoExcedenteId)
+      datos.append('monto', String(monto))
+      datos.append('fecha', fecha)
+      datos.append('metodo', metodo)
+      // En efectivo el campo no se ve: no se envía lo que se alcanzó a escribir
+      if (metodo !== 'Efectivo' && numeroComprobante.trim())
+        datos.append('numero_comprobante', numeroComprobante.trim())
+      if (notas.trim()) datos.append('notas', notas.trim())
+      datos.append('comprobante', comprobante)
 
       const res = await fetch(
         '/api/negociaciones/procesar-devolucion-excedente',
-        {
-          method: 'POST',
-          body: formData,
-        }
+        { method: 'POST', body: datos }
       )
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error(
-          (data as { error?: string }).error ??
-            'Error al procesar la devolución'
-        )
+      const cuerpo = (await res.json().catch(() => ({}))) as {
+        error?: string
+        comprobante_path?: string
       }
+      if (!res.ok)
+        throw new Error(cuerpo.error ?? 'No se pudo registrar la devolución')
 
-      setExitoso(true)
-      setTimeout(() => {
-        onExitosa?.()
-      }, 2200)
+      setRutaGuardada(cuerpo.comprobante_path ?? '')
+      void refrescarDevolucion(queryClient)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error inesperado')
+      setErrores({
+        envio: err instanceof Error ? err.message : 'Error inesperado',
+      })
     } finally {
       setProcesando(false)
     }
-  }, [
-    formularioValido,
-    comprobante,
-    negociacionId,
-    montoExcedente,
-    fecha,
-    metodo,
-    numeroComprobante,
-    notas,
-    onExitosa,
-  ])
+  }
 
   return {
-    // Refs
-    fileInputRef,
-    // Campos
     fecha,
-    setFecha,
+    setFecha: (v: string) => {
+      setFecha(v)
+      limpiar('fecha')
+    },
     metodo,
     setMetodo,
     numeroComprobante,
@@ -121,14 +107,13 @@ export function useDevolucionExcedente({
     notas,
     setNotas,
     comprobante,
-    handleComprobanteChange,
-    // Validaciones
-    fechaError,
-    formularioValido,
-    // Estado async
+    setComprobante: (archivo: File | null) => {
+      setComprobante(archivo)
+      limpiar('comprobante')
+    },
+    errores,
     procesando,
-    exitoso,
-    error,
-    handleConfirmar,
+    rutaGuardada,
+    confirmar,
   }
 }

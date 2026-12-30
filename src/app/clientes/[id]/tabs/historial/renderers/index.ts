@@ -37,6 +37,7 @@ const RENDERERS: Partial<Record<string, Renderer>> = {
   renuncia_rechazada: RenunciaRenderer,
   renuncia_devolucion_procesada: DevolucionRenderer,
   excedente_devolucion_procesada: DevolucionRenderer,
+  excedente_devolucion_anulada: DevolucionRenderer,
 
   documento_subido: DocumentoRenderer,
   documento_actualizado: DocumentoRenderer,

@@ -30,7 +30,10 @@ const TAMANO_MAX = 10 * 1024 * 1024 // 10 MB
 const INPUT_ID = 'comprobante-pago-input'
 
 interface ComprobantePagoProps {
-  modo: ModoRegistro
+  modo?: ModoRegistro
+  /** Reemplazan los textos del modo (p. ej. en una devolución) */
+  titulo?: string
+  ayuda?: string
   archivo: File | null
   onArchivoChange: (archivo: File | null) => void
   error?: string
@@ -45,7 +48,9 @@ function formatBytes(bytes: number): string {
 }
 
 export function ComprobantePago({
-  modo,
+  modo = 'abono',
+  titulo,
+  ayuda,
   archivo,
   onArchivoChange,
   error,
@@ -213,14 +218,14 @@ export function ComprobantePago({
   return (
     <div>
       <p className={s.label}>
-        {label.title}{' '}
+        {titulo ?? label.title}{' '}
         {obligatorio ? (
           <span className={s.obligatorio}>*</span>
         ) : (
           <span className={s.opcional}>(opcional)</span>
         )}
       </p>
-      <p className={cn(s.ayuda, '-mt-1 mb-1.5')}>{label.hint}</p>
+      <p className={cn(s.ayuda, '-mt-1 mb-1.5')}>{ayuda ?? label.hint}</p>
 
       {/*
         Label htmlFor → abre el file picker nativamente.

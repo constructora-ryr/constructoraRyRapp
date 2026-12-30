@@ -14,7 +14,8 @@ import { logger } from '@/lib/utils/logger'
  * Seguridad:
  * 1. Requiere sesión autenticada.
  * 2. Requiere permiso 'ver' en el módulo negociaciones.
- * 3. Verifica que el path está registrado en negociaciones.excedente_devolucion_comprobante_url.
+ * 3. Verifica que el path es de una devolución registrada (excedente de las
+ *    fuentes o pago de más).
  * 4. La URL firmada expira en 1 hora.
  */
 export async function GET(request: NextRequest) {
@@ -41,16 +42,23 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  // Verificar que el path pertenece a una negociación real
-  const { data: neg, error: dbError } = await supabase
-    .from('negociaciones')
-    .select('id')
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .eq('excedente_devolucion_comprobante_url' as any, path)
-    .limit(1)
-    .maybeSingle()
+  // El path tiene que ser de una devolución real y visible para el usuario
+  const [neg, pago] = await Promise.all([
+    supabase
+      .from('negociaciones')
+      .select('id')
+      .eq('excedente_devolucion_comprobante_url', path)
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from('pagos_excedentes')
+      .select('id')
+      .eq('comprobante_url', path)
+      .limit(1)
+      .maybeSingle(),
+  ])
 
-  if (dbError || !neg) {
+  if (!neg.data && !pago.data) {
     return NextResponse.json(
       { error: 'Comprobante no encontrado o acceso denegado' },
       { status: 403 }
