@@ -114,6 +114,7 @@ export default function AbonosDetalleClient({
           id: negociacion.cliente.id,
           nombres: negociacion.cliente.nombres,
           apellidos: negociacion.cliente.apellidos,
+          tipo_documento: negociacion.cliente.tipo_documento,
           numero_documento: negociacion.cliente.numero_documento,
         },
         vivienda: {

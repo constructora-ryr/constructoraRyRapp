@@ -8,7 +8,13 @@
 
 import { useState } from 'react'
 
-import { ArrowUpRight, ChevronRight, Lock, Wallet } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChevronRight,
+  FileText,
+  Lock,
+  Wallet,
+} from 'lucide-react'
 
 import Link from 'next/link'
 
@@ -16,6 +22,7 @@ import { formatDateCompact } from '@/lib/utils/date.utils'
 import { getShortId } from '@/lib/utils/slug.utils'
 import { AbonoDetalleModal } from '@/modules/abonos/components/abono-detalle-modal/AbonoDetalleModal'
 import type { AbonoParaDetalle } from '@/modules/abonos/components/abono-detalle-modal/useAbonoDetalle'
+import { useEstadoCuentaPdf } from '@/modules/abonos/components/estado-cuenta-pdf/useEstadoCuentaPdf'
 import { formatearNumeroRecibo } from '@/modules/abonos/utils/formato-recibo'
 import {
   ACCION_CABECERA,
@@ -61,6 +68,7 @@ interface AbonosRecibidosCardProps {
       id: string
       nombres: string
       apellidos: string
+      tipo_documento: string
       numero_documento: string
     }
     negociacion: { id: string; estado: string }
@@ -84,6 +92,10 @@ export function AbonosRecibidosCard({
   contexto,
 }: AbonosRecibidosCardProps) {
   const [abierto, setAbierto] = useState<AbonoParaDetalle | null>(null)
+  const estadoCuenta = useEstadoCuentaPdf(contexto.negociacion.id)
+  const conEstadoCuenta =
+    fuentes.length > 0 &&
+    ['Activa', 'Suspendida', 'Completada'].includes(contexto.negociacion.estado)
   const fuenteMap = new Map(fuentes.map(f => [f.id, f]))
   const configDe = (tipo?: string) => tiposFuentes.find(t => t.nombre === tipo)
 
@@ -135,13 +147,26 @@ export function AbonosRecibidosCard({
       }
       accion={
         canVerAbonos ? (
-          <Link
-            href={`/abonos/${getShortId(contexto.cliente.id)}`}
-            className={ACCION_CABECERA}
-          >
-            Ir a abonos
-            <ArrowUpRight className='h-4 w-4' />
-          </Link>
+          <div className='flex flex-wrap items-center gap-1'>
+            {conEstadoCuenta ? (
+              <button
+                type='button'
+                onClick={() => void estadoCuenta.generar()}
+                disabled={estadoCuenta.generando}
+                className={cn(ACCION_CABECERA, 'disabled:opacity-60')}
+              >
+                <FileText className='h-4 w-4' />
+                Estado de cuenta
+              </button>
+            ) : null}
+            <Link
+              href={`/abonos/${getShortId(contexto.cliente.id)}`}
+              className={ACCION_CABECERA}
+            >
+              Ir a abonos
+              <ArrowUpRight className='h-4 w-4' />
+            </Link>
+          </div>
         ) : undefined
       }
     >

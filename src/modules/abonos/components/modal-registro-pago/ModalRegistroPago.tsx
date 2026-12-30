@@ -48,6 +48,7 @@ export interface NegociacionContextoRecibo {
     id: string
     nombres: string
     apellidos: string
+    tipo_documento: string
     numero_documento: string
   }
   vivienda: { numero: string; manzana?: { identificador?: string } }

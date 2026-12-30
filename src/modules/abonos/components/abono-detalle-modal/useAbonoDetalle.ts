@@ -34,6 +34,7 @@ export interface AbonoParaDetalle {
     id: string
     nombres: string
     apellidos: string
+    tipo_documento: string
     numero_documento: string
   }
   vivienda: {

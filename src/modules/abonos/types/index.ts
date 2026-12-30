@@ -132,6 +132,7 @@ export interface Cliente {
   id: string
   nombres: string
   apellidos: string
+  tipo_documento: string
   numero_documento: string // ✅ Campo REAL (no "cedula")
   telefono?: string
   email?: string

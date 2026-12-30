@@ -22,7 +22,7 @@ import type {
 
 const SELECT_NEGOCIACION_ABONOS = `
   *,
-  clientes!negociaciones_cliente_id_fkey(id, nombres, apellidos, numero_documento, telefono, email, ciudad),
+  clientes!negociaciones_cliente_id_fkey(id, nombres, apellidos, tipo_documento, numero_documento, telefono, email, ciudad),
   viviendas!negociaciones_vivienda_id_fkey(id, numero, manzana_id, valor_base, area, tipo_vivienda),
   fuentes_pago!fuentes_pago_negociacion_id_fkey(*, tipos_fuentes_pago!fk_fuentes_pago_tipo_fuente(orden))
 `

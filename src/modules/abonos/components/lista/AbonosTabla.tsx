@@ -28,6 +28,7 @@ import {
 } from '@/modules/abonos/hooks/useAbonosList'
 import type { MetodoPago } from '@/modules/abonos/types'
 import type { AbonoParaEditar } from '@/modules/abonos/types/editar-abono.types'
+import { documentoConTipo } from '@/modules/abonos/utils/documento-cliente'
 import { formatearNumeroRecibo } from '@/modules/abonos/utils/formato-recibo'
 import { ficha } from '@/shared/components/detalle'
 import {
@@ -71,10 +72,6 @@ const styles = {
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-/** "14890678" → "14.890.678" (solo si es numérico) */
-const formatDocumento = (n: string | null | undefined) =>
-  n && /^\d+$/.test(n) ? Number(n).toLocaleString('es-CO') : (n ?? '')
 
 /** "RYR-2026-015" → 2026015 para ordenar por número */
 const numeroRecibo = (r: string) => Number(r.replace(/\D/g, '')) || 0
@@ -184,8 +181,10 @@ function CeldaCliente({ a }: { a: AbonoConInfo }) {
         </span>
         <span className={styles.secundario}>
           {a.proyecto.nombre ? `${toTitleCase(a.proyecto.nombre)} · ` : ''}
-          CC{'\u00a0'}
-          {formatDocumento(a.cliente.numero_documento)}
+          {documentoConTipo(
+            a.cliente.tipo_documento,
+            a.cliente.numero_documento
+          )}
         </span>
       </span>
     </span>

@@ -1,8 +1,8 @@
-/** Registra o corrige el día en que se firmó el acta de entrega de la casa */
+/** Registra, corrige o borra el día en que se firmó el acta de entrega de la casa */
 export async function guardarEntrega(datos: {
   vivienda_id: string | undefined
-  /** YYYY-MM-DD */
-  fecha: string
+  /** YYYY-MM-DD; null = borrar la fecha registrada */
+  fecha: string | null
 }): Promise<void> {
   const res = await fetch('/api/viviendas/entrega', {
     method: 'PATCH',

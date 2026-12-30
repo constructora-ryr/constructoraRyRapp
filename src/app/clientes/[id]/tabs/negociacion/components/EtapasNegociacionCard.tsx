@@ -88,7 +88,8 @@ export interface EtapasNegociacionCardProps {
   /** Acciones (undefined = no se muestran) */
   onGuardarFechaPromesa: (fecha: string) => Promise<void>
   onGuardarFechaEscritura: (fecha: string) => Promise<void>
-  onGuardarFechaEntrega: (fecha: string) => Promise<void>
+  /** null = borrar la fecha */
+  onGuardarFechaEntrega: (fecha: string | null) => Promise<void>
   onEscriturar?: () => void
   /** Por confirmar: responder que todavía no se firma */
   onSinEscriturar?: () => void
@@ -193,6 +194,11 @@ export function EtapasNegociacionCard(p: EtapasNegociacionCardProps) {
                 max={getTodayDateString()}
                 ariaLabel='Fecha de firma del acta de entrega'
                 onGuardar={v => p.onGuardarFechaEntrega(String(v))}
+                onBorrar={
+                  p.entrega.fecha
+                    ? () => p.onGuardarFechaEntrega(null)
+                    : undefined
+                }
               >
                 {p.entrega.fecha ? (
                   <Fecha valor={p.entrega.fecha} />

@@ -12,10 +12,11 @@ const error = (mensaje: string, status: number) =>
 
 /**
  * PATCH /api/viviendas/entrega
- * Body: { vivienda_id: string; fecha: string } (YYYY-MM-DD)
+ * Body: { vivienda_id: string; fecha: string | null } (YYYY-MM-DD)
  *
- * Registra o corrige el día en que se firmó el acta de entrega. No cambia el
- * estado ni exige que la casa esté pagada o escriturada.
+ * Registra o corrige el día en que se firmó el acta de entrega; con null la
+ * borra (registrada por error). No cambia el estado ni exige que la casa esté
+ * pagada o escriturada.
  */
 export async function PATCH(request: NextRequest) {
   const supabase = await createRouteClient()
@@ -32,13 +33,18 @@ export async function PATCH(request: NextRequest) {
 
   const { vivienda_id, fecha } = await request.json()
   if (!vivienda_id) return error('Falta la vivienda', 400)
-  if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+  const borrar = fecha === null
+  if (
+    !borrar &&
+    (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha))
+  ) {
     return error('La fecha de entrega no es válida', 400)
   }
   const hoy = new Date().toLocaleDateString('en-CA', {
     timeZone: 'America/Bogota',
   })
-  if (fecha > hoy) return error('La fecha de entrega no puede ser futura', 400)
+  if (!borrar && fecha > hoy)
+    return error('La fecha de entrega no puede ser futura', 400)
 
   const { data: vivienda } = await supabase
     .from('viviendas')
@@ -50,7 +56,13 @@ export async function PATCH(request: NextRequest) {
   if (!vivienda) return error('Vivienda no encontrada', 404)
   if (!vivienda.cliente_id) return error('La vivienda no tiene cliente', 400)
 
-  const cambios = { fecha_acta_entrega: formatDateForDB(fecha) }
+  if (borrar && !vivienda.fecha_acta_entrega) {
+    return error('La vivienda no tiene fecha de entrega registrada', 409)
+  }
+
+  const cambios = {
+    fecha_acta_entrega: borrar ? null : formatDateForDB(fecha),
+  }
   const admin = adminComo(user.id)
   const { data: actualizada, error: updateError } = await admin
     .from('viviendas')
@@ -79,9 +91,11 @@ export async function PATCH(request: NextRequest) {
     } as Json,
     datos_nuevos: cambios as Json,
     metadata: {
-      accion_descripcion: vivienda.fecha_acta_entrega
-        ? 'Fecha de entrega actualizada'
-        : 'Entrega de la vivienda registrada',
+      accion_descripcion: borrar
+        ? 'Fecha de entrega borrada'
+        : vivienda.fecha_acta_entrega
+          ? 'Fecha de entrega actualizada'
+          : 'Entrega de la vivienda registrada',
       vivienda_numero: vivienda.numero,
       manzana_nombre: vivienda.manzanas?.nombre ?? null,
       proyecto_nombre: vivienda.manzanas?.proyectos?.nombre ?? null,

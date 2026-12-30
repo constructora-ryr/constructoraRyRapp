@@ -32,6 +32,7 @@ import { formatCOP, PagoLista, PlacaCasa } from '@/shared/components/list-page'
 import { visorArchivoStyles as v } from '@/shared/components/visor-archivo'
 import { cn } from '@/shared/utils/helpers'
 
+import { documentoConTipo } from '../../utils/documento-cliente'
 import { fuenteVisual } from '../lista/fuente-visual'
 
 import { type AbonoParaDetalle } from './useAbonoDetalle'
@@ -49,10 +50,6 @@ interface AbonoDetalleSidebarPanelProps {
 
 const TARJETA = cn(SUPERFICIE, 'px-4 py-3.5')
 const APOYO = 'text-[13px] leading-snug text-slate-600 dark:text-slate-400'
-
-/** "14890678" → "14.890.678" (solo si es numérico) */
-const formatDocumento = (n: string) =>
-  /^\d+$/.test(n) ? Number(n).toLocaleString('es-CO') : n
 
 export function AbonoDetalleSidebarPanel({
   abono,
@@ -81,8 +78,11 @@ export function AbonoDetalleSidebarPanel({
           )}
         </span>
         <span className={cn(APOYO, 'block tabular-nums')}>
-          {toTitleCase(abono.proyecto.nombre)} · CC{'\u00a0'}
-          {formatDocumento(abono.cliente.numero_documento)}
+          {toTitleCase(abono.proyecto.nombre)} ·{' '}
+          {documentoConTipo(
+            abono.cliente.tipo_documento,
+            abono.cliente.numero_documento
+          )}
         </span>
       </span>
     </>

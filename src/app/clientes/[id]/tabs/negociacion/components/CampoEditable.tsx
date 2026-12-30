@@ -8,7 +8,7 @@
 
 import { useState, type ReactNode } from 'react'
 
-import { Check, Loader2, Pencil, X } from 'lucide-react'
+import { Check, Loader2, Pencil, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface CampoEditableProps {
@@ -24,6 +24,8 @@ interface CampoEditableProps {
   max?: string
   /** Recibe el valor ya validado (YYYY-MM-DD o número) */
   onGuardar: (valor: string | number) => Promise<void>
+  /** Deja el dato sin registrar; pide confirmar. Sin esto no se ofrece */
+  onBorrar?: () => Promise<void>
 }
 
 export function CampoEditable({
@@ -34,10 +36,12 @@ export function CampoEditable({
   ariaLabel,
   max,
   onGuardar,
+  onBorrar,
 }: CampoEditableProps) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [confirmandoBorrar, setConfirmandoBorrar] = useState(false)
 
   const guardar = async () => {
     let limpio: string | number = valor
@@ -55,9 +59,13 @@ export function CampoEditable({
       toast.error('La fecha no puede ser futura')
       return
     }
+    await ejecutar(() => onGuardar(limpio))
+  }
+
+  const ejecutar = async (accion: () => Promise<void>) => {
     setGuardando(true)
     try {
-      await onGuardar(limpio)
+      await accion()
       setEditando(false)
     } catch (err) {
       toast.error('Error al actualizar', {
@@ -66,6 +74,40 @@ export function CampoEditable({
     } finally {
       setGuardando(false)
     }
+  }
+
+  if (editando && confirmandoBorrar && onBorrar) {
+    return (
+      <span
+        role='group'
+        aria-label={`Borrar: ${ariaLabel}`}
+        className='inline-flex flex-wrap items-center gap-1.5'
+      >
+        <span className='w-full text-sm font-medium'>¿Borrar esta fecha?</span>
+        <button
+          type='button'
+          autoFocus
+          onClick={() => setConfirmandoBorrar(false)}
+          disabled={guardando}
+          className='h-10 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700'
+        >
+          No
+        </button>
+        <button
+          type='button'
+          onClick={() => void ejecutar(onBorrar)}
+          disabled={guardando}
+          className='inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#c62828] px-3 text-sm font-semibold text-white hover:bg-[#a81f22] disabled:opacity-50'
+        >
+          {guardando ? (
+            <Loader2 className='h-4 w-4 animate-spin' />
+          ) : (
+            <Trash2 className='h-4 w-4' />
+          )}
+          Sí, borrar
+        </button>
+      </span>
+    )
   }
 
   if (editando) {
@@ -109,6 +151,18 @@ export function CampoEditable({
         >
           <X className='h-4 w-4' />
         </button>
+        {onBorrar ? (
+          <button
+            type='button'
+            onClick={() => setConfirmandoBorrar(true)}
+            disabled={guardando}
+            aria-label={`Borrar: ${ariaLabel}`}
+            title='Borrar la fecha'
+            className='flex h-10 w-10 items-center justify-center rounded-lg text-[#c62828] hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/40'
+          >
+            <Trash2 className='h-4 w-4' />
+          </button>
+        ) : null}
       </span>
     )
   }
@@ -123,6 +177,7 @@ export function CampoEditable({
           title='Editar'
           onClick={() => {
             setValor(valorInicial)
+            setConfirmandoBorrar(false)
             setEditando(true)
           }}
           className='relative flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition-colors before:absolute before:-inset-2 hover:bg-slate-100 hover:text-[#c62828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c62828] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white'

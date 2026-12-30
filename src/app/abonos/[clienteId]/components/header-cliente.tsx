@@ -9,20 +9,26 @@
  * constructora o excedente que se devuelve), la línea de la barra lo explica.
  */
 
-import { Building2, ExternalLink, Home, Star } from 'lucide-react'
+import { Building2, ExternalLink, FileText, Home, Star } from 'lucide-react'
 
 import Link from 'next/link'
 
 import { getShortId } from '@/lib/utils/slug.utils'
 import { formatNombreCompleto, toTitleCase } from '@/lib/utils/string.utils'
+import { useEstadoCuentaPdf } from '@/modules/abonos/components/estado-cuenta-pdf/useEstadoCuentaPdf'
 import { inicialesCliente } from '@/modules/abonos/components/lista/fuente-visual'
 import type { NegociacionConAbonos } from '@/modules/abonos/types'
+import { documentoConTipo } from '@/modules/abonos/utils/documento-cliente'
 import {
   ChipDato,
   EncabezadoDetalle,
   PlacaDetalle,
 } from '@/shared/components/detalle'
-import { formatCOP, InsigniaEstado } from '@/shared/components/list-page'
+import {
+  BotonPrincipal,
+  formatCOP,
+  InsigniaEstado,
+} from '@/shared/components/list-page'
 
 export interface MetricasAbonos {
   valorVivienda: number
@@ -45,10 +51,6 @@ interface HeaderClienteProps {
   canVerVivienda?: boolean
 }
 
-/** "14890678" → "14.890.678" (solo si es numérico) */
-const formatDocumento = (n: string | null | undefined) =>
-  n && /^\d+$/.test(n) ? Number(n).toLocaleString('es-CO') : (n ?? '')
-
 export function HeaderCliente({
   negociacion,
   metricas,
@@ -57,6 +59,7 @@ export function HeaderCliente({
   canVerVivienda = false,
 }: HeaderClienteProps) {
   const { cliente, vivienda, proyecto } = negociacion
+  const estadoCuenta = useEstadoCuentaPdf(negociacion.id)
   const propietario =
     negociacion.estado === 'Completada' || metricas.saldoPendiente <= 0
   const nombre = formatNombreCompleto(`${cliente.nombres} ${cliente.apellidos}`)
@@ -102,7 +105,9 @@ export function HeaderCliente({
       }
       datos={
         <>
-          <ChipDato>CC {formatDocumento(cliente.numero_documento)}</ChipDato>
+          <ChipDato>
+            {documentoConTipo(cliente.tipo_documento, cliente.numero_documento)}
+          </ChipDato>
           {codigoVivienda ? (
             <ChipDato
               icon={Home}
@@ -121,6 +126,16 @@ export function HeaderCliente({
             <ChipDato icon={Building2}>{toTitleCase(proyecto.nombre)}</ChipDato>
           ) : null}
         </>
+      }
+      acciones={
+        <BotonPrincipal
+          variante='enMarca'
+          icon={FileText}
+          onClick={() => void estadoCuenta.generar()}
+          cargando={estadoCuenta.generando}
+        >
+          Estado de cuenta
+        </BotonPrincipal>
       }
       cifras={[
         {

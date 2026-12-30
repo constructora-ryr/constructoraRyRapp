@@ -24,6 +24,7 @@ import { DataTable } from '@/shared/components/table/DataTable'
 import { cn } from '@/shared/utils/helpers'
 
 import type { NegociacionConAbonos } from '../../types'
+import { documentoConTipo } from '../../utils/documento-cliente'
 
 import { fuenteVisual } from './fuente-visual'
 
@@ -42,10 +43,6 @@ const styles = {
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-/** "14890678" → "14.890.678" (solo si es numérico) */
-const formatDocumento = (n: string | null | undefined) =>
-  n && /^\d+$/.test(n) ? Number(n).toLocaleString('es-CO') : (n ?? '')
 
 const nombreDe = (n: NegociacionConAbonos) =>
   formatNombreCompleto(`${n.cliente.nombres} ${n.cliente.apellidos}`)
@@ -74,8 +71,10 @@ function CeldaCliente({ n }: { n: NegociacionConAbonos }) {
         <span className={styles.nombre}>{nombreDe(n)}</span>
         <span className={styles.secundario}>
           {n.proyecto?.nombre ? `${toTitleCase(n.proyecto.nombre)} · ` : ''}
-          CC{'\u00a0'}
-          {formatDocumento(n.cliente.numero_documento)}
+          {documentoConTipo(
+            n.cliente.tipo_documento,
+            n.cliente.numero_documento
+          )}
         </span>
       </span>
     </div>

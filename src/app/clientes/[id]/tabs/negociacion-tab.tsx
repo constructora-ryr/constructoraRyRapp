@@ -203,9 +203,11 @@ export function NegociacionTab({
     await refrescarEscritura()
   }
 
-  const guardarFechaEntrega = async (fecha: string) => {
+  const guardarFechaEntrega = async (fecha: string | null) => {
     await guardarEntrega({ vivienda_id: vivienda?.id, fecha })
-    toast.success('Fecha de entrega guardada')
+    toast.success(
+      fecha ? 'Fecha de entrega guardada' : 'Fecha de entrega borrada'
+    )
     await refrescarEscritura()
   }
 
@@ -416,6 +418,7 @@ export function NegociacionTab({
             id: cliente.id,
             nombres: cliente.nombres,
             apellidos: cliente.apellidos,
+            tipo_documento: cliente.tipo_documento,
             numero_documento: cliente.numero_documento,
           },
           negociacion: { id: negociacion.id, estado: negociacion.estado },

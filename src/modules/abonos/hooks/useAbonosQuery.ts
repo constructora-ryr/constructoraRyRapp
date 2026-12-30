@@ -108,6 +108,7 @@ export interface AbonoConInfo {
     id: string
     nombres: string
     apellidos: string
+    tipo_documento: string
     numero_documento: string
   }
   negociacion: {
@@ -151,7 +152,10 @@ export const abonosKeys = {
 // ============================================
 
 /** Transforma fila plana de la vista SQL a estructura anidada */
-function transformarFila(row: AbonoCompletoRow): AbonoConInfo {
+function transformarFila(
+  row: AbonoCompletoRow,
+  tipoDocumento: string
+): AbonoConInfo {
   return {
     id: row.id,
     numero_recibo: row.numero_recibo,
@@ -176,6 +180,7 @@ function transformarFila(row: AbonoCompletoRow): AbonoConInfo {
       id: row.cliente_id || '',
       nombres: row.cliente_nombres || 'N/A',
       apellidos: row.cliente_apellidos || '',
+      tipo_documento: tipoDocumento,
       numero_documento: row.cliente_numero_documento || '',
     },
     negociacion: {
@@ -202,14 +207,36 @@ function transformarFila(row: AbonoCompletoRow): AbonoConInfo {
   }
 }
 
+/**
+ * Tipo de documento por cliente. La vista de abonos no lo trae y casi todos
+ * tienen CC, así que solo se consultan los demás. Si falla, la lista carga
+ * igual y dice "Documento".
+ */
+async function consultarTiposDocumento(): Promise<(id: string) => string> {
+  const { data, error } = await supabase
+    .from('clientes')
+    .select('id, tipo_documento')
+    .neq('tipo_documento', 'CC')
+
+  if (error) {
+    logger.error('Error consultando los tipos de documento:', error)
+    return () => ''
+  }
+  const tipos = new Map(data.map(c => [c.id, c.tipo_documento]))
+  return id => tipos.get(id) ?? 'CC'
+}
+
 /** Obtiene todos los abonos desde la vista optimizada */
 async function fetchAbonos(): Promise<AbonoConInfo[]> {
-  const { data, error } = await supabase
-    .from('vista_abonos_completos')
-    .select('*')
-    .order('fecha_abono', { ascending: false })
-    .order('fecha_creacion', { ascending: false })
-    .limit(500)
+  const [{ data, error }, tipoDe] = await Promise.all([
+    supabase
+      .from('vista_abonos_completos')
+      .select('*')
+      .order('fecha_abono', { ascending: false })
+      .order('fecha_creacion', { ascending: false })
+      .limit(500),
+    consultarTiposDocumento(),
+  ])
 
   if (error) {
     logger.error('❌ Error fetching abonos:', error)
@@ -218,7 +245,9 @@ async function fetchAbonos(): Promise<AbonoConInfo[]> {
 
   if (!data || data.length === 0) return []
 
-  return (data as unknown as AbonoCompletoRow[]).map(transformarFila)
+  return (data as unknown as AbonoCompletoRow[]).map(row =>
+    transformarFila(row, tipoDe(row.cliente_id))
+  )
 }
 
 // ============================================

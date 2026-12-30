@@ -4,8 +4,10 @@
 -- Ejecutar después de 20261230_vivienda_fecha_acta_entrega.sql. Es una sola
 -- transacción, se puede ejecutar más de una vez y no modifica datos.
 --
--- Es la misma función de 20261230_operaciones_criticas.sql; solo cambia la
--- revisión de la vivienda actual (fecha_acta_entrega y escriturada).
+-- Es la misma función de 20261230_operaciones_criticas.sql, con el ajuste que le
+-- hizo 20261230_abonos_estado_y_permisos.sql (un excedente anulado no bloquea).
+-- Solo cambia la revisión de la vivienda actual (fecha_acta_entrega y
+-- escriturada).
 -- ============================================================================
 
 BEGIN;
@@ -124,7 +126,7 @@ BEGIN
 
   -- Un excedente devuelto o por devolver no puede viajar como si fuera abono
   IF v_origen.excedente_devolucion_estado = 'procesada' OR EXISTS (
-    SELECT 1 FROM pagos_excedentes WHERE negociacion_id = v_origen_id
+    SELECT 1 FROM pagos_excedentes WHERE negociacion_id = v_origen_id AND estado <> 'anulado'
   ) OR EXISTS (
     SELECT 1
     FROM fuentes_pago f
@@ -315,10 +317,12 @@ GRANT EXECUTE ON FUNCTION public.trasladar_vivienda(jsonb) TO authenticated;
 
 COMMIT;
 
--- ── Comprobación: las dos filas deben decir true ────────────────────────────
+-- ── Comprobación: las tres filas deben decir true ───────────────────────────
 SELECT 'traslado: bloquea casas entregadas y escrituradas' AS control,
        pg_get_functiondef('public.trasladar_vivienda(jsonb)'::regprocedure) LIKE '%v_viv_origen.fecha_acta_entrega IS NOT NULL%'
        AND pg_get_functiondef('public.trasladar_vivienda(jsonb)'::regprocedure) LIKE '%v_viv_origen.escriturada IS TRUE%' AS ok
+UNION ALL SELECT 'traslado: un excedente anulado no bloquea',
+       pg_get_functiondef('public.trasladar_vivienda(jsonb)'::regprocedure) LIKE '%estado <> ''anulado''%'
 UNION ALL SELECT 'traslado: sin acceso anónimo',
        NOT has_function_privilege('anon', 'public.trasladar_vivienda(jsonb)', 'EXECUTE')
        AND has_function_privilege('authenticated', 'public.trasladar_vivienda(jsonb)', 'EXECUTE');
