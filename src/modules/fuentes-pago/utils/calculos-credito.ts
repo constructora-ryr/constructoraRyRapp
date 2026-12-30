@@ -50,14 +50,9 @@ export function calcularTablaAmortizacion(
 
   const cuotas: CuotaCalculo[] = Array.from({ length: numCuotas }, (_, i) => {
     const esUltima = i === numCuotas - 1
-    const fecha = new Date(
-      fechaInicio.getFullYear(),
-      fechaInicio.getMonth() + i + 1,
-      fechaInicio.getDate()
-    )
     return {
       numero: i + 1,
-      fechaVencimiento: fecha,
+      fechaVencimiento: sumarMeses(fechaInicio, i + 1),
       valorCuota: esUltima ? valorUltimaCuota : valorCuota,
       capitalPorCuota,
       interesPorCuota,
@@ -107,14 +102,14 @@ export function calcularMoraSugerida(
 }
 
 /**
- * Suma N meses a una fecha preservando el día del mes.
+ * Suma N meses a una fecha preservando el día. Si el mes destino no lo tiene,
+ * usa su último día: 31 de enero + 1 mes = 28 (o 29) de febrero.
  */
 export function sumarMeses(fecha: Date, meses: number): Date {
-  return new Date(
-    fecha.getFullYear(),
-    fecha.getMonth() + meses,
-    fecha.getDate()
-  )
+  const anio = fecha.getFullYear()
+  const mes = fecha.getMonth() + meses
+  const ultimoDia = new Date(anio, mes + 1, 0).getDate()
+  return new Date(anio, mes, Math.min(fecha.getDate(), ultimoDia))
 }
 
 // ============================================================

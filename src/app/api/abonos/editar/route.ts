@@ -26,7 +26,8 @@ const METODOS_VALIDOS = [
  *  3. La negociación debe estar en estado 'Activa'.
  *  4. Valida que el nuevo monto no exceda el saldo disponible.
  *  5. Maneja reemplazo/eliminación de comprobante (best-effort).
- *  6. Los triggers de BD recalculan montos en fuentes_pago y negociaciones.
+ *  6. Los triggers de BD, en la misma transacción, recalculan los saldos, el
+ *     excedente por devolver y el estado de negociación, vivienda y cliente.
  */
 export async function PATCH(request: NextRequest) {
   try {
@@ -83,7 +84,7 @@ export async function PATCH(request: NextRequest) {
     const { data: abono, error: fetchError } = await supabase
       .from('abonos_historial')
       .select(
-        'id, negociacion_id, fuente_pago_id, monto, fecha_abono, metodo_pago, numero_referencia, notas, comprobante_url, numero_recibo'
+        'id, negociacion_id, fuente_pago_id, monto, estado, fecha_abono, metodo_pago, numero_referencia, notas, comprobante_url, numero_recibo'
       )
       .eq('id', abonoId)
       .maybeSingle()
@@ -92,6 +93,13 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json(
         { error: 'Abono no encontrado' },
         { status: 404 }
+      )
+    }
+
+    if (abono.estado === 'Anulado') {
+      return NextResponse.json(
+        { error: 'No se puede editar un abono anulado' },
+        { status: 409 }
       )
     }
 
@@ -175,32 +183,16 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
-    // 8. Manejar comprobante en Storage
-    let comprobanteActualizado: string | null | undefined = undefined // undefined = no se toca
+    // 8. Comprobante: undefined = no se toca. El archivo anterior se borra
+    // después de guardar, para no perderlo si la actualización falla.
+    let comprobanteActualizado: string | null | undefined = undefined
 
     if (body.eliminar_comprobante === true) {
-      if (abono.comprobante_url && admin) {
-        await admin.storage
-          .from('comprobantes-abonos')
-          .remove([abono.comprobante_url as string])
-          .catch(_e => {
-            /* best-effort: fallo silencioso al limpiar storage */
-          })
-      }
       comprobanteActualizado = null
     } else if (
       body.comprobante_url !== undefined &&
       body.comprobante_url !== abono.comprobante_url
     ) {
-      // Nuevo comprobante: eliminar el anterior (best-effort)
-      if (abono.comprobante_url && admin) {
-        await admin.storage
-          .from('comprobantes-abonos')
-          .remove([abono.comprobante_url as string])
-          .catch(_e => {
-            /* best-effort: fallo silencioso al limpiar storage */
-          })
-      }
       comprobanteActualizado =
         typeof body.comprobante_url === 'string' ? body.comprobante_url : null
     }
@@ -239,10 +231,27 @@ export async function PATCH(request: NextRequest) {
       .single()
 
     if (updateError) {
+      // P0001: regla de negocio de la BD, con un mensaje pensado para el usuario
+      const esRegla = updateError.code === 'P0001'
       return NextResponse.json(
-        { error: 'Error al actualizar el abono: ' + updateError.message },
-        { status: 500 }
+        {
+          error: esRegla
+            ? updateError.message
+            : 'Error al actualizar el abono: ' + updateError.message,
+        },
+        { status: esRegla ? 409 : 500 }
       )
+    }
+
+    if (comprobanteActualizado !== undefined && abono.comprobante_url) {
+      const { error: storageError } = await admin.storage
+        .from('comprobantes-abonos')
+        .remove([abono.comprobante_url])
+      if (storageError)
+        logger.error(
+          '⚠️ No se pudo borrar el comprobante anterior:',
+          storageError.message
+        )
     }
 
     // 11. Registrar en audit_log (awaited — garantiza persistencia antes de responder)
@@ -281,7 +290,7 @@ export async function PATCH(request: NextRequest) {
         .select(
           `fuentes_pago ( tipo ),
            negociaciones (
-             viviendas ( numero, manzanas ( nombre, proyectos ( nombre ) ) )
+             viviendas!negociaciones_vivienda_id_fkey ( numero, manzanas ( nombre, proyectos ( nombre ) ) )
            )`
         )
         .eq('id', abonoId)

@@ -25,7 +25,8 @@ type MotivoAnulacion = (typeof MOTIVOS_VALIDOS)[number]
  * Seguridad:
  *  1. Requiere sesión autenticada con rol Administrador.
  *  2. Verifica que el abono exista y esté en estado 'Activo'.
- *  3. El trigger AFTER UPDATE de BD recalcula montos en fuentes_pago y negociaciones.
+ *  3. Los triggers de BD, en la misma transacción, recalculan los saldos, el
+ *     excedente por devolver y el estado de negociación, vivienda y cliente.
  *  4. Registra en audit_log con snapshot del admin que anuló.
  */
 export async function PATCH(request: NextRequest) {
@@ -138,7 +139,7 @@ export async function PATCH(request: NextRequest) {
       admin
         .from('negociaciones')
         .select(
-          'id, cliente_id, valor_total_pagar, saldo_pendiente, clientes(id, nombres, apellidos), viviendas(numero, manzanas(nombre, proyectos(nombre)))'
+          'id, cliente_id, valor_total_pagar, saldo_pendiente, clientes(id, nombres, apellidos), viviendas!negociaciones_vivienda_id_fkey(numero, manzanas(nombre, proyectos(nombre)))'
         )
         .eq('id', abono.negociacion_id)
         .single(),
@@ -173,58 +174,29 @@ export async function PATCH(request: NextRequest) {
         fecha_anulacion: new Date().toISOString(),
       })
       .eq('id', abono_id)
+      .eq('estado', 'Activo')
       .select()
-      .single()
+      .maybeSingle()
 
     if (updateError) {
+      // P0001: regla de negocio de la BD, con un mensaje pensado para el usuario
+      if (updateError.code === 'P0001') {
+        return NextResponse.json(
+          { error: updateError.message },
+          { status: 409 }
+        )
+      }
       return NextResponse.json(
         { error: 'Error al anular el abono: ' + updateError.message },
         { status: 500 }
       )
     }
 
-    // 5b. Si la negociación estaba Completada y ahora el saldo volvió a > 0,
-    //     revertir negociación → Activa, vivienda → Asignada, cliente → Activo.
-    const { data: negPost } = await admin
-      .from('negociaciones')
-      .select('id, estado, saldo_pendiente, vivienda_id, cliente_id')
-      .eq('id', abono.negociacion_id)
-      .single()
-
-    if (
-      negPost &&
-      (negPost.saldo_pendiente ?? 0) > 0 &&
-      negPost.estado === 'Completada'
-    ) {
-      const revertOps = [
-        admin
-          .from('negociaciones')
-          .update({ estado: 'Activa', fecha_completada: null })
-          .eq('id', abono.negociacion_id),
-        negPost.vivienda_id
-          ? admin
-              .from('viviendas')
-              .update({ estado: 'Asignada' })
-              .eq('id', negPost.vivienda_id)
-              .eq('estado', 'Propietario')
-          : Promise.resolve({ error: null }),
-        negPost.cliente_id
-          ? admin
-              .from('clientes')
-              .update({ estado: 'Activo' })
-              .eq('id', negPost.cliente_id)
-              .eq('estado', 'Propietario')
-          : Promise.resolve({ error: null }),
-      ]
-
-      const revertResults = await Promise.all(revertOps)
-      revertResults.forEach(({ error }, i) => {
-        if (error)
-          logger.error(
-            `⚠️ Error revirtiendo estado tras anulación (op ${i}):`,
-            error.message
-          )
-      })
+    if (!abonoActualizado) {
+      return NextResponse.json(
+        { error: 'El abono ya se encuentra anulado' },
+        { status: 409 }
+      )
     }
 
     // 6. Registrar en audit_log con metadata completa (mismos nombres de campo que el renderer)

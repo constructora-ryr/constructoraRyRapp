@@ -10,7 +10,10 @@ import type {
   CreditoConstructora,
   PeriodoCredito,
 } from '@/modules/fuentes-pago/types'
-import { sumarMeses } from '@/modules/fuentes-pago/utils/calculos-credito'
+import {
+  fechaCuotaParaBD,
+  sumarMeses,
+} from '@/modules/fuentes-pago/utils/calculos-credito'
 
 interface CorregirFechaInicioModalProps {
   creditoActual: CreditoConstructora
@@ -30,31 +33,27 @@ export function CorregirFechaInicioModal({
   const fechaOriginalStr = creditoActual.fecha_inicio.slice(0, 10)
   const [fechaStr, setFechaStr] = useState(fechaOriginalStr)
 
-  // Calcular desplazamiento en meses y preview de cuotas
-  const { mesesDiff, cuotasPreview } = useMemo(() => {
-    const original = new Date(fechaOriginalStr + 'T12:00:00')
-    const nueva = fechaStr ? new Date(fechaStr + 'T12:00:00') : original
-    const diff =
-      (nueva.getFullYear() - original.getFullYear()) * 12 +
-      (nueva.getMonth() - original.getMonth())
-
-    const preview = periodos.map(p => {
-      const fechaActual = new Date(
-        p.fecha_vencimiento.slice(0, 10) + 'T12:00:00'
-      )
+  const fechaValida = !!fechaStr
+  const cuotas = useMemo(() => {
+    const inicio = new Date((fechaStr || fechaOriginalStr) + 'T12:00:00')
+    return periodos.map(p => {
+      const actual = p.fecha_vencimiento.slice(0, 10)
+      const nueva = fechaCuotaParaBD(sumarMeses(inicio, p.numero_cuota))
       return {
         numero: p.numero_cuota,
-        fechaOriginal: fechaActual,
-        fechaNueva: sumarMeses(fechaActual, diff),
+        actual,
+        nueva,
+        cambia: nueva !== actual,
         valorCuota: p.valor_cuota,
-        estado: p.estado_periodo,
       }
     })
-
-    return { mesesDiff: diff, cuotasPreview: preview }
   }, [fechaOriginalStr, fechaStr, periodos])
 
-  const sinCambio = mesesDiff === 0
+  // Con la misma fecha de inicio también puede haber cambios: los planes
+  // antiguos que empezaban un 29, 30 o 31 se saltaban meses
+  const cambian = cuotas.filter(c => c.cambia).length
+  const sinCambio =
+    !fechaValida || (cambian === 0 && fechaStr === fechaOriginalStr)
 
   const handleConfirmar = async () => {
     if (sinCambio) return
@@ -100,8 +99,9 @@ export function CorregirFechaInicioModal({
           <div className='space-y-4 p-5'>
             {/* Info */}
             <div className='rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300'>
-              Mueve todas las fechas de cuotas el mismo número de meses sin
-              recalcular montos. Úsalo solo para correcciones de error.
+              Vuelve a calcular el vencimiento de todas las cuotas desde la
+              fecha de inicio, sin cambiar los montos. Puede cambiar los días de
+              atraso y la mora: úsalo solo para corregir errores.
             </div>
 
             {/* Fechas */}
@@ -127,19 +127,13 @@ export function CorregirFechaInicioModal({
               </div>
             </div>
 
-            {/* Indicador de desplazamiento */}
-            {!sinCambio && (
-              <div
-                className={`rounded-lg px-3 py-2 text-xs font-medium ${
-                  mesesDiff > 0
-                    ? 'bg-slate-50 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
-                    : 'bg-slate-50 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'
-                }`}
-              >
-                Todas las cuotas se corren {Math.abs(mesesDiff)}{' '}
-                {Math.abs(mesesDiff) === 1 ? 'mes' : 'meses'} hacia{' '}
-                {mesesDiff > 0 ? 'adelante' : 'atrás'}
-              </div>
+            {cambian > 0 && (
+              <p className='rounded-lg bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 dark:bg-slate-700/40 dark:text-slate-200'>
+                {cambian === 1
+                  ? 'Cambia la fecha de 1 cuota'
+                  : `Cambian las fechas de ${cambian} cuotas`}{' '}
+                de {cuotas.length}
+              </p>
             )}
 
             {/* Preview cuotas */}
@@ -162,26 +156,24 @@ export function CorregirFechaInicioModal({
                   </tr>
                 </thead>
                 <tbody className='divide-y divide-slate-100 dark:divide-slate-800'>
-                  {cuotasPreview.map(c => (
+                  {cuotas.map(c => (
                     <tr key={c.numero} className='bg-white dark:bg-slate-900'>
                       <td className='px-3 py-1.5 font-medium text-slate-700 dark:text-slate-300'>
                         {c.numero}
                       </td>
-                      <td className='px-3 py-1.5 text-slate-500 line-through dark:text-slate-400'>
-                        {formatDateCompact(
-                          c.fechaOriginal.toISOString().slice(0, 10)
-                        )}
+                      <td
+                        className={`px-3 py-1.5 text-slate-500 dark:text-slate-400 ${c.cambia ? 'line-through' : ''}`}
+                      >
+                        {formatDateCompact(c.actual)}
                       </td>
                       <td
                         className={`px-3 py-1.5 font-medium ${
-                          sinCambio
-                            ? 'text-slate-700 dark:text-slate-300'
-                            : 'text-amber-700 dark:text-amber-300'
+                          c.cambia
+                            ? 'text-amber-700 dark:text-amber-300'
+                            : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
-                        {formatDateCompact(
-                          c.fechaNueva.toISOString().slice(0, 10)
-                        )}
+                        {formatDateCompact(c.nueva)}
                       </td>
                       <td className='px-3 py-1.5 text-right text-slate-700 dark:text-slate-300'>
                         ${c.valorCuota.toLocaleString('es-CO')}

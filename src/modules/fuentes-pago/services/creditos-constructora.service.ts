@@ -89,9 +89,8 @@ export async function crearCredito(
 // ============================================================
 
 /**
- * Corrige la fecha de inicio de un crédito corriendo todas las fechas de cuotas
- * por el mismo desplazamiento en meses, sin recalcular montos.
- * Operación atómica: elimina cuotas de la versión actual e inserta las corregidas.
+ * Corrige la fecha de inicio de un crédito y el vencimiento de sus cuotas, sin
+ * recalcular montos.
  */
 export async function corregirFechaInicioCredito(params: {
   creditoId: string

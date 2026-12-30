@@ -40,7 +40,7 @@ export async function PATCH(request: NextRequest) {
       )
     }
 
-    const { error } = await admin
+    const { data: procesados, error } = await admin
       .from('pagos_excedentes')
       .update({
         estado: 'procesado',
@@ -51,10 +51,21 @@ export async function PATCH(request: NextRequest) {
       })
       .eq('id', id)
       .eq('estado', 'pendiente')
+      .select('id')
 
     if (error) {
       logger.error('Error procesando pago excedente:', error)
       return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    if (!procesados.length) {
+      return NextResponse.json(
+        {
+          error:
+            'Este excedente ya se procesó o se anuló. Recarga la página para ver su estado.',
+        },
+        { status: 409 }
+      )
     }
 
     return NextResponse.json({ ok: true })

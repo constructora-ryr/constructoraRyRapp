@@ -111,6 +111,8 @@ export interface PayloadReestructuracion {
   nuevo_valor_cuota: number
   nuevo_interes_total: number
   nueva_version: number
+  /** YYYY-MM-DD */
+  nueva_fecha_inicio: string
   /** Lo recibido según la pantalla: si cambió, la BD rechaza la operación */
   monto_recibido: number
   motivo: string

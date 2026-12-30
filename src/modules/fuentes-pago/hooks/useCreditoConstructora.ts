@@ -149,6 +149,7 @@ export function useCreditoConstructora({
           nuevo_valor_cuota: calculo.valorCuotaMensual,
           nuevo_interes_total: calculo.interesTotal,
           nueva_version: nuevaVersion,
+          nueva_fecha_inicio: fechaCuotaParaBD(params.nuevaFechaInicio),
           monto_recibido: montoRecibido,
           motivo: params.motivo ?? 'Reestructuración de crédito',
           notas: params.notas ?? null,
@@ -225,26 +226,14 @@ export function useCreditoConstructora({
         setError(null)
         if (!credito) throw new Error('No hay datos del crédito cargados')
 
-        // Calcular el desplazamiento en meses entre la fecha original y la nueva
-        const fechaOriginal = new Date(
-          credito.fecha_inicio.slice(0, 10) + 'T12:00:00'
-        )
-        const mesesDiff =
-          (nuevaFechaInicio.getFullYear() - fechaOriginal.getFullYear()) * 12 +
-          (nuevaFechaInicio.getMonth() - fechaOriginal.getMonth())
-
-        // Correr cada cuota el mismo número de meses
-        const cuotasCorregidas = periodos.map(p => {
-          const fechaActual = new Date(
-            p.fecha_vencimiento.slice(0, 10) + 'T12:00:00'
-          )
-          const nuevaFecha = sumarMeses(fechaActual, mesesDiff)
-          return {
-            numero_cuota: p.numero_cuota,
-            fecha_vencimiento: fechaCuotaParaBD(nuevaFecha),
-            valor_cuota: p.valor_cuota,
-          }
-        })
+        // Cada cuota vence N meses después del inicio, igual que al crear el plan
+        const cuotasCorregidas = periodos.map(p => ({
+          numero_cuota: p.numero_cuota,
+          fecha_vencimiento: fechaCuotaParaBD(
+            sumarMeses(nuevaFechaInicio, p.numero_cuota)
+          ),
+          valor_cuota: p.valor_cuota,
+        }))
 
         const { error: e } = await corregirFechaInicioCredito({
           creditoId: credito.id,

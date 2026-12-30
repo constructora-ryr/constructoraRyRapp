@@ -6,6 +6,7 @@ import {
   calcularTablaAmortizacion,
   fechaCuotaParaBD,
   saldoCredito,
+  sumarMeses,
 } from './calculos-credito'
 
 // ========================================================
@@ -206,5 +207,42 @@ describe('saldoCredito', () => {
 
   it('nunca es negativo', () => {
     expect(saldoCredito({ monto_total: 100 }, 150)).toBe(0)
+  })
+})
+
+describe('sumarMeses', () => {
+  it('usa el último día cuando el mes es más corto', () => {
+    const inicio = new Date(2026, 0, 31)
+    const fechas = [1, 2, 3, 4].map(n =>
+      fechaCuotaParaBD(sumarMeses(inicio, n))
+    )
+    expect(fechas).toEqual([
+      '2026-02-28',
+      '2026-03-31',
+      '2026-04-30',
+      '2026-05-31',
+    ])
+  })
+
+  it('respeta los años bisiestos, el cambio de año y restar meses', () => {
+    expect(fechaCuotaParaBD(sumarMeses(new Date(2027, 11, 30), 2))).toBe(
+      '2028-02-29'
+    )
+    expect(fechaCuotaParaBD(sumarMeses(new Date(2026, 2, 31), -1))).toBe(
+      '2026-02-28'
+    )
+  })
+
+  it('un plan que empieza el 31 tiene una cuota por mes', () => {
+    const { cuotas } = calcularTablaAmortizacion({
+      capital: 12_000_000,
+      tasaMensual: 1,
+      numCuotas: 12,
+      fechaInicio: new Date(2026, 0, 31),
+    })
+    const meses = cuotas.map(c =>
+      fechaCuotaParaBD(c.fechaVencimiento).slice(0, 7)
+    )
+    expect(new Set(meses).size).toBe(12)
   })
 })

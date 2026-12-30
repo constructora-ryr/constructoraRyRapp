@@ -13,7 +13,8 @@ export interface PagoExcedente {
   monto_pagado: number
   monto_esperado: number
   monto_excedente: number
-  estado: 'pendiente' | 'procesado'
+  /** 'anulado': el pago que lo originó se anuló o cambió de monto */
+  estado: 'pendiente' | 'procesado' | 'anulado'
   fecha_procesado: string | null
   comprobante_url: string | null
   notas: string | null

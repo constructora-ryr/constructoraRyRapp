@@ -260,6 +260,8 @@ export function useAbonosQuery() {
  * - negociacionDetalleKeys: fuentes + historial en vista detalle del cliente
  * - fuentes-pago-neg-tab / abonos-recientes-neg: tab negociación en ficha cliente
  * - historial-cliente: línea de tiempo del cliente
+ * - pagos-excedentes: excedentes por devolver
+ * - negociaciones / clientes / viviendas: su estado sigue al saldo
  */
 async function invalidarQuerysAbono(queryClient: QueryClient) {
   await Promise.all([
@@ -287,6 +289,9 @@ async function invalidarQuerysAbono(queryClient: QueryClient) {
       queryKey: ['historial-cliente'],
       refetchType: 'active',
     }),
+    ...['pagos-excedentes', 'negociaciones', 'clientes', 'viviendas'].map(
+      raiz => queryClient.invalidateQueries({ queryKey: [raiz] })
+    ),
   ])
 }
 
