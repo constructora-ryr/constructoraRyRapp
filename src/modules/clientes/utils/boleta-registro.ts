@@ -7,14 +7,10 @@
  * (documentos-pendientes.utils.ts).
  */
 
-/** "Entregada" la pone "Marcar escriturada"; "Propietario", el pago total */
-const ESTADOS_ESCRITURADA = ['Entregada', 'Propietario']
-
-export function estaEscriturada(
-  estadoVivienda: string | null | undefined
-): boolean {
-  return ESTADOS_ESCRITURADA.includes(estadoVivienda ?? '')
-}
+import {
+  estadoEscritura,
+  type DatosEscritura,
+} from '@/modules/viviendas/utils/escritura'
 
 /** Otros requisitos compartidos que cree el administrador se piden ya mismo */
 export function esBoletaRegistro(
@@ -23,13 +19,13 @@ export function esBoletaRegistro(
   return /boleta.*registro/i.test(tipoDocumento ?? '')
 }
 
-/** Sin el estado de la vivienda se pide ya: mejor avisar de más que ocultarla */
+/** Sin la vivienda, o por confirmar, se pide ya: mejor avisar de más */
 export function esParaMasAdelante(
   tipoDocumento: string | null | undefined,
-  estadoVivienda: string | null | undefined
+  vivienda: DatosEscritura | null | undefined
 ): boolean {
-  if (!estadoVivienda || !esBoletaRegistro(tipoDocumento)) return false
-  return !estaEscriturada(estadoVivienda)
+  if (!vivienda || !esBoletaRegistro(tipoDocumento)) return false
+  return estadoEscritura(vivienda) === 'pendiente'
 }
 
 /** Negociación vigente: activa/suspendida primero, si no la completada */

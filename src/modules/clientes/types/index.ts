@@ -186,6 +186,8 @@ export interface Negociacion {
     id: string
     numero: string
     estado?: string
+    /** null = por confirmar */
+    escriturada?: boolean | null
     tipo_vivienda?: string
     valor_total: number
     manzanas?: {

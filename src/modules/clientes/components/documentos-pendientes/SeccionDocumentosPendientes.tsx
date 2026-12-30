@@ -21,14 +21,15 @@ import {
   esBoletaRegistro,
   esParaMasAdelante,
 } from '@/modules/clientes/utils/boleta-registro'
+import type { DatosEscritura } from '@/modules/viviendas/utils/escritura'
 import { cn } from '@/shared/utils/helpers'
 
 import { TIPO_COMPARTIDO as COMPARTIDO, iconoDeFuente } from './estilo-fuente'
 
 interface SeccionDocumentosPendientesProps {
   clienteId: string
-  /** Estado de la vivienda de la negociación vigente */
-  estadoVivienda?: string
+  /** Vivienda de la negociación vigente */
+  vivienda?: DatosEscritura
   onSubirDocumento?: (
     pendienteId: string,
     tipoDocumento: string,
@@ -51,7 +52,7 @@ interface FilaPendiente {
 /** Filas agrupadas por fuente; la documentación final (compartida) va al final */
 function ordenarFilas(
   documentos: DocumentoPendiente[],
-  estadoVivienda: string | undefined
+  vivienda: DatosEscritura | undefined
 ): FilaPendiente[] {
   const porFuente = new Map<string, FilaPendiente[]>()
 
@@ -78,7 +79,7 @@ function ordenarFilas(
       obligatorio: doc.metadata?.nivel_validacion === 'DOCUMENTO_OBLIGATORIO',
       compartido,
       detalle,
-      masAdelante: esParaMasAdelante(doc.tipo_documento, estadoVivienda),
+      masAdelante: esParaMasAdelante(doc.tipo_documento, vivienda),
       metadata: doc.metadata,
     })
     porFuente.set(clave, grupo)
@@ -170,7 +171,7 @@ function FilaDocumento({
 
 export function SeccionDocumentosPendientes({
   clienteId,
-  estadoVivienda,
+  vivienda,
   onSubirDocumento,
 }: SeccionDocumentosPendientesProps) {
   const [expandido, setExpandido] = useState(true)
@@ -179,8 +180,8 @@ export function SeccionDocumentosPendientes({
     useDocumentosPendientes(clienteId)
 
   const filas = useMemo(
-    () => ordenarFilas(documentosPendientes, estadoVivienda),
-    [documentosPendientes, estadoVivienda]
+    () => ordenarFilas(documentosPendientes, vivienda),
+    [documentosPendientes, vivienda]
   )
   const ahora = filas.filter(f => !f.masAdelante)
   const despues = filas.filter(f => f.masAdelante)

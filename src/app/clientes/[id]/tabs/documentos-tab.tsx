@@ -155,9 +155,7 @@ export function DocumentosTab({ cliente }: DocumentosTabProps) {
       {canCreate ? (
         <SeccionDocumentosPendientes
           clienteId={cliente.id}
-          estadoVivienda={
-            negociacionVigente(cliente.negociaciones)?.viviendas?.estado
-          }
+          vivienda={negociacionVigente(cliente.negociaciones)?.viviendas}
           onSubirDocumento={(pendienteId, tipoDocumento, metadata) => {
             // Cualquier documento vinculado a una fuente de pago usa el modal especializado.
             // El uploader genérico solo se usa para documentos sin fuente (cédula, etc.).

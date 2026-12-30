@@ -76,6 +76,8 @@ export interface NegociacionDetalle {
     es_esquinera?: boolean
     /** Fecha en que se firmó la escritura */
     fecha_entrega?: string | null
+    /** null = por confirmar */
+    escriturada?: boolean | null
     estado?: string
     manzanas?: {
       nombre: string

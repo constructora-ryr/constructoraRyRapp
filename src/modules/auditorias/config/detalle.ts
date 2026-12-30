@@ -87,6 +87,7 @@ export const DETALLE: Record<string, DetalleTabla> = {
       'area_lote',
       'area_construida',
       'tipo_vivienda',
+      'escriturada',
       'fecha_entrega',
     ],
   },

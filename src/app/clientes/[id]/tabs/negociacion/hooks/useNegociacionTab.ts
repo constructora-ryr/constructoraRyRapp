@@ -239,7 +239,7 @@ export function useNegociacionTab({ cliente }: UseNegociacionTabProps) {
   const docsPendientes = useDocumentosPendientesNeg({
     clienteId: cliente.id,
     negociacionId: negociacion?.id,
-    estadoVivienda: negociacion?.vivienda?.estado,
+    vivienda: negociacion?.vivienda,
   })
 
   // ─── Abonos recientes ──────────────────────────────────────────────────

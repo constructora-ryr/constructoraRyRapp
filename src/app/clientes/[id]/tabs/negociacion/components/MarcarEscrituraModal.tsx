@@ -7,9 +7,13 @@ import { toast } from 'sonner'
 
 import { getTodayDateString } from '@/lib/utils/date.utils'
 
+import { guardarEscritura } from '../guardar-escritura'
+
 interface MarcarEscrituraModalProps {
   viviendaId: string
   viviendaLabel: string
+  /** Ya pagada: sigue como Saldada y la firma pudo ser hace tiempo */
+  pagada: boolean
   onClose: () => void
   onExitosa: () => void
 }
@@ -17,26 +21,22 @@ interface MarcarEscrituraModalProps {
 export function MarcarEscrituraModal({
   viviendaId,
   viviendaLabel,
+  pagada,
   onClose,
   onExitosa,
 }: MarcarEscrituraModalProps) {
-  const [fecha, setFecha] = useState(getTodayDateString())
+  const [fecha, setFecha] = useState(pagada ? '' : getTodayDateString())
+  const [sinFecha, setSinFecha] = useState(false)
   const [guardando, setGuardando] = useState(false)
 
   const handleConfirmar = async () => {
-    if (!fecha) return
+    if (!sinFecha && !fecha) return
     setGuardando(true)
     try {
-      const res = await fetch('/api/viviendas/escriturar', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          vivienda_id: viviendaId,
-          fecha_escritura: fecha,
-        }),
+      await guardarEscritura({
+        vivienda_id: viviendaId,
+        fecha_escritura: sinFecha ? null : fecha,
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Error desconocido')
       toast.success('Vivienda marcada como Escriturada')
       onExitosa()
     } catch (err) {
@@ -65,23 +65,34 @@ export function MarcarEscrituraModal({
           </div>
         </div>
         <p className='mb-4 text-[12px] text-slate-600 dark:text-slate-300'>
-          Esta acción indica que se firmaron las escrituras públicas. La
-          vivienda pasará a estado{' '}
-          <span className='font-semibold text-slate-700 dark:text-slate-200'>
-            Escriturada
-          </span>{' '}
-          y ya no podrá trasladarse.
+          {pagada
+            ? 'Confirma que la escritura pública ya se firmó. La vivienda sigue como Saldada.'
+            : 'Confirma que la escritura pública ya se firmó. La vivienda pasará a Escriturada y ya no podrá trasladarse.'}
         </p>
-        <label className='mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400'>
+        <label
+          htmlFor='fecha-escritura'
+          className='mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400'
+        >
           Fecha de escritura
         </label>
         <input
+          id='fecha-escritura'
           type='date'
-          value={fecha}
+          value={sinFecha ? '' : fecha}
+          disabled={sinFecha}
           onChange={e => setFecha(e.target.value)}
           max={getTodayDateString()}
-          className='mb-4 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+          className='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#c62828] focus:outline-none focus:ring-2 focus:ring-[#c62828]/20 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
         />
+        <label className='mb-4 mt-1 flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200'>
+          <input
+            type='checkbox'
+            checked={sinFecha}
+            onChange={e => setSinFecha(e.target.checked)}
+            className='h-4 w-4 accent-[#c62828]'
+          />
+          No sé la fecha, la agrego después
+        </label>
         <div className='flex gap-2'>
           <button
             onClick={onClose}
@@ -92,7 +103,7 @@ export function MarcarEscrituraModal({
           </button>
           <button
             onClick={() => void handleConfirmar()}
-            disabled={!fecha || guardando}
+            disabled={(!sinFecha && !fecha) || guardando}
             className='flex-1 rounded-lg bg-[#c62828] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#a81f22] disabled:opacity-50'
           >
             {guardando ? 'Guardando...' : 'Confirmar'}

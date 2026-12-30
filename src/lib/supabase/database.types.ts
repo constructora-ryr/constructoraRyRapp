@@ -2737,6 +2737,7 @@ export type Database = {
           certificado_tradicion_url: string | null
           cliente_id: string | null
           es_esquinera: boolean | null
+          escriturada: boolean | null
           estado: string
           fecha_actualizacion: string | null
           fecha_asignacion: string | null
@@ -2766,6 +2767,7 @@ export type Database = {
           certificado_tradicion_url?: string | null
           cliente_id?: string | null
           es_esquinera?: boolean | null
+          escriturada?: boolean | null
           estado?: string
           fecha_actualizacion?: string | null
           fecha_asignacion?: string | null
@@ -2795,6 +2797,7 @@ export type Database = {
           certificado_tradicion_url?: string | null
           cliente_id?: string | null
           es_esquinera?: boolean | null
+          escriturada?: boolean | null
           estado?: string
           fecha_actualizacion?: string | null
           fecha_asignacion?: string | null

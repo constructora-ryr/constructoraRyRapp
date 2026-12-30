@@ -144,7 +144,7 @@ export default function ClienteDetalleClient({
     d =>
       d.estado === 'Pendiente' &&
       d.metadata?.nivel_validacion === 'DOCUMENTO_OBLIGATORIO' &&
-      !esParaMasAdelante(d.tipo_documento, negociacion?.viviendas?.estado)
+      !esParaMasAdelante(d.tipo_documento, negociacion?.viviendas)
   ).length
 
   // La pestaña llega en la URL (?tab=…): si el usuario no tiene permiso para

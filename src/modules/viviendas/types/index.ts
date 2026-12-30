@@ -39,7 +39,8 @@ export interface Vivienda {
   negociacion_id?: string // ? NUEVO (2025-10-22): FK a negociaciones
   fecha_asignacion?: string
   fecha_pago_completo?: string
-  fecha_entrega?: string // ? NUEVO (2025-10-22): Requerida cuando estado='Entregada'
+  escriturada?: boolean | null // null = por confirmar
+  fecha_entrega?: string // Firma de la escritura; puede no saberse
 
   // Relaciones
   manzanas?: {

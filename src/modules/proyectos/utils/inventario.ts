@@ -62,7 +62,11 @@ export function partesInventario(
     ? [
         {
           id: 'escrituradas',
-          label: uno(inv.escrituradas, 'escriturada', 'escrituradas'),
+          label: uno(
+            inv.escrituradas,
+            'escriturada o pagada',
+            'escrituradas o pagadas'
+          ),
           n: inv.escrituradas,
           color: 'bg-zinc-900 dark:bg-white',
         },

@@ -18,16 +18,27 @@ import {
 import { formatDateCompact } from '@/lib/utils/date.utils'
 import type { Vivienda } from '@/modules/viviendas/types'
 import {
+  estadoEscritura,
+  type EstadoEscritura,
+} from '@/modules/viviendas/utils/escritura'
+import {
   BotonCopiar,
   FilaDato,
   ListaDatos,
   TarjetaDetalle,
 } from '@/shared/components/detalle'
 
+const TEXTO_ESCRITURA: Record<EstadoEscritura, string> = {
+  firmada: 'Firmada',
+  por_confirmar: 'Por confirmar',
+  pendiente: 'Pendiente de firma',
+}
+
 const m2 = (v?: number | null) => (v ? `${Number(v)} m²` : '')
 
 export function TarjetaDatosLegales({ vivienda }: { vivienda: Vivienda }) {
   const matricula = vivienda.matricula_inmobiliaria
+  const escritura = estadoEscritura(vivienda)
   return (
     <TarjetaDetalle icon={ScrollText} titulo='Datos legales'>
       <ListaDatos>
@@ -64,9 +75,14 @@ export function TarjetaDatosLegales({ vivienda }: { vivienda: Vivienda }) {
             {formatDateCompact(String(vivienda.fecha_creacion))}
           </FilaDato>
         ) : null}
-        {vivienda.fecha_entrega ? (
-          <FilaDato icon={Stamp} tono='ambar' label='Escriturada'>
-            {formatDateCompact(vivienda.fecha_entrega)}
+        {vivienda.estado !== 'Disponible' ? (
+          <FilaDato icon={Stamp} tono='ambar' label='Escritura'>
+            {TEXTO_ESCRITURA[escritura]}
+            {escritura === 'firmada'
+              ? vivienda.fecha_entrega
+                ? ` el ${formatDateCompact(vivienda.fecha_entrega)}`
+                : ', fecha sin registrar'
+              : null}
           </FilaDato>
         ) : null}
       </ListaDatos>

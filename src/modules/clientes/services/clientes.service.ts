@@ -221,6 +221,7 @@ class ClientesService {
             id,
             numero,
             estado,
+            escriturada,
             tipo_vivienda,
             manzanas!viviendas_manzana_id_fkey (
               nombre,

@@ -20,6 +20,7 @@ import {
   PauseCircle,
   Stamp,
   Wallet,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -27,6 +28,7 @@ import {
   formatDateForDisplay,
   getTodayDateString,
 } from '@/lib/utils/date.utils'
+import type { EstadoEscritura } from '@/modules/viviendas/utils/escritura'
 import { CabeceraTarjeta, SUPERFICIE } from '@/shared/components/detalle'
 import { BotonSecundario, InsigniaEstado } from '@/shared/components/list-page'
 import {
@@ -72,7 +74,7 @@ export interface EtapasNegociacionCardProps {
   vivienda?: string
   fechaPromesa: string | null
   /** null = no aplica (negociación cerrada: la casa puede ser de otro) */
-  escritura: { firmada: boolean; fecha: string | null } | null
+  escritura: { estado: EstadoEscritura; fecha: string | null } | null
   pagoCompleto: { hecho: boolean; fecha: string | null }
   /** Permisos */
   puedeEditarPromesa: boolean
@@ -81,6 +83,8 @@ export interface EtapasNegociacionCardProps {
   onGuardarFechaPromesa: (fecha: string) => Promise<void>
   onGuardarFechaEscritura: (fecha: string) => Promise<void>
   onEscriturar?: () => void
+  /** Por confirmar: responder que todavía no se firma */
+  onSinEscriturar?: () => void
   onTrasladar?: () => void
   onRenunciar?: () => void
 }
@@ -91,6 +95,8 @@ export function EtapasNegociacionCard(p: EtapasNegociacionCardProps) {
     label: p.estado,
     icon: CheckCircle2,
   }
+
+  const porConfirmar = p.escritura?.estado === 'por_confirmar'
 
   return (
     <section className={cn(SUPERFICIE, 'overflow-hidden')}>
@@ -147,9 +153,9 @@ export function EtapasNegociacionCard(p: EtapasNegociacionCardProps) {
           <Etapa
             icon={Stamp}
             titulo='Firma de la escritura'
-            hecha={p.escritura.firmada}
+            hecha={p.escritura.estado === 'firmada'}
           >
-            {p.escritura.firmada ? (
+            {p.escritura.estado === 'firmada' ? (
               <CampoEditable
                 editable={p.puedeEditarFechaEscritura}
                 tipo='date'
@@ -161,17 +167,27 @@ export function EtapasNegociacionCard(p: EtapasNegociacionCardProps) {
                 {p.escritura.fecha ? (
                   <Fecha valor={p.escritura.fecha} />
                 ) : (
-                  <Pendiente>Sin fecha registrada</Pendiente>
+                  <>
+                    Firmada
+                    <Pendiente>, fecha sin registrar</Pendiente>
+                  </>
                 )}
               </CampoEditable>
             ) : (
               <>
-                <Pendiente>Sin escriturar</Pendiente>
+                <Pendiente>
+                  {porConfirmar ? 'Por confirmar: ¿ya se firmó?' : 'Pendiente'}
+                </Pendiente>
                 {p.onEscriturar ? (
-                  <span className='mt-2 block'>
+                  <span className='mt-2 flex flex-wrap gap-2'>
                     <BotonSecundario icon={Stamp} onClick={p.onEscriturar}>
-                      Marcar escriturada
+                      {porConfirmar ? 'Sí, ya se firmó' : 'Marcar escriturada'}
                     </BotonSecundario>
+                    {porConfirmar && p.onSinEscriturar ? (
+                      <BotonSecundario icon={X} onClick={p.onSinEscriturar}>
+                        Todavía no
+                      </BotonSecundario>
+                    ) : null}
                   </span>
                 ) : null}
               </>

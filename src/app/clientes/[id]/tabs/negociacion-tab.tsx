@@ -23,13 +23,13 @@ import { clientesKeys } from '@/modules/clientes/hooks/useClientesQuery'
 import type { FuentePago } from '@/modules/clientes/services/fuentes-pago.service'
 import { negociacionesService } from '@/modules/clientes/services/negociaciones.service'
 import type { Cliente } from '@/modules/clientes/types'
-import { estaEscriturada } from '@/modules/clientes/utils/boleta-registro'
 import { porcentajeDescuento } from '@/modules/clientes/utils/calculo-valor'
 import { calcularTotalesNegociacion } from '@/modules/clientes/utils/totales-negociacion'
 import { CuotasCreditoTab } from '@/modules/fuentes-pago/components/CuotasCreditoTab'
 import { RegistrarRenunciaModal } from '@/modules/renuncias/components/modals/RegistrarRenunciaModal'
 import { usePermisosQuery } from '@/modules/usuarios/hooks/usePermisosQuery'
 import { viviendasKeys } from '@/modules/viviendas/hooks/useViviendasQuery'
+import { estadoEscritura } from '@/modules/viviendas/utils/escritura'
 import { esCreditoConstructora } from '@/shared/constants/fuentes-pago.constants'
 
 import { NegociacionEsqueleto } from '../components/TabsEsqueletos'
@@ -50,6 +50,7 @@ import {
   SinNegociacion,
   ValorViviendaCard,
 } from './negociacion/components'
+import { guardarEscritura } from './negociacion/guardar-escritura'
 import { LABELS_TIPO_DESCUENTO, useNegociacionTab } from './negociacion/hooks'
 
 interface NegociacionTabProps {
@@ -152,6 +153,14 @@ export function NegociacionTab({
   const esActiva = negociacion.estado === 'Activa'
 
   const vivienda = negociacion.vivienda
+  const escriturada = !!vivienda && estadoEscritura(vivienda) === 'firmada'
+  // Una casa puede terminar de pagarse antes de firmar la escritura
+  const puedeMarcarEscritura =
+    puedeEscritura &&
+    puedeEditarVivienda &&
+    !!vivienda &&
+    !escriturada &&
+    (esActiva || negociacion.estado === 'Completada')
   const descuento = negociacion.descuento_aplicado ?? 0
 
   const { baseTotal, totalAbonado, saldo } = calcularTotalesNegociacion({
@@ -184,21 +193,25 @@ export function NegociacionTab({
     ])
 
   const guardarFechaEscritura = async (fecha: string) => {
-    const res = await fetch('/api/viviendas/escriturar', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        vivienda_id: vivienda?.id,
-        fecha_escritura: fecha,
-        solo_fecha: true,
-      }),
+    await guardarEscritura({
+      vivienda_id: vivienda?.id,
+      fecha_escritura: fecha,
+      solo_fecha: true,
     })
-    if (!res.ok) {
-      const data = await res.json().catch(() => null)
-      throw new Error(data?.error ?? 'No se pudo guardar la fecha')
-    }
     toast.success('Fecha de escritura actualizada')
     await refrescarEscritura()
+  }
+
+  const confirmarSinEscriturar = async () => {
+    try {
+      await guardarEscritura({ vivienda_id: vivienda?.id, escriturada: false })
+      toast.success('Escritura marcada como pendiente')
+      await refrescarEscritura()
+    } catch (err) {
+      toast.error('No se pudo guardar', {
+        description: err instanceof Error ? err.message : undefined,
+      })
+    }
   }
 
   const creditoExpandido = fuentesPago.find(
@@ -253,7 +266,7 @@ export function NegociacionTab({
         escritura={
           vivienda && negociacion.estado !== 'Cerrada por Traslado'
             ? {
-                firmada: estaEscriturada(vivienda.estado),
+                estado: estadoEscritura(vivienda),
                 fecha: vivienda.fecha_entrega ?? null,
               }
             : null
@@ -276,13 +289,14 @@ export function NegociacionTab({
         }
         onGuardarFechaEscritura={guardarFechaEscritura}
         onEscriturar={
-          puedeEscritura && esActiva && vivienda?.estado === 'Asignada'
-            ? () => setModalEscriturarOpen(true)
-            : undefined
+          puedeMarcarEscritura ? () => setModalEscriturarOpen(true) : undefined
+        }
+        onSinEscriturar={
+          puedeMarcarEscritura ? () => void confirmarSinEscriturar() : undefined
         }
         onTrasladar={
           // Escriturada: el servicio de traslados la rechaza
-          puedeTrasladar && esActiva && vivienda?.estado !== 'Entregada'
+          puedeTrasladar && esActiva && !escriturada
             ? () =>
                 router.push(
                   `/clientes/${cliente.id}/traslado-vivienda?negociacion_id=${negociacion.id}&nombre=${encodeURIComponent(`${cliente.nombres} ${cliente.apellidos}`)}`
@@ -471,6 +485,7 @@ export function NegociacionTab({
               ? `Manzana ${vivienda.manzanas.nombre} Casa ${vivienda.numero}`
               : 'Vivienda asignada'
           }
+          pagada={vivienda.estado === 'Propietario'}
           onClose={() => setModalEscriturarOpen(false)}
           onExitosa={async () => {
             setModalEscriturarOpen(false)
