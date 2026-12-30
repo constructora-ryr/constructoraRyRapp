@@ -3,6 +3,7 @@
  * Todos los métodos de escritura de documentos, separados de las queries.
  */
 import { supabase } from '@/lib/supabase/client'
+import { asegurarArchivoLegible } from '@/lib/utils/archivo-legible'
 import { logger } from '@/lib/utils/logger'
 import { auditService } from '@/services/audit.service'
 import type { DocumentoProyecto } from '@/shared/documentos/types/documento.types'
@@ -111,6 +112,7 @@ export class DocumentosMutacionesService {
     const storagePath = `${entidad_id}/${categoriaNombre}/${nombreArchivo}`
 
     // 4. Subir archivo a Supabase Storage
+    await asegurarArchivoLegible(archivo)
     const { error: uploadError } = await supabase.storage
       .from(config.bucket)
       .upload(storagePath, archivo, { cacheControl: '3600', upsert: false })

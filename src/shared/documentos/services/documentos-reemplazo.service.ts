@@ -3,6 +3,7 @@
 // ============================================
 
 import { supabase } from '@/lib/supabase/client'
+import { asegurarArchivoLegible } from '@/lib/utils/archivo-legible'
 import { logger } from '@/lib/utils/logger'
 import { auditService } from '@/services/audit.service'
 
@@ -41,6 +42,8 @@ export class DocumentosReemplazoService {
     let documento: DocumentoRegistroComun | null = null
 
     try {
+      await asegurarArchivoLegible(nuevoArchivo)
+
       // ============================================
       // 1. VALIDACIÓN DE SEGURIDAD
       // ============================================

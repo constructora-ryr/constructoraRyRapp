@@ -3,6 +3,7 @@
 // ============================================
 
 import { supabase } from '@/lib/supabase/client'
+import { asegurarArchivoLegible } from '@/lib/utils/archivo-legible'
 import { logger } from '@/lib/utils/logger'
 import { auditService } from '@/services/audit.service'
 
@@ -36,6 +37,9 @@ export class DocumentosVersionesService {
     fechaVencimiento?: string
   ): Promise<DocumentoProyecto> {
     const config = obtenerConfiguracionEntidad(tipoEntidad)
+
+    // Antes de tocar las versiones: si no se puede leer, no se cambia nada
+    await asegurarArchivoLegible(archivo)
 
     // 1. Obtener documento original
     const { data: docOriginalResult, error: fetchError } = await supabase

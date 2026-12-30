@@ -3,6 +3,7 @@
 // ============================================================
 
 import { supabase } from '@/lib/supabase/client'
+import { asegurarArchivoLegible } from '@/lib/utils/archivo-legible'
 import { logger } from '@/lib/utils/logger'
 
 const BUCKET = 'comprobantes-abonos'
@@ -52,6 +53,8 @@ export async function subirComprobante(
       `Tipo de archivo no permitido: ${archivo.type}. Solo se aceptan JPG, PNG, WebP o PDF.`
     )
   }
+
+  await asegurarArchivoLegible(archivo)
 
   const { error } = await supabase.storage.from(BUCKET).upload(path, archivo, {
     cacheControl: '3600',

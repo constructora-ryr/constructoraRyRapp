@@ -32,6 +32,8 @@ export interface AlertaDevolucionItem {
   cliente: string | null
   vivienda: string | null
   monto: number
+  /** Dinero que falta por llegar antes de poder devolver. v5+ */
+  porRecibir?: number
 }
 
 export interface UltimoAbono {
@@ -54,7 +56,7 @@ export interface UltimoAbono {
 /**
  * Estadísticas del dashboard en 1 round-trip vía RPC `get_dashboard_stats()`.
  * La función es SECURITY INVOKER: cada usuario agrega solo lo que RLS le deja
- * ver. Ver supabase/migrations/20261020_dashboard_stats_rpc_v4.sql
+ * ver. Ver supabase/migrations/20261231_dashboard_stats_rpc_v5.sql
  */
 export interface DashboardStatsData {
   generadoEn: string
@@ -131,6 +133,11 @@ export interface DashboardStatsData {
     devolucionesPendientes?: {
       total: number
       monto: number
+      /** Se pueden pagar ya. v5+ */
+      listas?: { total: number; monto: number }
+      /** Falta recibir dinero de las fuentes. v5+ */
+      enEspera?: { total: number; monto: number }
+      /** Top 10: primero las listas */
       items: AlertaDevolucionItem[]
     }
     /** Hasta v3 */

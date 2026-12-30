@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase/client'
+import { asegurarArchivoLegible } from '@/lib/utils/archivo-legible'
 import { errorLog } from '@/lib/utils/logger'
 
 import { obtenerPorId } from './viviendas-consultas.service'
@@ -29,6 +30,8 @@ export async function subirCertificado(
   if (!manzana?.proyecto_id) {
     throw new Error('No se pudo obtener el proyecto de la manzana')
   }
+
+  await asegurarArchivoLegible(file)
 
   const fileName = `certificado_${manzanaId}_${numeroVivienda}_${Date.now()}.pdf`
   const filePath = `${manzana.proyecto_id}/certificados/${fileName}`

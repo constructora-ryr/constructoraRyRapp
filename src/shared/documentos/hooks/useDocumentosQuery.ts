@@ -18,6 +18,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
+import { mensajeErrorSubida } from '@/lib/utils/archivo-legible'
 import { logger } from '@/lib/utils/logger'
 
 import { CategoriasService } from '../services'
@@ -222,7 +223,7 @@ export function useSubirDocumentoMutation(
     },
     onError: (error: Error) => {
       toast.error('Error al subir documento', {
-        description: error.message,
+        description: mensajeErrorSubida(error),
       })
     },
   })

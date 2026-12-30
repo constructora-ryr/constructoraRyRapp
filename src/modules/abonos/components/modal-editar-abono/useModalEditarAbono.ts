@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react'
 
+import { MENSAJE_ARCHIVO_NO_LEGIBLE } from '@/lib/utils/archivo-legible'
 import { formatDateCompact, formatDateForInput } from '@/lib/utils/date.utils'
 import { formatCurrency } from '@/shared/utils/format'
 
@@ -184,8 +185,12 @@ export function useModalEditarAbono({
             nuevoComprobante
           )
           nuevaUrlComprobante = await subirComprobante(path, nuevoComprobante)
-        } catch {
-          setError('Error al subir el comprobante. Intenta de nuevo.')
+        } catch (err) {
+          setError(
+            err instanceof Error && err.message === MENSAJE_ARCHIVO_NO_LEGIBLE
+              ? err.message
+              : 'Error al subir el comprobante. Intenta de nuevo.'
+          )
           setIsSubmitting(false)
           setSubiendoComprobante(false)
           return

@@ -3,15 +3,26 @@
 import { memo, type ReactNode } from 'react'
 
 import { motion } from 'framer-motion'
-import { ChevronRight, FileX, UserRound } from 'lucide-react'
+import {
+  ChevronRight,
+  CircleCheck,
+  FileX,
+  Hourglass,
+  UserRound,
+} from 'lucide-react'
 
 import Link from 'next/link'
 
 import { construirURLCliente } from '@/lib/utils/slug.utils'
 import { PlacaCasa } from '@/shared/components/list-page'
 import { conPestana } from '@/shared/hooks/usePestanaUrl'
+import { formatCurrency } from '@/shared/utils/format'
 
-import type { DashboardStatsData } from '../hooks/useDashboardStats'
+import type {
+  AlertaDevolucionItem,
+  DashboardStatsData,
+} from '../hooks/useDashboardStats'
+import { resumirDevoluciones } from '../utils/devoluciones'
 
 import { Monto } from './Monto'
 
@@ -93,22 +104,89 @@ interface DevolucionesPanelProps {
   permisos: DevolucionesPermisos
 }
 
-/** Detalle de lo que se debe devolver; el total va en los indicadores */
+interface GrupoDevolucionesProps {
+  titulo: string
+  ayuda?: string
+  icono: ReactNode
+  monto: number
+  children: ReactNode
+}
+
+function GrupoDevoluciones({
+  titulo,
+  ayuda,
+  icono,
+  monto,
+  children,
+}: GrupoDevolucionesProps) {
+  return (
+    <div className='mt-5'>
+      <div className='flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5 dark:border-slate-700'>
+        <div className='min-w-0'>
+          <h3 className='flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white'>
+            {icono}
+            {titulo}
+          </h3>
+          {ayuda ? (
+            <p className='mt-0.5 text-[13px] text-slate-600 dark:text-slate-400'>
+              {ayuda}
+            </p>
+          ) : null}
+        </div>
+        {monto > 0 ? (
+          <Monto
+            value={monto}
+            className='shrink-0 text-sm font-bold text-slate-900 dark:text-white'
+          />
+        ) : null}
+      </div>
+      <ul className='-mx-2 divide-y divide-slate-100 dark:divide-slate-700/50'>
+        {children}
+      </ul>
+    </div>
+  )
+}
+
+/** Detalle de lo que se debe devolver, separado por si ya se puede pagar */
 function DevolucionesPanelComponent({
   alertas,
   permisos,
 }: DevolucionesPanelProps) {
-  const devoluciones = alertas.devolucionesPendientes ?? {
-    total: 0,
-    monto: 0,
-    items: [],
-  }
+  const { listas, enEspera, ocultos } = resumirDevoluciones(alertas)
   const renuncias = alertas.renunciasPendientes
-  const totalCasos = devoluciones.total + renuncias.total
-  const totalMonto = devoluciones.monto + renuncias.monto
-  const ocultos = devoluciones.total - devoluciones.items.length
 
-  if (totalCasos === 0) return null
+  if (listas.total + enEspera.total === 0) return null
+
+  const fila = (d: AlertaDevolucionItem) => (
+    <li key={d.refId}>
+      <FilaDevolucion
+        placa={
+          d.vivienda?.replace(/\s+/g, '') || (
+            <UserRound className='h-4 w-4' aria-hidden />
+          )
+        }
+        titulo={d.cliente ?? 'Cliente'}
+        motivo={
+          (d.porRecibir ?? 0) >= 1
+            ? `Faltan ${formatCurrency(d.porRecibir ?? 0)} por recibir`
+            : ORIGEN_LABEL[d.origen]
+        }
+        monto={d.monto}
+        // La ficha abre en Negociación, donde se registra la devolución
+        href={
+          permisos.clientes
+            ? conPestana(
+                construirURLCliente({
+                  id: d.clienteId,
+                  nombre_completo: d.cliente ?? undefined,
+                }),
+                'negociacion'
+              )
+            : undefined
+        }
+      />
+    </li>
+  )
 
   return (
     <motion.section
@@ -125,77 +203,55 @@ function DevolucionesPanelComponent({
       >
         Devoluciones a clientes
       </h2>
-      <p className='mt-1 text-sm text-slate-500 dark:text-slate-400'>
-        {totalCasos} {plural(totalCasos, 'pendiente')}
-        {totalMonto > 0 ? (
-          <>
-            {' · '}
-            <Monto
-              value={totalMonto}
-              className='font-semibold text-slate-900 dark:text-white'
-            />{' '}
-            en total
-          </>
-        ) : null}
-      </p>
 
-      <ul className='-mx-2 mt-4 divide-y divide-slate-100 border-t border-slate-200 dark:divide-slate-700/50 dark:border-slate-700'>
-        {devoluciones.items.map(d => (
-          <li key={d.refId}>
-            <FilaDevolucion
-              placa={
-                d.vivienda?.replace(/\s+/g, '') || (
-                  <UserRound className='h-4 w-4' aria-hidden />
-                )
-              }
-              titulo={d.cliente ?? 'Cliente'}
-              motivo={ORIGEN_LABEL[d.origen]}
-              monto={d.monto}
-              // La ficha abre en Negociación, donde se registra la devolución
-              href={
-                permisos.clientes
-                  ? conPestana(
-                      construirURLCliente({
-                        id: d.clienteId,
-                        nombre_completo: d.cliente ?? undefined,
-                      }),
-                      'negociacion'
-                    )
-                  : undefined
-              }
+      {listas.total > 0 ? (
+        <GrupoDevoluciones
+          titulo='Listas para pagar'
+          icono={
+            <CircleCheck
+              className='h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400'
+              aria-hidden
             />
-          </li>
-        ))}
+          }
+          monto={listas.monto}
+        >
+          {listas.items.map(fila)}
+          {renuncias.total > 0 ? (
+            <li>
+              <FilaDevolucion
+                placa={<FileX className='h-4 w-4' aria-hidden />}
+                titulo={`${renuncias.total} ${plural(renuncias.total, 'renuncia')} por devolver`}
+                motivo='Devolución de abonos tras la renuncia'
+                monto={renuncias.monto}
+                href={permisos.renuncias ? '/renuncias' : undefined}
+              />
+            </li>
+          ) : null}
+        </GrupoDevoluciones>
+      ) : null}
 
-        {renuncias.total > 0 ? (
-          <li>
-            <FilaDevolucion
-              placa={<FileX className='h-4 w-4' aria-hidden />}
-              titulo={`${renuncias.total} ${plural(renuncias.total, 'renuncia')} por devolver`}
-              motivo='Devolución de abonos tras la renuncia'
-              monto={renuncias.monto}
-              href={permisos.renuncias ? '/renuncias' : undefined}
+      {enEspera.total > 0 ? (
+        <GrupoDevoluciones
+          titulo='Esperando dinero'
+          ayuda='Se podrán pagar cuando llegue todo lo de sus fuentes de pago.'
+          icono={
+            <Hourglass
+              className='h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400'
+              aria-hidden
             />
-          </li>
-        ) : null}
+          }
+          monto={enEspera.monto}
+        >
+          {enEspera.items.map(fila)}
+        </GrupoDevoluciones>
+      ) : null}
 
-        {ocultos > 0 ? (
-          <li className='px-2 pt-3 text-[13px] text-slate-600 dark:text-slate-400'>
-            y {ocultos} {plural(ocultos, 'cliente')} más
-          </li>
-        ) : null}
-      </ul>
+      {ocultos > 0 ? (
+        <p className='mt-3 text-[13px] text-slate-600 dark:text-slate-400'>
+          y {ocultos} {plural(ocultos, 'caso')} más
+        </p>
+      ) : null}
     </motion.section>
-  )
-}
-
-/** Casos pendientes (excedentes + renuncias) */
-export function contarDevoluciones(
-  alertas: DashboardStatsData['alertas']
-): number {
-  return (
-    (alertas.devolucionesPendientes?.total ?? 0) +
-    alertas.renunciasPendientes.total
   )
 }
 

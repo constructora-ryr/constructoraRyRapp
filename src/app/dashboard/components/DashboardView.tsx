@@ -21,10 +21,11 @@ import {
   getContextoFecha,
   pctChange,
 } from '../utils/dashboard-format'
+import { resumirDevoluciones } from '../utils/devoluciones'
 
 import { ClientesCard } from './ClientesCard'
 import { DashboardHero, type HeroAction } from './DashboardHero'
-import { contarDevoluciones, DevolucionesPanel } from './DevolucionesPanel'
+import { DevolucionesPanel } from './DevolucionesPanel'
 import { KpiCard, type KpiCardProps, type KpiDelta } from './KpiCard'
 import { ProyectosCard } from './ProyectosCard'
 import { RecaudoChart } from './RecaudoChart'
@@ -122,10 +123,8 @@ export function DashboardView({
   const pctVendidas =
     s.viviendas.total > 0 ? Math.round((vendidas / s.viviendas.total) * 100) : 0
 
-  const casosDevolucion = contarDevoluciones(s.alertas)
-  const montoDevolucion =
-    (s.alertas.devolucionesPendientes?.monto ?? 0) +
-    s.alertas.renunciasPendientes.monto
+  const { listas, enEspera } = resumirDevoluciones(s.alertas)
+  const textoEnEspera = `${formatCOPCompact(enEspera.monto)} en espera de dinero`
 
   // Cada KPI se muestra solo si el usuario puede ver su módulo: RLS devolvería
   // ceros y un "$0" engaña más que no mostrarlo
@@ -168,20 +167,23 @@ export function DashboardView({
   }
   if (permisos.negociaciones || permisos.renuncias) {
     kpis.push(
-      casosDevolucion > 0
+      listas.total > 0
         ? {
             label: 'Por devolver a clientes',
-            value: montoDevolucion,
+            value: listas.monto,
             format: formatCOPCompact,
             montoCompleto: true,
-            sub: `${casosDevolucion} ${casosDevolucion === 1 ? 'caso pendiente' : 'casos pendientes'}`,
+            sub: `${listas.total} ${listas.total === 1 ? 'lista' : 'listas'} para pagar${enEspera.total > 0 ? ` · ${textoEnEspera}` : ''}`,
             icon: Undo2,
             tono: 'aviso',
           }
         : {
-            label: 'Devoluciones pendientes',
+            label: 'Devoluciones por pagar',
             value: 0,
-            sub: 'No le debemos dinero a ningún cliente',
+            sub:
+              enEspera.total > 0
+                ? textoEnEspera
+                : 'No le debemos dinero a ningún cliente',
             icon: ShieldCheck,
             tono: 'exito',
           }
@@ -269,7 +271,7 @@ export function DashboardView({
               <div
                 className={`flex flex-col gap-4 lg:gap-6 ${permisos.abonos ? 'lg:col-span-2' : 'lg:col-span-3'}`}
               >
-                {!loading && casosDevolucion > 0 ? (
+                {!loading && listas.total + enEspera.total > 0 ? (
                   <DevolucionesPanel
                     alertas={s.alertas}
                     permisos={{

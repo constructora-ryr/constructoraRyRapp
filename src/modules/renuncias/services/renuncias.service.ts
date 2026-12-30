@@ -4,6 +4,7 @@
 // =====================================================
 
 import { supabase } from '@/lib/supabase/client'
+import { asegurarArchivoLegible } from '@/lib/utils/archivo-legible'
 import { logger } from '@/lib/utils/logger'
 import { esDesembolsoExterno } from '@/shared/constants/fuentes-pago.constants'
 
@@ -336,6 +337,7 @@ export async function subirComprobante(
       'Tipo de archivo no permitido. Solo se aceptan PDF, JPG, PNG o WebP.'
     )
   }
+  await asegurarArchivoLegible(file)
   const filePath = `${renunciaId}/${Date.now()}.${ext}`
 
   const { error } = await supabase.storage
@@ -402,6 +404,7 @@ export async function subirFormularioRenuncia(
     )
   }
   // Nombre con timestamp para evitar sobreescritura silenciosa de uploads previos
+  await asegurarArchivoLegible(file)
   const filePath = `${renunciaId}/formulario-${Date.now()}.${ext}`
 
   const { error: uploadError } = await supabase.storage

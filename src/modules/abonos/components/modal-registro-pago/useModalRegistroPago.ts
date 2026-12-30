@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { toast } from 'sonner'
 
+import { MENSAJE_ARCHIVO_NO_LEGIBLE } from '@/lib/utils/archivo-legible'
 import { formatDateCompact, getTodayDateString } from '@/lib/utils/date.utils'
 import { getCreditoByFuente } from '@/modules/fuentes-pago/services/creditos-constructora.service'
 import { esCreditoConstructora } from '@/shared/constants/fuentes-pago.constants'
@@ -185,11 +186,13 @@ export function useModalRegistroPago({
         generarPathComprobante(negociacionId, fuente.id, comprobante),
         comprobante
       )
-    } catch {
+    } catch (err) {
       terminarEnvio()
       setErrors({
         submit:
-          'No se pudo subir el comprobante. Revisa tu conexión e intenta de nuevo.',
+          err instanceof Error && err.message === MENSAJE_ARCHIVO_NO_LEGIBLE
+            ? err.message
+            : 'No se pudo subir el comprobante. Revisa tu conexión e intenta de nuevo.',
       })
       return
     }
